@@ -29,7 +29,6 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -97,7 +96,7 @@ class DestinationServiceTest {
         PageRequest pageable = PageRequest.of(0, 2, Sort.by("name"));
         Page<Destination> page = new PageImpl<>(
                 List.of(destination(1L, "Chefchaouen"), destination(2L, "Merzouga")), pageable, 5);
-        when(repository.findAll(pageable)).thenReturn(page);
+        when(repository.findAll(any(Pageable.class))).thenReturn(page);
 
         PageResponse<DestinationResponse> result = service.findAll(pageable);
 
@@ -113,7 +112,7 @@ class DestinationServiceTest {
     @Test
     void findAll_lastPageIsFlaggedAsLast() {
         PageRequest pageable = PageRequest.of(2, 2, Sort.by("name"));
-        when(repository.findAll(pageable))
+        when(repository.findAll(any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(destination(5L, "Tanger")), pageable, 5));
 
         PageResponse<DestinationResponse> result = service.findAll(pageable);
@@ -126,7 +125,7 @@ class DestinationServiceTest {
     @Test
     void findAll_returnsEmptyPageWhenNoDestination() {
         PageRequest pageable = PageRequest.of(0, 10, Sort.by("name"));
-        when(repository.findAll(pageable)).thenReturn(Page.empty(pageable));
+        when(repository.findAll(any(Pageable.class))).thenReturn(Page.empty(pageable));
 
         PageResponse<DestinationResponse> result = service.findAll(pageable);
 
@@ -147,17 +146,36 @@ class DestinationServiceTest {
         verify(repository).findAll(captor.capture());
         assertThat(captor.getValue().getPageNumber()).isEqualTo(1);
         assertThat(captor.getValue().getPageSize()).isEqualTo(10);
-        assertThat(captor.getValue().getSort()).isEqualTo(Sort.by("name").ascending());
+        assertThat(captor.getValue().getSort()).isEqualTo(Sort.by(Sort.Order.asc("name"), Sort.Order.asc("id")));
     }
 
     @Test
     void findAll_keepsRequestedSort() {
         PageRequest pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
-        when(repository.findAll(pageable)).thenReturn(Page.empty(pageable));
+        when(repository.findAll(any(Pageable.class))).thenReturn(Page.empty(pageable));
 
         service.findAll(pageable);
 
-        verify(repository).findAll(pageable);
+        assertThat(capturedPageable().getSort())
+                .isEqualTo(Sort.by(Sort.Order.desc("createdAt"), Sort.Order.asc("id")));
+    }
+
+    @Test
+    void findAll_doesNotDuplicateIdWhenAlreadyRequested() {
+        when(repository.findAll(any(Pageable.class))).thenReturn(Page.empty());
+
+        service.findAll(PageRequest.of(2, 5, Sort.by(Sort.Order.asc("city"), Sort.Order.desc("id"))));
+
+        Pageable passed = capturedPageable();
+        assertThat(passed.getSort()).isEqualTo(Sort.by(Sort.Order.asc("city"), Sort.Order.desc("id")));
+        assertThat(passed.getPageNumber()).isEqualTo(2);
+        assertThat(passed.getPageSize()).isEqualTo(5);
+    }
+
+    private Pageable capturedPageable() {
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(repository).findAll(captor.capture());
+        return captor.getValue();
     }
 
     @Test
@@ -176,7 +194,7 @@ class DestinationServiceTest {
     @SuppressWarnings("unchecked")
     void search_returnsPageWithMetadata() {
         PageRequest pageable = PageRequest.of(1, 2, Sort.by(Sort.Direction.DESC, "name"));
-        when(repository.findAll(any(Specification.class), eq(pageable)))
+        when(repository.findAll(any(Specification.class), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(destination(3L, "Essaouira")), pageable, 3));
 
         PageResponse<DestinationResponse> result =
@@ -200,14 +218,14 @@ class DestinationServiceTest {
 
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
         verify(repository).findAll(any(Specification.class), captor.capture());
-        assertThat(captor.getValue().getSort()).isEqualTo(Sort.by("name").ascending());
+        assertThat(captor.getValue().getSort()).isEqualTo(Sort.by(Sort.Order.asc("name"), Sort.Order.asc("id")));
     }
 
     @Test
     @SuppressWarnings("unchecked")
     void search_returnsEmptyPageWhenNothingMatches() {
         PageRequest pageable = PageRequest.of(0, 10, Sort.by("name"));
-        when(repository.findAll(any(Specification.class), eq(pageable))).thenReturn(Page.empty(pageable));
+        when(repository.findAll(any(Specification.class), any(Pageable.class))).thenReturn(Page.empty(pageable));
 
         PageResponse<DestinationResponse> result = service.search("introuvable", null, null, null, pageable);
 

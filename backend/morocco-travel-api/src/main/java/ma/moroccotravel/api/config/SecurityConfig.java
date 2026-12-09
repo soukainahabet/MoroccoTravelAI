@@ -4,6 +4,7 @@ import ma.moroccotravel.api.security.RestSecurityErrorHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -14,6 +15,7 @@ import org.springframework.security.web.SecurityFilterChain;
  * <ul>
  *   <li>Lecture des destinations (GET) : publique.</li>
  *   <li>Création / modification / suppression : réservées au rôle ADMIN.</li>
+ *   <li>CORS : configuration fournie par {@link CorsConfig}.</li>
  *   <li>Authentification HTTP Basic, sans session (stateless) : CSRF désactivé car aucune
  *       authentification par cookie n'est utilisée.</li>
  * </ul>
@@ -29,6 +31,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http, RestSecurityErrorHandler errorHandler)
             throws Exception {
         http
+                .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth

@@ -34,6 +34,8 @@ public class DestinationService {
 
     private static final String RESOURCE = "Destination";
     private static final Sort DEFAULT_SORT = Sort.by("name").ascending();
+    /** Critère secondaire unique : garantit un ordre stable entre les pages en cas d'égalité. */
+    private static final Sort TIE_BREAKER = Sort.by("id").ascending();
     /** Champs autorisés pour le tri : évite les erreurs 500 et le tri sur des colonnes non prévues. */
     static final Set<String> SORTABLE_FIELDS = Set.of("id", "name", "city", "region", "category", "createdAt", "updatedAt");
 
@@ -101,18 +103,22 @@ public class DestinationService {
         return PageResponse.from(page, mapper::toResponse);
     }
 
-    /** Applique le tri par défaut si aucun tri n'est demandé, et refuse les champs de tri non autorisés. */
+    /**
+     * Applique le tri par défaut si aucun tri n'est demandé, refuse les champs de tri non autorisés
+     * et ajoute "id" en dernier critère (s'il n'est pas déjà présent) pour une pagination stable.
+     */
     private Pageable withValidatedSort(Pageable pageable) {
-        if (pageable.getSort().isUnsorted()) {
-            return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), DEFAULT_SORT);
-        }
-        for (Sort.Order order : pageable.getSort()) {
+        Sort sort = pageable.getSort().isUnsorted() ? DEFAULT_SORT : pageable.getSort();
+        for (Sort.Order order : sort) {
             if (!SORTABLE_FIELDS.contains(order.getProperty())) {
                 throw new InvalidRequestException("Tri impossible sur le champ '%s'. Champs autorisés : %s"
                         .formatted(order.getProperty(), String.join(", ", SORTABLE_FIELDS.stream().sorted().toList())));
             }
         }
-        return pageable;
+        if (sort.getOrderFor("id") == null) {
+            sort = sort.and(TIE_BREAKER);
+        }
+        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort);
     }
 
     private DuplicateResourceException duplicate(String name, String city) {

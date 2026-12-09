@@ -15,6 +15,8 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import static ma.moroccotravel.api.entity.DestinationCategory.BEACH;
@@ -148,6 +150,25 @@ class DestinationPaginationIntegrationTest {
         assertThat(result.totalElements()).isEqualTo(5);
         assertThat(result.number()).isEqualTo(10);
         assertThat(result.last()).isTrue();
+    }
+
+    @Test
+    void search_paginationIsStableWhenSortValuesAreEqual() {
+        // 5 destinations, seulement 3 catégories distinctes : sans critère secondaire, l'ordre
+        // des ex aequo n'est pas garanti et un élément pourrait apparaître sur deux pages.
+        PageRequest pageable = PageRequest.of(0, 2, Sort.by("category"));
+        List<DestinationResponse> all = new ArrayList<>();
+        for (int page = 0; page < 3; page++) {
+            all.addAll(service.search(null, null, region, null, pageable.withPage(page)).content());
+        }
+
+        assertThat(all).extracting(DestinationResponse::id).doesNotHaveDuplicates().hasSize(5);
+        // EnumType.STRING : la base trie les catégories par ordre alphabétique
+        assertThat(all).extracting(DestinationResponse::category)
+                .containsExactly(BEACH, BEACH, HISTORICAL_SITE, HISTORICAL_SITE, MEDINA);
+        // Ex aequo départagés par id croissant
+        assertThat(all.get(0).id()).isLessThan(all.get(1).id());
+        assertThat(all.get(2).id()).isLessThan(all.get(3).id());
     }
 
     @Test

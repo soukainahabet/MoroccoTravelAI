@@ -3,7 +3,6 @@ package ma.moroccotravel.api.security;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import ma.moroccotravel.api.exception.ApiError;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
@@ -31,11 +30,14 @@ public class RestSecurityErrorHandler implements AuthenticationEntryPoint, Acces
         this.objectMapper = objectMapper;
     }
 
-    /** 401 : utilisateur non authentifié ou identifiants invalides. */
+    /**
+     * 401 : utilisateur non authentifié ou identifiants invalides.
+     * Volontairement sans en-tête "WWW-Authenticate: Basic" : il ferait ouvrir au navigateur
+     * sa fenêtre de connexion native lors des appels XHR du client Angular.
+     */
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response,
                          AuthenticationException authException) throws IOException {
-        response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"morocco-travel-api\"");
         write(response, request, HttpStatus.UNAUTHORIZED, "Authentification requise");
     }
 

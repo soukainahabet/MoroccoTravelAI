@@ -1,5 +1,6 @@
 package ma.moroccotravel.api.controller;
 
+import ma.moroccotravel.api.config.CorsConfig;
 import ma.moroccotravel.api.config.SecurityConfig;
 import ma.moroccotravel.api.dto.CreateDestinationRequest;
 import ma.moroccotravel.api.dto.DestinationResponse;
@@ -47,7 +48,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * La vraie configuration de sécurité est importée pour vérifier les règles d'accès.
  */
 @WebMvcTest(DestinationController.class)
-@Import({SecurityConfig.class, RestSecurityErrorHandler.class})
+@Import({SecurityConfig.class, CorsConfig.class, RestSecurityErrorHandler.class})
 class DestinationControllerTest {
 
     private static final String VALID_BODY = """
