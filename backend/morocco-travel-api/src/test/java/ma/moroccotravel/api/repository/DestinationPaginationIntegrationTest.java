@@ -1,5 +1,6 @@
 package ma.moroccotravel.api.repository;
 
+import ma.moroccotravel.api.TestDatabaseGuard;
 import ma.moroccotravel.api.dto.DestinationResponse;
 import ma.moroccotravel.api.dto.PageResponse;
 import ma.moroccotravel.api.entity.Destination;
@@ -12,8 +13,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,11 +35,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * Sécurité des données :
  * <ul>
  *   <li>@DataJpaTest est transactionnel : tout est annulé (rollback) après chaque test ;</li>
- *   <li>ddl-auto forcé à "update" : le schéma n'est jamais supprimé ;</li>
+ *   <li>profil "test" : base dédiée morocco_travel_db_test (schéma posé par Flyway) ;</li>
+ *   <li>{@link TestDatabaseGuard} : refuse de démarrer sur toute autre base, avant la moindre connexion ;</li>
  *   <li>une région unique par exécution isole les données de test des données existantes.</li>
  * </ul>
  */
-@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=update")
+@DataJpaTest
+@ActiveProfiles("test")
+@Import(TestDatabaseGuard.class)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class DestinationPaginationIntegrationTest {
 

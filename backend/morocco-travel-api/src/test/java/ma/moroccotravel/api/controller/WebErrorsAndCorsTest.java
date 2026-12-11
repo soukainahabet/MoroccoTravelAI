@@ -2,6 +2,7 @@ package ma.moroccotravel.api.controller;
 
 import ma.moroccotravel.api.config.CorsConfig;
 import ma.moroccotravel.api.config.SecurityConfig;
+import ma.moroccotravel.api.security.JwtUserAuthenticationConverter;
 import ma.moroccotravel.api.security.RestSecurityErrorHandler;
 import ma.moroccotravel.api.service.DestinationService;
 import org.junit.jupiter.api.Nested;
@@ -12,6 +13,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -31,6 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * C3 : 401 JSON sans "WWW-Authenticate: Basic" (pas de popup navigateur).
  */
 @WebMvcTest(DestinationController.class)
+@ActiveProfiles("test")
 @Import({SecurityConfig.class, CorsConfig.class, RestSecurityErrorHandler.class})
 class WebErrorsAndCorsTest {
 
@@ -42,6 +45,10 @@ class WebErrorsAndCorsTest {
 
     @MockitoBean
     private DestinationService destinationService;
+
+    /** Requis par SecurityConfig ; jamais sollicité ici (pas de vrai JWT dans ces tests). */
+    @MockitoBean
+    private JwtUserAuthenticationConverter jwtConverter;
 
     @Nested
     @WithMockUser(roles = "ADMIN")
