@@ -14,6 +14,7 @@ import ma.moroccotravel.api.entity.ReviewStatus;
 import ma.moroccotravel.api.entity.User;
 import ma.moroccotravel.api.exception.DuplicateResourceException;
 import ma.moroccotravel.api.exception.InvalidRequestException;
+import ma.moroccotravel.api.exception.OperationNotAllowedException;
 import ma.moroccotravel.api.exception.ResourceNotFoundException;
 import ma.moroccotravel.api.repository.RatingStats;
 import ma.moroccotravel.api.repository.ReviewRepository;
@@ -38,6 +39,8 @@ public class ReviewService {
     static final Set<String> SORTABLE_FIELDS = Set.of("id", "rating", "createdAt", "updatedAt");
     private static final Sort DEFAULT_SORT = Sort.by("createdAt").descending();
     private static final String RESOURCE = "Avis";
+    static final String HIDDEN_REVIEW_DELETE =
+            "Cet avis a été masqué par la modération : il ne peut pas être supprimé par son auteur";
 
     private final ReviewRepository reviewRepository;
     private final UserRepository userRepository;
@@ -83,9 +86,18 @@ public class ReviewService {
         return toResponse(reviewRepository.saveAndFlush(review), userId);
     }
 
+    /**
+     * Suppression par l'auteur. Un avis masqué par la modération (HIDDEN) ne peut pas être supprimé par son auteur :
+     * sinon, supprimer puis republier contournerait la modération (le nouvel avis serait VISIBLE). Il reste
+     * modifiable (toujours masqué) et supprimable par un administrateur.
+     */
     @Transactional
     public void delete(Long userId, Long id) {
-        reviewRepository.delete(getOwned(userId, id));
+        Review review = getOwned(userId, id);
+        if (review.getStatus() == ReviewStatus.HIDDEN) {
+            throw new OperationNotAllowedException(HIDDEN_REVIEW_DELETE);
+        }
+        reviewRepository.delete(review);
     }
 
     /** Avis visibles d'une destination ou d'un service (exactement une cible). */

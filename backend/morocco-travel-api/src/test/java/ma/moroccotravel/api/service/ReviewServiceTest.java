@@ -11,6 +11,7 @@ import ma.moroccotravel.api.entity.ReviewStatus;
 import ma.moroccotravel.api.entity.User;
 import ma.moroccotravel.api.exception.DuplicateResourceException;
 import ma.moroccotravel.api.exception.InvalidRequestException;
+import ma.moroccotravel.api.exception.OperationNotAllowedException;
 import ma.moroccotravel.api.exception.ResourceNotFoundException;
 import ma.moroccotravel.api.repository.RatingStats;
 import ma.moroccotravel.api.repository.ReviewRepository;
@@ -94,6 +95,58 @@ class ReviewServiceTest {
         assertThat(response.comment()).isEqualTo("Bof");
         assertThat(response.mine()).isTrue();
         assertThat(response.authorName()).isEqualTo("Amina B.");
+    }
+
+    @Test
+    void delete_byAuthor_refusesHiddenReview_toPreventBypassingModeration() {
+        Review hidden = review(3L, 7L, ReviewStatus.HIDDEN);
+        when(reviewRepository.findWithDetailsById(3L)).thenReturn(Optional.of(hidden));
+
+        assertThatThrownBy(() -> service.delete(7L, 3L))
+                .isInstanceOf(OperationNotAllowedException.class)
+                .hasMessage(ReviewService.HIDDEN_REVIEW_DELETE);
+        verify(reviewRepository, never()).delete(any());
+        assertThat(hidden.getStatus()).isEqualTo(ReviewStatus.HIDDEN);
+    }
+
+    @Test
+    void delete_byAuthor_removesVisibleReview() {
+        Review visible = review(3L, 7L, ReviewStatus.VISIBLE);
+        when(reviewRepository.findWithDetailsById(3L)).thenReturn(Optional.of(visible));
+
+        service.delete(7L, 3L);
+
+        verify(reviewRepository).delete(visible);
+    }
+
+    @Test
+    void delete_byAnotherUser_isNotFound_evenWhenHidden() {
+        when(reviewRepository.findWithDetailsById(3L)).thenReturn(Optional.of(review(3L, 7L, ReviewStatus.HIDDEN)));
+
+        assertThatThrownBy(() -> service.delete(99L, 3L)).isInstanceOf(ResourceNotFoundException.class);
+        verify(reviewRepository, never()).delete(any());
+    }
+
+    @Test
+    void deleteAsAdmin_removesHiddenReview() {
+        Review hidden = review(3L, 7L, ReviewStatus.HIDDEN);
+        when(reviewRepository.findWithDetailsById(3L)).thenReturn(Optional.of(hidden));
+
+        service.deleteAsAdmin(3L);
+
+        verify(reviewRepository).delete(hidden);
+    }
+
+    @Test
+    void update_byAuthor_ofHiddenReview_keepsItHidden() {
+        Review hidden = review(3L, 7L, ReviewStatus.HIDDEN);
+        when(reviewRepository.findWithDetailsById(3L)).thenReturn(Optional.of(hidden));
+        when(reviewRepository.saveAndFlush(hidden)).thenReturn(hidden);
+
+        var response = service.update(7L, 3L, new UpdateReviewRequest(5, "Corrigé"));
+
+        assertThat(response.status()).isEqualTo(ReviewStatus.HIDDEN);
+        assertThat(hidden.getStatus()).isEqualTo(ReviewStatus.HIDDEN);
     }
 
     @Test

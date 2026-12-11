@@ -15,6 +15,7 @@ import ma.moroccotravel.api.dto.TargetType;
 import ma.moroccotravel.api.dto.UnreadCountResponse;
 import ma.moroccotravel.api.entity.ReservationStatus;
 import ma.moroccotravel.api.entity.ReviewStatus;
+import ma.moroccotravel.api.exception.OperationNotAllowedException;
 import ma.moroccotravel.api.security.JwtUserAuthenticationConverter;
 import ma.moroccotravel.api.security.RestSecurityErrorHandler;
 import ma.moroccotravel.api.service.FavoriteService;
@@ -41,10 +42,12 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -140,6 +143,27 @@ class UserFeaturesControllerTest {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"HIDDEN\"}"))
                 .andExpect(status().isForbidden());
         verify(reviewService, never()).updateStatus(any(), any());
+    }
+
+    @Test
+    void reviews_authorDeletingHiddenReview_isA422_inApiErrorFormat() throws Exception {
+        String message = "Cet avis a été masqué par la modération : il ne peut pas être supprimé par son auteur";
+        doThrow(new OperationNotAllowedException(message)).when(reviewService).delete(7L, 3L);
+
+        mockMvc.perform(delete("/api/reviews/3").with(user("7")))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.status").value(422))
+                .andExpect(jsonPath("$.message").value(message))
+                .andExpect(jsonPath("$.path").value("/api/reviews/3"))
+                .andExpect(jsonPath("$.timestamp").exists());
+    }
+
+    @Test
+    void reviews_adminCanStillDeleteAnyReview() throws Exception {
+        mockMvc.perform(delete("/api/admin/reviews/3").with(admin())).andExpect(status().isNoContent());
+        verify(reviewService).deleteAsAdmin(3L);
+
+        mockMvc.perform(delete("/api/admin/reviews/3").with(user("7"))).andExpect(status().isForbidden());
     }
 
     @Test
