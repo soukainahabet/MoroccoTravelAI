@@ -34,8 +34,8 @@ droit : l'accès reste décidé par les règles ci-dessous.
 |---------|--------|-------|------|
 | POST | `/api/auth/register` | Public | Inscription, renvoie les tokens |
 | POST | `/api/auth/login` | Public | Connexion |
-| POST | `/api/auth/refresh` | Public | Rotation du refresh token |
-| POST | `/api/auth/logout` | Public | Révocation du refresh token |
+| POST | `/api/auth/refresh` | Public | Rotation du refresh token ; 401 si le token est invalide, expiré ou révoqué (seule la réutilisation d'un token déjà consommé par rotation révoque aussi toutes les sessions, une seule fois par token) |
+| POST | `/api/auth/logout` | Public | Révocation du refresh token (204, idempotent) |
 | GET / PUT | `/api/users/me` | Auth | Profil |
 | PUT | `/api/users/me/password` | Auth | Changement de mot de passe (ferme les sessions) |
 | GET | `/api/admin/users`, `/api/admin/users/{id}` | Admin | Comptes |
@@ -108,7 +108,7 @@ Corps : `{"mediaType": "IMAGE|VIDEO", "url": "https://...", "caption": "...", "p
 | GET | `/api/reviews?destinationId=` ou `?listingId=` | Public (avis visibles ; `mine=true` si token joint) |
 | GET | `/api/reviews/summary?destinationId=` ou `?listingId=` | Public (`averageRating`, `reviewCount`) |
 | POST | `/api/reviews` `{"destinationId"|"listingId", "rating": 1..5, "comment"}` | Auth (201 ; 409 si déjà noté) |
-| PUT / DELETE | `/api/reviews/{id}` | Auth, auteur uniquement |
+| PUT / DELETE | `/api/reviews/{id}` | Auth, auteur uniquement (DELETE d'un avis masqué `HIDDEN` → 422) |
 | GET | `/api/users/me/reviews` | Auth (y compris masqués) |
 | GET | `/api/admin/reviews?status=` | Admin |
 | PUT | `/api/admin/reviews/{id}/status` `{"status":"HIDDEN"}` | Admin (l'auteur est notifié) |

@@ -14,8 +14,16 @@ vérifié au démarrage par Hibernate (`ddl-auto=validate`).
 | V7 | `itineraries`, `itinerary_items` |
 | V8 | `reservations` |
 | V9 | `notifications` |
+| V10 | `refresh_tokens.revocation_reason`, `refresh_tokens.reuse_detected_at` |
 
 V4 à V9 sont **uniquement additives** : aucune table existante n'est modifiée, aucune donnée n'est insérée.
+V10 est **additive** : deux colonnes facultatives et deux contraintes `CHECK` sur `refresh_tokens` ; les tokens déjà
+révoqués reçoivent la cause `LEGACY_UNKNOWN` (seule la nouvelle colonne est renseignée, aucune ligne supprimée).
+
+`refresh_tokens` après V10 : `revocation_reason` (enum `ROTATION`, `LOGOUT`, `PASSWORD_CHANGE`, `ROLE_CHANGE`,
+`ACCOUNT_DISABLED`, `REUSE_DETECTED`, `LEGACY_UNKNOWN`) est renseignée si et seulement si `revoked_at` l'est
+(`chk_refresh_token_reason`) ; `reuse_detected_at` (date de la première détection de réutilisation) n'est possible que
+pour la cause `ROTATION` (`chk_refresh_token_reuse`).
 
 ## Diagramme entité-relation
 
@@ -192,7 +200,8 @@ erDiagram
 - **Cibles polymorphes** (avis, favoris, médias, étapes) : deux colonnes `destination_id` / `listing_id` nullables avec
   de vraies clés étrangères ; « exactement une des deux » est vérifié par l'application
   (MySQL refuse un `CHECK` sur une colonne de clé étrangère avec `ON DELETE CASCADE`).
-- **Unicité** : un service par (destination, type, nom) ; un avis et un favori par (utilisateur, cible).
+- **Unicité** : un service par (destination, type, nom) ; un avis et un favori par (utilisateur, cible). Un avis masqué
+  n'étant pas supprimable par son auteur, cette unicité l'empêche aussi d'en publier un nouveau sur la même cible.
 - **Moyennes des notes** : calculées à la demande, jamais stockées.
 
 ## Règles de suppression

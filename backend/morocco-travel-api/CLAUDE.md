@@ -33,8 +33,8 @@ DB_PASSWORD=<...> ADMIN_EMAIL=<...> ADMIN_PASSWORD=<...> ./mvnw spring-boot:run
     `AuthRefreshReuseIntegrationTest`, `CatalogIntegrationTest`, `MoroccoTravelApiApplicationTests`) : profil `test`,
     base `morocco_travel_db_test`, `TestDatabaseGuard`. Uniquement via le script `run_tests.ps1` de l'utilisateur
     (mot de passe saisi masqué, contrôles d'isolation, nombre attendu de classes et de tests à mettre à jour quand on
-    en ajoute ; au 2026-12-11 : 29 classes, 279 tests dont 36 MySQL). Ne pas lancer directement `./mvnw test` sans
-    sélection : la suite complète inclut ces tests MySQL.
+    en ajoute ; depuis V10, vérifié le 2026-12-11 : 29 classes, 301 tests dont 258 sans base et 43 MySQL). Ne pas
+    lancer directement `./mvnw test` sans sélection : la suite complète inclut ces tests MySQL.
 - `run_tests.ps1` et `run_backend.ps1` sont des scripts **locaux et temporaires** de l'utilisateur, **non versionnés** :
   ils ne font pas partie du dépôt et leur présence n'est pas garantie.
 - Variables d'environnement : `DB_PASSWORD` (obligatoire), `DB_USERNAME` (défaut `root`), `JWT_SECRET` (≥ 32 octets ;
@@ -81,11 +81,15 @@ même sur une route publique ;
 n'est visible que d'un ADMIN (`CurrentUser.isAdmin(Authentication)`). Ressources personnelles (avis, favoris,
 itinéraires, réservations, notifications) : propriétaire vérifié dans le service, sinon 404. Utilisateur courant : `@AuthenticationPrincipal Jwt` → `CurrentUser.id(jwt)` (claim `sub`).
 Auth : access token JWT 15 min (claims `sub`, `email`, `roles`) + refresh token opaque 7 j, à usage unique (rotation),
-stocké haché SHA-256 ; réutilisation d'un token révoqué → toutes les sessions de l'utilisateur révoquées.
+stocké haché SHA-256, avec une cause de révocation (`RevocationReason`, V10). Seule la réutilisation d'un token déjà
+consommé par `ROTATION` est traitée comme un vol : toutes les sessions révoquées (`REUSE_DETECTED`), une seule fois par
+token (`RefreshTokenRepository.markReuseDetected`, UPDATE conditionnel → `reuse_detected_at`) ; toute autre cause
+(logout, mot de passe, rôles, désactivation, `LEGACY_UNKNOWN`) ou une réutilisation déjà détectée → 401 simple.
 Chaque requête revérifie le compte en base (`JwtUserAuthenticationConverter`) : compte actif, claim `ver` égal à
 `users.token_version`, autorités = rôles en base. `UserRepository.incrementTokenVersion` (UPDATE atomique ; colonne
 `updatable = false` dans l'entité) invalide immédiatement les access tokens déjà émis (mot de passe, rôles, désactivation,
-réutilisation de refresh token). Rotation atomique : `RefreshTokenRepository.revokeIfActive` (0 ligne → réutilisation).
+réutilisation de refresh token). Rotation atomique : `RefreshTokenRepository.revokeIfActive` (0 ligne → la cause
+enregistrée par la requête concurrente décide). Avis : un avis `HIDDEN` n'est pas supprimable par son auteur (422).
 `AuthService.refresh` garde `noRollbackFor = AuthenticationFailedException.class` : révocations validées avant la 401.
 `/api/auth/**` ignore l'en-tête Bearer. `AuthRefreshReuseIntegrationTest` n'est volontairement pas transactionnel
 (vrais commits dans `morocco_travel_db_test`, données conservées).
