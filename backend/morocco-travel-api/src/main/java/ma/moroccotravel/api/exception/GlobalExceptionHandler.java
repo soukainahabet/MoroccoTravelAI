@@ -11,9 +11,12 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -46,6 +49,16 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request, null);
     }
 
+    @ExceptionHandler(AuthenticationFailedException.class)
+    public ResponseEntity<ApiError> handleAuthenticationFailed(AuthenticationFailedException ex, HttpServletRequest request) {
+        return build(HttpStatus.UNAUTHORIZED, ex.getMessage(), request, null);
+    }
+
+    @ExceptionHandler(ExternalServiceException.class)
+    public ResponseEntity<ApiError> handleExternalService(ExternalServiceException ex, HttpServletRequest request) {
+        return build(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), request, null);
+    }
+
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ApiError> handleBusiness(BusinessException ex, HttpServletRequest request) {
         return build(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage(), request, null);
@@ -73,6 +86,22 @@ public class GlobalExceptionHandler {
     }
 
     // ---------- Erreurs standard Spring MVC (doivent rester des 4xx, pas des 500) ----------
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiError> handleMissingParameter(MissingServletRequestParameterException ex,
+                                                           HttpServletRequest request) {
+        logClientError(HttpStatus.BAD_REQUEST, ex, request);
+        String message = "Paramètre obligatoire manquant : '%s'".formatted(ex.getParameterName());
+        return build(HttpStatus.BAD_REQUEST, message, request, null);
+    }
+
+    /** Le nom de l'en-tête est fixé par le code (jamais sa valeur, qui pourrait être un secret). */
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ResponseEntity<ApiError> handleMissingHeader(MissingRequestHeaderException ex, HttpServletRequest request) {
+        logClientError(HttpStatus.BAD_REQUEST, ex, request);
+        String message = "En-tête obligatoire manquant : '%s'".formatted(ex.getHeaderName());
+        return build(HttpStatus.BAD_REQUEST, message, request, null);
+    }
 
     @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
     public ResponseEntity<ApiError> handleNoResource(Exception ex, HttpServletRequest request) {
@@ -114,8 +143,43 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest request) {
+        // Autres erreurs client de Spring MVC (type non acceptable, ResponseStatusException 4xx...) : statut conservé,
+        // message français générique ; le motif technique de l'exception n'est jamais renvoyé au client.
+        if (ex instanceof ErrorResponse errorResponse && errorResponse.getStatusCode().is4xxClientError()) {
+            HttpStatus status = HttpStatus.resolve(errorResponse.getStatusCode().value());
+            if (status == null) {
+                status = HttpStatus.BAD_REQUEST;
+            }
+            logClientError(status, ex, request);
+            return build(status, clientErrorMessage(status), request, null);
+        }
         log.error("Erreur inattendue", ex);
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "Une erreur interne est survenue", request, null);
+    }
+
+    /** Messages français des erreurs client génériques (aucun détail interne). */
+    static String clientErrorMessage(HttpStatus status) {
+        return switch (status) {
+            case UNAUTHORIZED -> "Authentification requise";
+            case FORBIDDEN -> "Accès refusé";
+            case NOT_FOUND -> "Ressource introuvable";
+            case NOT_ACCEPTABLE -> "Format de réponse demandé non disponible (seul JSON est proposé)";
+            case CONFLICT -> "Opération en conflit avec l'état actuel de la ressource";
+            case CONTENT_TOO_LARGE -> "Requête trop volumineuse";
+            case TOO_MANY_REQUESTS -> "Trop de requêtes, veuillez réessayer plus tard";
+            default -> "Requête invalide";
+        };
+    }
+
+    /**
+     * Trace DEBUG d'une erreur client : statut, méthode, chemin (sans paramètres de requête) et type d'exception.
+     * Ni le message de l'exception, ni les valeurs envoyées, ni les en-têtes ne sont journalisés (secrets possibles).
+     */
+    private static void logClientError(HttpStatus status, Exception ex, HttpServletRequest request) {
+        if (log.isDebugEnabled()) {
+            log.debug("Erreur client {} sur {} {} ({})", status.value(), request.getMethod(), request.getRequestURI(),
+                    ex.getClass().getSimpleName());
+        }
     }
 
     private ResponseEntity<ApiError> build(HttpStatus status, String message, HttpServletRequest request,

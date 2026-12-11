@@ -9,6 +9,7 @@ import ma.moroccotravel.api.dto.UpdateDestinationRequest;
 import ma.moroccotravel.api.entity.DestinationCategory;
 import ma.moroccotravel.api.exception.InvalidRequestException;
 import ma.moroccotravel.api.exception.ResourceNotFoundException;
+import ma.moroccotravel.api.security.JwtUserAuthenticationConverter;
 import ma.moroccotravel.api.security.RestSecurityErrorHandler;
 import ma.moroccotravel.api.service.DestinationService;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -48,6 +50,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * La vraie configuration de sécurité est importée pour vérifier les règles d'accès.
  */
 @WebMvcTest(DestinationController.class)
+@ActiveProfiles("test")
 @Import({SecurityConfig.class, CorsConfig.class, RestSecurityErrorHandler.class})
 class DestinationControllerTest {
 
@@ -69,6 +72,10 @@ class DestinationControllerTest {
 
     @MockitoBean
     private DestinationService destinationService;
+
+    /** Requis par SecurityConfig ; jamais sollicité ici (pas de vrai JWT dans ces tests). */
+    @MockitoBean
+    private JwtUserAuthenticationConverter jwtConverter;
 
     @Test
     @WithMockUser(roles = "ADMIN")
