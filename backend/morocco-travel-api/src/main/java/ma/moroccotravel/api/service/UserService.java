@@ -6,6 +6,7 @@ import ma.moroccotravel.api.dto.PasswordRules;
 import ma.moroccotravel.api.dto.UpdateProfileRequest;
 import ma.moroccotravel.api.dto.UpdateUserRolesRequest;
 import ma.moroccotravel.api.dto.UserResponse;
+import ma.moroccotravel.api.entity.RevocationReason;
 import ma.moroccotravel.api.entity.Role;
 import ma.moroccotravel.api.entity.RoleName;
 import ma.moroccotravel.api.entity.User;
@@ -78,7 +79,7 @@ public class UserService {
             throw new InvalidRequestException("Le mot de passe actuel est incorrect");
         }
         user.setPasswordHash(passwordHasher.hash(request.newPassword()));
-        revokeAllSessions(userId);
+        revokeAllSessions(userId, RevocationReason.PASSWORD_CHANGE);
     }
 
     // ---------- Administration ----------
@@ -100,7 +101,7 @@ public class UserService {
             throw new IllegalStateException("Rôles de référence manquants en base : " + request.roles());
         }
         user.setRoles(new HashSet<>(roles));
-        revokeAllSessions(userId);
+        revokeAllSessions(userId, RevocationReason.ROLE_CHANGE);
         log.info("Rôles de l'utilisateur id={} modifiés par l'administrateur id={} : {}", userId, adminId, request.roles());
         return mapper.toResponse(userRepository.saveAndFlush(user));
     }
@@ -114,7 +115,7 @@ public class UserService {
         User user = getExisting(userId);
         user.setEnabled(enabled);
         if (!enabled) {
-            revokeAllSessions(userId);
+            revokeAllSessions(userId, RevocationReason.ACCOUNT_DISABLED);
         }
         log.info("Compte id={} {} par l'administrateur id={}", userId, enabled ? "activé" : "désactivé", adminId);
         return mapper.toResponse(userRepository.saveAndFlush(user));
@@ -145,10 +146,13 @@ public class UserService {
         return true;
     }
 
-    /** Refresh tokens révoqués et access tokens déjà émis invalidés (incrément atomique de token_version). */
-    private void revokeAllSessions(Long userId) {
+    /**
+     * Refresh tokens révoqués avec leur cause et access tokens déjà émis invalidés (incrément atomique de
+     * token_version). Un ancien token ainsi révoqué, présenté plus tard, reçoit une simple 401 (pas de détection de vol).
+     */
+    private void revokeAllSessions(Long userId, RevocationReason reason) {
         Instant now = clock.instant();
-        refreshTokenRepository.revokeAllActiveByUserId(userId, now);
+        refreshTokenRepository.revokeAllActiveByUserId(userId, now, reason);
         userRepository.incrementTokenVersion(userId, now);
     }
 

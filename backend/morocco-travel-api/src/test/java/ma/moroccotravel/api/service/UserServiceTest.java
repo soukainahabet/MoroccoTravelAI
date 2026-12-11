@@ -4,6 +4,7 @@ import ma.moroccotravel.api.dto.ChangePasswordRequest;
 import ma.moroccotravel.api.dto.UpdateProfileRequest;
 import ma.moroccotravel.api.dto.UpdateUserRolesRequest;
 import ma.moroccotravel.api.dto.UserResponse;
+import ma.moroccotravel.api.entity.RevocationReason;
 import ma.moroccotravel.api.entity.Role;
 import ma.moroccotravel.api.entity.RoleName;
 import ma.moroccotravel.api.entity.User;
@@ -111,7 +112,7 @@ class UserServiceTest {
 
         assertThat(user.getPasswordHash()).isNotEqualTo(oldHash);
         assertThat(passwordHasher.matches("Sahara2027", user.getPasswordHash())).isTrue();
-        verify(refreshTokenRepository).revokeAllActiveByUserId(USER_ID, NOW);
+        verify(refreshTokenRepository).revokeAllActiveByUserId(USER_ID, NOW, RevocationReason.PASSWORD_CHANGE);
         verify(userRepository).incrementTokenVersion(USER_ID, NOW);
     }
 
@@ -122,7 +123,7 @@ class UserServiceTest {
 
         assertThatThrownBy(() -> service.changePassword(USER_ID, new ChangePasswordRequest("Mauvais1", "Sahara2027")))
                 .isInstanceOf(InvalidRequestException.class);
-        verify(refreshTokenRepository, never()).revokeAllActiveByUserId(anyLong(), any());
+        verify(refreshTokenRepository, never()).revokeAllActiveByUserId(anyLong(), any(), any());
         verify(userRepository, never()).incrementTokenVersion(anyLong(), any());
     }
 
@@ -155,7 +156,7 @@ class UserServiceTest {
                 new UpdateUserRolesRequest(Set.of(RoleName.USER, RoleName.ADMIN)));
 
         assertThat(response.roles()).containsExactlyInAnyOrder(RoleName.USER, RoleName.ADMIN);
-        verify(refreshTokenRepository).revokeAllActiveByUserId(USER_ID, NOW);
+        verify(refreshTokenRepository).revokeAllActiveByUserId(USER_ID, NOW, RevocationReason.ROLE_CHANGE);
         verify(userRepository).incrementTokenVersion(USER_ID, NOW);
     }
 
@@ -175,7 +176,7 @@ class UserServiceTest {
         UserResponse response = service.updateStatus(ADMIN_ID, USER_ID, false);
 
         assertThat(response.enabled()).isFalse();
-        verify(refreshTokenRepository).revokeAllActiveByUserId(USER_ID, NOW);
+        verify(refreshTokenRepository).revokeAllActiveByUserId(USER_ID, NOW, RevocationReason.ACCOUNT_DISABLED);
         verify(userRepository).incrementTokenVersion(USER_ID, NOW);
     }
 

@@ -5,6 +5,7 @@ import ma.moroccotravel.api.dto.LoginRequest;
 import ma.moroccotravel.api.dto.RefreshTokenRequest;
 import ma.moroccotravel.api.dto.RegisterRequest;
 import ma.moroccotravel.api.entity.RefreshToken;
+import ma.moroccotravel.api.entity.RevocationReason;
 import ma.moroccotravel.api.entity.Role;
 import ma.moroccotravel.api.entity.RoleName;
 import ma.moroccotravel.api.entity.User;
@@ -20,6 +21,8 @@ import ma.moroccotravel.api.security.RefreshTokenCodec;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -201,44 +204,98 @@ class AuthServiceTest {
         User user = existingUser(true);
         RefreshToken old = storedToken(user, NOW.plus(Duration.ofDays(1)), null);
         when(refreshTokenRepository.findByTokenHash(RefreshTokenCodec.hash("ancien"))).thenReturn(Optional.of(old));
-        when(refreshTokenRepository.revokeIfActive(100L, NOW)).thenReturn(1);
+        when(refreshTokenRepository.revokeIfActive(100L, NOW, RevocationReason.ROTATION)).thenReturn(1);
 
         AuthResponse response = service.refresh(new RefreshTokenRequest("ancien"));
 
-        verify(refreshTokenRepository).revokeIfActive(100L, NOW);
+        verify(refreshTokenRepository).revokeIfActive(100L, NOW, RevocationReason.ROTATION);
         assertThat(response.refreshToken()).isNotEqualTo("ancien");
         verify(refreshTokenRepository).save(any(RefreshToken.class));
+        verify(refreshTokenRepository, never()).markReuseDetected(anyLong(), any());
         verify(userRepository, never()).incrementTokenVersion(anyLong(), any());
     }
 
     @Test
-    void refresh_whenAtomicRotationUpdatesNoRow_isTreatedAsReuse() {
-        // Le token était actif à la lecture, mais une requête concurrente l'a consommé avant la rotation.
+    void refresh_whenAtomicRotationUpdatesNoRow_afterConcurrentRotation_isTreatedAsReuse() {
+        // Le token était actif à la lecture, mais une requête concurrente l'a consommé par rotation avant nous.
         User user = existingUser(true);
         RefreshToken token = storedToken(user, NOW.plus(Duration.ofDays(1)), null);
         when(refreshTokenRepository.findByTokenHash(any())).thenReturn(Optional.of(token));
-        when(refreshTokenRepository.revokeIfActive(100L, NOW)).thenReturn(0);
+        when(refreshTokenRepository.revokeIfActive(100L, NOW, RevocationReason.ROTATION)).thenReturn(0);
+        when(refreshTokenRepository.markReuseDetected(100L, NOW)).thenReturn(1);
 
         assertThatThrownBy(() -> service.refresh(new RefreshTokenRequest("concurrent")))
                 .isInstanceOf(AuthenticationFailedException.class).hasMessage(AuthService.INVALID_REFRESH_TOKEN);
-        verify(refreshTokenRepository).revokeAllActiveByUserId(7L, NOW);
+        verify(refreshTokenRepository).revokeAllActiveByUserId(7L, NOW, RevocationReason.REUSE_DETECTED);
         verify(userRepository).incrementTokenVersion(7L, NOW);
         verify(jwtTokenService, never()).createAccessToken(any());
         verify(refreshTokenRepository, never()).save(any());
     }
 
     @Test
-    void refresh_withRevokedToken_revokesAllSessionsOfTheUser() {
+    void refresh_whenAtomicRotationUpdatesNoRow_afterConcurrentLogout_isASimple401() {
+        // Une requête concurrente a révoqué le token pour une cause non suspecte (logout, mot de passe…).
+        User user = existingUser(true);
+        RefreshToken token = storedToken(user, NOW.plus(Duration.ofDays(1)), null);
+        when(refreshTokenRepository.findByTokenHash(any())).thenReturn(Optional.of(token));
+        when(refreshTokenRepository.revokeIfActive(100L, NOW, RevocationReason.ROTATION)).thenReturn(0);
+        when(refreshTokenRepository.markReuseDetected(100L, NOW)).thenReturn(0);
+
+        assertThatThrownBy(() -> service.refresh(new RefreshTokenRequest("concurrent")))
+                .isInstanceOf(AuthenticationFailedException.class).hasMessage(AuthService.INVALID_REFRESH_TOKEN);
+        verify(refreshTokenRepository, never()).revokeAllActiveByUserId(anyLong(), any(), any());
+        verify(userRepository, never()).incrementTokenVersion(anyLong(), any());
+        verify(refreshTokenRepository, never()).save(any());
+    }
+
+    @Test
+    void refresh_withTokenConsumedByRotation_firstDetection_revokesAllSessionsOfTheUser() {
         User user = existingUser(true);
         RefreshToken reused = storedToken(user, NOW.plus(Duration.ofDays(1)), NOW.minus(Duration.ofHours(1)));
+        reused.setRevocationReason(RevocationReason.ROTATION);
         when(refreshTokenRepository.findByTokenHash(any())).thenReturn(Optional.of(reused));
+        when(refreshTokenRepository.markReuseDetected(100L, NOW)).thenReturn(1);
 
         assertThatThrownBy(() -> service.refresh(new RefreshTokenRequest("vole")))
-                .isInstanceOf(AuthenticationFailedException.class);
-        verify(refreshTokenRepository).revokeAllActiveByUserId(7L, NOW);
+                .isInstanceOf(AuthenticationFailedException.class).hasMessage(AuthService.INVALID_REFRESH_TOKEN);
+        verify(refreshTokenRepository).revokeAllActiveByUserId(7L, NOW, RevocationReason.REUSE_DETECTED);
         verify(userRepository).incrementTokenVersion(7L, NOW);
         verify(jwtTokenService, never()).createAccessToken(any());
-        verify(refreshTokenRepository, never()).revokeIfActive(anyLong(), any());
+        verify(refreshTokenRepository, never()).revokeIfActive(anyLong(), any(), any());
+    }
+
+    @Test
+    void refresh_withTokenWhoseReuseWasAlreadyDetected_isASimple401_withoutNewIncrement() {
+        // Le même token volé présenté une deuxième fois : la détection a déjà eu lieu (reuse_detected_at renseigné).
+        User user = existingUser(true);
+        RefreshToken reused = storedToken(user, NOW.plus(Duration.ofDays(1)), NOW.minus(Duration.ofHours(1)));
+        reused.setRevocationReason(RevocationReason.ROTATION);
+        reused.setReuseDetectedAt(NOW.minus(Duration.ofMinutes(5)));
+        when(refreshTokenRepository.findByTokenHash(any())).thenReturn(Optional.of(reused));
+        when(refreshTokenRepository.markReuseDetected(100L, NOW)).thenReturn(0);
+
+        assertThatThrownBy(() -> service.refresh(new RefreshTokenRequest("vole")))
+                .isInstanceOf(AuthenticationFailedException.class).hasMessage(AuthService.INVALID_REFRESH_TOKEN);
+        verify(refreshTokenRepository, never()).revokeAllActiveByUserId(anyLong(), any(), any());
+        verify(userRepository, never()).incrementTokenVersion(anyLong(), any());
+    }
+
+    /** Causes non suspectes : l'UPDATE conditionnel ne marque rien (0 ligne) → 401 sans effet sur les autres sessions. */
+    @ParameterizedTest
+    @EnumSource(value = RevocationReason.class, mode = EnumSource.Mode.EXCLUDE, names = "ROTATION")
+    void refresh_withTokenRevokedForNonSuspiciousReason_isASimple401(RevocationReason reason) {
+        User user = existingUser(true);
+        RefreshToken revoked = storedToken(user, NOW.plus(Duration.ofDays(1)), NOW.minus(Duration.ofHours(1)));
+        revoked.setRevocationReason(reason);
+        when(refreshTokenRepository.findByTokenHash(any())).thenReturn(Optional.of(revoked));
+        when(refreshTokenRepository.markReuseDetected(100L, NOW)).thenReturn(0);
+
+        assertThatThrownBy(() -> service.refresh(new RefreshTokenRequest("ancien")))
+                .isInstanceOf(AuthenticationFailedException.class).hasMessage(AuthService.INVALID_REFRESH_TOKEN);
+        verify(refreshTokenRepository, never()).revokeAllActiveByUserId(anyLong(), any(), any());
+        verify(userRepository, never()).incrementTokenVersion(anyLong(), any());
+        verify(refreshTokenRepository, never()).revokeIfActive(anyLong(), any(), any());
+        verify(jwtTokenService, never()).createAccessToken(any());
     }
 
     @Test
@@ -261,8 +318,8 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> service.refresh(new RefreshTokenRequest("t")))
                 .isInstanceOf(AuthenticationFailedException.class).hasMessage(AuthService.ACCOUNT_DISABLED);
-        verify(refreshTokenRepository).revokeAllActiveByUserId(7L, NOW);
-        verify(refreshTokenRepository, never()).revokeIfActive(anyLong(), any());
+        verify(refreshTokenRepository).revokeAllActiveByUserId(7L, NOW, RevocationReason.ACCOUNT_DISABLED);
+        verify(refreshTokenRepository, never()).revokeIfActive(anyLong(), any(), any());
     }
 
     // ---------- Déconnexion ----------
@@ -276,7 +333,8 @@ class AuthServiceTest {
         service.logout(new RefreshTokenRequest("t"));
         service.logout(new RefreshTokenRequest("inconnu"));
 
-        verify(refreshTokenRepository).revokeIfActive(100L, NOW);
-        verify(refreshTokenRepository, never()).revokeAllActiveByUserId(anyLong(), any());
+        verify(refreshTokenRepository).revokeIfActive(100L, NOW, RevocationReason.LOGOUT);
+        verify(refreshTokenRepository, never()).revokeAllActiveByUserId(anyLong(), any(), any());
+        verify(userRepository, never()).incrementTokenVersion(anyLong(), any());
     }
 }

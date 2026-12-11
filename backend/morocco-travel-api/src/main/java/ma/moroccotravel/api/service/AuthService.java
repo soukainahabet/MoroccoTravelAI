@@ -5,6 +5,7 @@ import ma.moroccotravel.api.dto.LoginRequest;
 import ma.moroccotravel.api.dto.RefreshTokenRequest;
 import ma.moroccotravel.api.dto.RegisterRequest;
 import ma.moroccotravel.api.entity.RefreshToken;
+import ma.moroccotravel.api.entity.RevocationReason;
 import ma.moroccotravel.api.entity.RoleName;
 import ma.moroccotravel.api.entity.User;
 import ma.moroccotravel.api.exception.AuthenticationFailedException;
@@ -26,8 +27,9 @@ import java.time.Instant;
 /**
  * Inscription, connexion, rafraîchissement et déconnexion.
  * <p>
- * Access token JWT court + refresh token opaque à usage unique (rotation). Présenter un refresh token
- * déjà utilisé révoque toutes les sessions de l'utilisateur (signe probable de vol du token).
+ * Access token JWT court + refresh token opaque à usage unique (rotation). Présenter de nouveau un refresh token
+ * déjà consommé par rotation révoque toutes les sessions de l'utilisateur (signe probable de vol du token), une seule
+ * fois par token ; un token révoqué pour une autre cause (logout, mot de passe, etc.) est simplement refusé.
  */
 @Service
 @Transactional(readOnly = true)
@@ -111,29 +113,45 @@ public class AuthService {
                 .orElseThrow(() -> new AuthenticationFailedException(INVALID_REFRESH_TOKEN));
         User user = token.getUser();
         if (token.getRevokedAt() != null) {
-            throw reuseDetected(user.getId(), now);
+            throw revokedTokenPresented(token, now);
         }
         if (!token.isActive(now)) {
             throw new AuthenticationFailedException(INVALID_REFRESH_TOKEN);
         }
         if (!user.isEnabled()) {
-            refreshTokenRepository.revokeAllActiveByUserId(user.getId(), now);
+            refreshTokenRepository.revokeAllActiveByUserId(user.getId(), now, RevocationReason.ACCOUNT_DISABLED);
             throw new AuthenticationFailedException(ACCOUNT_DISABLED);
         }
-        // Consommation atomique : si une requête concurrente a consommé ce token entre la lecture et ici,
-        // 0 ligne est modifiée → même traitement qu'une réutilisation.
-        if (refreshTokenRepository.revokeIfActive(token.getId(), now) == 0) {
-            throw reuseDetected(user.getId(), now);
+        // Consommation atomique : si une requête concurrente a révoqué ce token entre la lecture et ici,
+        // 0 ligne est modifiée → la cause enregistrée par cette requête décide de la suite.
+        if (refreshTokenRepository.revokeIfActive(token.getId(), now, RevocationReason.ROTATION) == 0) {
+            throw revokedTokenPresented(token, now);
         }
         return issueTokens(user);
     }
 
-    /** Réutilisation d'un refresh token (vol probable) : toutes les sessions et tous les access tokens sont révoqués. */
-    private AuthenticationFailedException reuseDetected(Long userId, Instant now) {
-        log.warn("Réutilisation d'un refresh token déjà consommé (utilisateur id={}) : toutes ses sessions sont révoquées",
-                userId);
-        refreshTokenRepository.revokeAllActiveByUserId(userId, now);
-        userRepository.incrementTokenVersion(userId, now);
+    /**
+     * Présentation d'un token déjà révoqué.
+     * <ul>
+     *   <li>Consommé par rotation et première détection → vol probable : toutes les sessions et tous les access
+     *       tokens sont révoqués ; la date de détection est conservée sur le token ({@code reuse_detected_at}).</li>
+     *   <li>Sinon (logout, mot de passe, rôles, désactivation, révocation par détection, cause historique inconnue,
+     *       ou réutilisation déjà détectée) → simple 401, sans effet sur les autres sessions.</li>
+     * </ul>
+     * La décision est prise par un UPDATE conditionnel ({@link RefreshTokenRepository#markReuseDetected}) qui lit la
+     * dernière version validée de la ligne : sûr même si le token vient d'être révoqué par une requête concurrente.
+     */
+    private AuthenticationFailedException revokedTokenPresented(RefreshToken token, Instant now) {
+        Long userId = token.getUser().getId();
+        if (refreshTokenRepository.markReuseDetected(token.getId(), now) == 1) {
+            log.warn("Réutilisation d'un refresh token consommé par rotation (utilisateur id={}, token id={}) : "
+                    + "toutes ses sessions sont révoquées", userId, token.getId());
+            refreshTokenRepository.revokeAllActiveByUserId(userId, now, RevocationReason.REUSE_DETECTED);
+            userRepository.incrementTokenVersion(userId, now);
+        } else {
+            log.debug("Refresh token déjà révoqué présenté (utilisateur id={}, token id={}) : refusé sans autre effet",
+                    userId, token.getId());
+        }
         return new AuthenticationFailedException(INVALID_REFRESH_TOKEN);
     }
 
@@ -141,7 +159,8 @@ public class AuthService {
     @Transactional
     public void logout(RefreshTokenRequest request) {
         refreshTokenRepository.findByTokenHash(RefreshTokenCodec.hash(request.refreshToken()))
-                .ifPresent(token -> refreshTokenRepository.revokeIfActive(token.getId(), clock.instant()));
+                .ifPresent(token -> refreshTokenRepository.revokeIfActive(token.getId(), clock.instant(),
+                        RevocationReason.LOGOUT));
     }
 
     private AuthResponse issueTokens(User user) {

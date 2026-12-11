@@ -2,6 +2,8 @@ package ma.moroccotravel.api.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -47,6 +49,18 @@ public class RefreshToken {
 
     @Column(name = "revoked_at")
     private Instant revokedAt;
+
+    /** Renseignée en même temps que {@code revokedAt} (contrainte CHECK en base). */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "revocation_reason", length = 20)
+    private RevocationReason revocationReason;
+
+    /**
+     * Date de la première détection de réutilisation de ce token (cause {@link RevocationReason#ROTATION} uniquement).
+     * Une fois renseignée, les présentations suivantes du même token ne déclenchent plus de nouvelle révocation globale.
+     */
+    @Column(name = "reuse_detected_at")
+    private Instant reuseDetectedAt;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
