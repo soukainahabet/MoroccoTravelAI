@@ -1,0 +1,121 @@
+<section aria-labelledby="my-review-title" class="rounded-card border border-sand-200 bg-white p-6 shadow-card">
+  <h2 id="my-review-title" class="text-2xl font-semibold">Mon avis</h2>
+
+  @if (!auth.isAuthenticated()) {
+    <p class="mt-2 text-ink-muted">Vous connaissez {{ targetName() }} ? Partagez votre expérience avec les autres voyageurs.</p>
+    <a routerLink="/auth/login" [queryParams]="loginParams()" class="btn btn-primary mt-4">Se connecter pour donner son avis</a>
+  } @else {
+    <p aria-live="polite" class="mt-2 text-sm font-medium text-cedar-800 empty:hidden">{{ notice() }}</p>
+    @if (serverError(); as message) {
+      <p role="alert" class="mt-4 rounded-control border border-terracotta-200 bg-terracotta-50 px-4 py-3 text-sm font-medium text-terracotta-900">{{ message }}</p>
+    }
+
+    @let s = state();
+    @switch (s.status) {
+      @case ('loading') {
+        <p class="mt-4 text-ink-muted" role="status">Chargement de votre avis…</p>
+      }
+      @case ('error') {
+        <div role="alert" class="mt-4">
+          <p class="text-ink-muted">Votre avis n’a pas pu être chargé : {{ s.message }}</p>
+          <button type="button" class="btn btn-ghost mt-2 text-terracotta-700" (click)="load()">Réessayer</button>
+        </div>
+      }
+      @case ('ready') {
+        @if (editing()) {
+          <form class="mt-4 space-y-5" novalidate [formGroup]="form" (ngSubmit)="submit()" [attr.aria-label]="s.review ? 'Modifier mon avis' : 'Donner mon avis'">
+            @let ratingMessage = ratingError();
+            <fieldset [attr.aria-describedby]="ratingMessage ? 'review-rating-error' : null">
+              <legend class="text-sm font-semibold">Votre note</legend>
+              <div class="mt-2 flex flex-wrap gap-1">
+                @for (value of ratings; track value) {
+                  <label class="group cursor-pointer rounded-control p-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-terracotta-600">
+                    <input type="radio" name="rating" class="sr-only" formControlName="rating" [value]="value" />
+                    <svg aria-hidden="true" viewBox="0 0 20 20" class="size-8 transition-colors" fill="currentColor"
+                      [class]="value <= form.controls.rating.value ? 'text-terracotta-600' : 'text-sand-300 group-hover:text-terracotta-300'">
+                      <path [attr.d]="starPath" />
+                    </svg>
+                    <span class="sr-only">{{ value }} sur 5 ({{ ratingLabels[value] }})</span>
+                  </label>
+                }
+              </div>
+              @if (form.controls.rating.value >= 1) {
+                <p class="mt-1 text-sm text-ink-muted">{{ ratingLabels[form.controls.rating.value] }}</p>
+              }
+              @if (ratingMessage) {
+                <p id="review-rating-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ ratingMessage }}</p>
+              }
+            </fieldset>
+
+            @let commentMessage = commentError();
+            <div>
+              <label for="review-comment" class="text-sm font-semibold">Commentaire <span class="font-normal text-ink-muted">(facultatif)</span></label>
+              <textarea
+                id="review-comment"
+                formControlName="comment"
+                rows="4"
+                [attr.maxlength]="maxLength"
+                class="mt-1.5 w-full rounded-control border border-sand-300 bg-sand-50 px-4 py-3 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+                [attr.aria-invalid]="commentMessage ? true : null"
+                [attr.aria-describedby]="commentMessage ? 'review-comment-error' : 'review-comment-hint'"
+              ></textarea>
+              @if (commentMessage) {
+                <p id="review-comment-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ commentMessage }}</p>
+              } @else {
+                <p id="review-comment-hint" class="mt-1 text-xs text-ink-muted">{{ form.controls.comment.value.length }} / {{ maxLength }} caractères</p>
+              }
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+              <button type="submit" class="btn btn-primary" [disabled]="busy()">
+                {{ busy() ? 'Enregistrement…' : s.review ? 'Enregistrer' : 'Publier mon avis' }}
+              </button>
+              <button type="button" class="btn btn-ghost" [disabled]="busy()" (click)="cancelEditing()">Annuler</button>
+            </div>
+          </form>
+        } @else if (s.review; as review) {
+          <div class="mt-4">
+            @if (review.status === 'HIDDEN') {
+              <p class="mb-3 rounded-control bg-sand-100 px-4 py-3 text-sm text-ink-muted">
+                <span class="font-semibold text-ink">Masqué par la modération.</span>
+                Cet avis n’est pas visible des autres voyageurs ; vous pouvez le modifier, mais pas le supprimer.
+              </p>
+            }
+            <p class="flex items-center gap-0.5 text-terracotta-600">
+              <span class="sr-only">Votre note : {{ review.rating }} sur 5</span>
+              @for (star of ratings; track star) {
+                <svg aria-hidden="true" viewBox="0 0 20 20" class="size-5" [class.text-sand-300]="star > review.rating" fill="currentColor"><path [attr.d]="starPath" /></svg>
+              }
+            </p>
+            @if (review.comment) {
+              <p class="mt-2 leading-relaxed whitespace-pre-line text-ink-muted">{{ review.comment }}</p>
+            }
+            <p class="mt-2 text-xs text-ink-muted">
+              Publié le {{ formatDate(review.createdAt) }}@if (review.updatedAt !== review.createdAt) {<span>, modifié le {{ formatDate(review.updatedAt) }}</span>}
+            </p>
+
+            @if (confirmingDelete()) {
+              <div role="alertdialog" aria-labelledby="review-delete-title" class="mt-4 rounded-control border border-terracotta-200 bg-terracotta-50 p-4">
+                <p id="review-delete-title" class="font-semibold text-terracotta-900">Supprimer définitivement votre avis ?</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="confirmDelete()">{{ busy() ? 'Suppression…' : 'Oui, supprimer' }}</button>
+                  <button type="button" class="btn btn-ghost" [disabled]="busy()" (click)="confirmingDelete.set(false)">Garder mon avis</button>
+                </div>
+              </div>
+            } @else {
+              <div class="mt-4 flex flex-wrap gap-2">
+                <button type="button" class="btn btn-secondary" (click)="startEditing()">Modifier mon avis</button>
+                @if (review.status !== 'HIDDEN') {
+                  <button type="button" class="btn btn-ghost text-terracotta-800" (click)="askDelete()">Supprimer</button>
+                }
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="mt-2 text-ink-muted">Vous n’avez pas encore donné votre avis sur {{ targetName() }}.</p>
+          <button type="button" class="btn btn-primary mt-4" (click)="startEditing()">Donner mon avis</button>
+        }
+      }
+    }
+  }
+</section>

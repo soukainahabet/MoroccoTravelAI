@@ -1,0 +1,93 @@
+<section aria-labelledby="home-weather-title" class="rounded-card bg-cedar-900 p-5 text-sand-50 shadow-card sm:p-6">
+  <h3 id="home-weather-title" class="font-sans text-sm font-semibold tracking-[0.15em] text-sand-300 uppercase">
+    Météo autour de moi
+  </h3>
+
+  @let s = state();
+  <div aria-live="polite">
+    @switch (s.status) {
+      @case ('idle') {
+        <p class="mt-3 text-sand-200">
+          Votre position n’est utilisée que pour cette météo : elle n’est ni enregistrée ni conservée.
+        </p>
+      }
+      @case ('locating') {
+        <p class="mt-3 text-sand-200" role="status">Localisation en cours…</p>
+      }
+      @case ('loading') {
+        <p class="mt-3 text-sand-200" role="status">Chargement de la météo…</p>
+      }
+      @case ('geo-error') {
+        <p class="mt-3 text-sand-100" role="alert">{{ geoMessages[s.reason] }}</p>
+      }
+      @case ('weather-error') {
+        <p class="mt-3 text-sand-100" role="alert">{{ s.message }}</p>
+      }
+      @case ('success') {
+        @let w = s.weather;
+        @if (w.current; as now) {
+          @let info = weatherInfo(now.weatherCode);
+          <div class="mt-4 flex items-center gap-4">
+            <mt-weather-icon [icon]="info.icon" class="size-12 text-sand-200" />
+            <div>
+              <p class="font-display text-4xl leading-none font-semibold text-white">{{ formatTemperature(now.temperature) }}</p>
+              <p class="mt-1 text-sand-200">{{ info.label }}</p>
+            </div>
+          </div>
+          <p class="mt-3 text-sm text-sand-300">
+            @if (w.daily[0]; as today) {
+              Aujourd’hui : {{ formatTemperature(today.temperatureMax) }} / {{ formatTemperature(today.temperatureMin) }}
+              @if (today.precipitationProbabilityMax !== null) {
+                · pluie {{ today.precipitationProbabilityMax }} %
+              }
+            }
+            @if (now.windSpeed !== null) {
+              · vent {{ now.windSpeed | number: '1.0-0' }} km/h
+            }
+          </p>
+        } @else {
+          <p class="mt-3 text-sand-200">Conditions actuelles non communiquées par le service météo.</p>
+        }
+        @if (w.daily.length > 1) {
+          <ul class="mt-4 grid grid-cols-3 gap-2 border-t border-white/10 pt-4 text-center text-sm" aria-label="Prévisions des prochains jours">
+            @for (day of w.daily.slice(1, 1 + forecastDays); track day.date) {
+              @let dayInfo = weatherInfo(day.weatherCode);
+              <li>
+                <span class="block text-sand-200 first-letter:uppercase">{{ formatForecastDay(day.date) }}</span>
+                <mt-weather-icon [icon]="dayInfo.icon" class="mx-auto mt-1 size-6 text-sand-200" />
+                <span class="sr-only">{{ dayInfo.label }}</span>
+                <span class="mt-1 block tabular-nums">
+                  <span class="font-semibold text-white">{{ formatTemperature(day.temperatureMax) }}</span>
+                  <span class="text-sand-300"> {{ formatTemperature(day.temperatureMin) }}</span>
+                </span>
+              </li>
+            }
+          </ul>
+        }
+        <p class="mt-4 text-xs text-sand-300">
+          Source : {{ w.source }} · mis à jour à <time [attr.datetime]="w.fetchedAt">{{ formatMoroccoTime(w.fetchedAt) }}</time>
+          (heure du Maroc)
+        </p>
+      }
+    }
+  </div>
+
+  @switch (s.status) {
+    @case ('idle') {
+      <button type="button" class="btn btn-primary mt-4 min-h-11" (click)="show()">Afficher la météo autour de moi</button>
+    }
+    @case ('geo-error') {
+      @if (retryableGeo.has(s.reason)) {
+        <button type="button" class="btn btn-secondary mt-4 min-h-11" (click)="show()">Réessayer</button>
+      }
+    }
+    @case ('weather-error') {
+      @if (s.retryable) {
+        <button type="button" class="btn btn-secondary mt-4 min-h-11" (click)="show()">Réessayer</button>
+      }
+    }
+    @case ('success') {
+      <button type="button" class="btn btn-ghost mt-2 min-h-11 -ml-4 text-sand-100" (click)="show()">Actualiser</button>
+    }
+  }
+</section>

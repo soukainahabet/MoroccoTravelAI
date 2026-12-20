@@ -1,0 +1,177 @@
+<header
+  class="sticky top-0 z-40 border-b border-sand-200/80 bg-sand-50/90 backdrop-blur-md supports-[backdrop-filter]:bg-sand-50/75"
+>
+  <div class="container-page flex h-header items-center justify-between gap-6">
+    <a routerLink="/" aria-label="MoroccoTravelAI, accueil" class="rounded-control">
+      <mt-logo />
+    </a>
+
+    <!-- Desktop navigation -->
+    <nav aria-label="Navigation principale" class="hidden lg:block">
+      <ul class="flex items-center gap-1">
+        @for (item of navItems; track item.path) {
+          <li>
+            <a
+              [routerLink]="item.path"
+              routerLinkActive="bg-terracotta-50 text-terracotta-700"
+              ariaCurrentWhenActive="page"
+              class="rounded-full px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-sand-100 hover:text-terracotta-700"
+            >
+              {{ item.label }}
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <div class="hidden items-center gap-2 lg:flex">
+      @if (user(); as u) {
+        <a
+          routerLink="/notifications"
+          class="relative inline-flex size-11 items-center justify-center rounded-full text-ink hover:bg-sand-100"
+          [attr.aria-label]="unreadLabel()"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8" /><path d="M10.3 20a1.94 1.94 0 0 0 3.4 0" />
+          </svg>
+          @if (unread() > 0) {
+            <span aria-hidden="true" data-testid="unread-badge" class="absolute top-1 right-1 min-w-5 rounded-full bg-terracotta-700 px-1 text-center text-xs leading-5 font-semibold text-white">{{ unread() > 99 ? '99+' : unread() }}</span>
+          }
+        </a>
+        <div class="relative">
+          <button
+            #userMenuButton
+            type="button"
+            class="inline-flex min-h-11 items-center gap-2.5 rounded-full py-1 pr-3 pl-1 text-sm font-medium text-ink hover:bg-sand-100"
+            aria-controls="user-menu"
+            [attr.aria-expanded]="userMenuOpen()"
+            (click)="toggleUserMenu()"
+          >
+            <span aria-hidden="true" class="inline-flex size-9 items-center justify-center rounded-full bg-cedar-800 text-xs font-semibold text-sand-50">
+              {{ initials() }}
+            </span>
+            <span class="max-w-40 truncate">{{ u.firstName }}</span>
+            <span class="sr-only">: menu du compte</span>
+            <svg aria-hidden="true" viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M6 8l4 4 4-4" />
+            </svg>
+          </button>
+          <div
+            #userMenu
+            id="user-menu"
+            class="absolute right-0 mt-2 w-64 rounded-card border border-sand-200 bg-white p-2 shadow-elevated"
+            [class.hidden]="!userMenuOpen()"
+          >
+            <p class="truncate px-3 pt-2 pb-3 text-sm text-ink-muted">{{ u.email }}</p>
+            <ul class="border-t border-sand-200 pt-2">
+              @for (item of accountItems(); track item.path) {
+                <li>
+                  <a
+                    [routerLink]="item.path"
+                    routerLinkActive="bg-terracotta-50 text-terracotta-700"
+                    ariaCurrentWhenActive="page"
+                    class="flex min-h-11 items-center rounded-control px-3 text-sm font-medium hover:bg-sand-100"
+                  >
+                    {{ item.label }}
+                  </a>
+                </li>
+              }
+              <li>
+                <button type="button" class="flex min-h-11 w-full items-center rounded-control px-3 text-left text-sm font-medium text-terracotta-700 hover:bg-sand-100" (click)="logout()">
+                  Se déconnecter
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      } @else {
+        <a routerLink="/auth/login" class="btn btn-ghost">Se connecter</a>
+        <a routerLink="/auth/register" class="btn btn-primary">Créer un compte</a>
+      }
+    </div>
+
+    <!-- Mobile and tablet: notifications, then menu toggle -->
+    @if (user()) {
+      <div class="ml-auto lg:hidden">
+        <a
+            routerLink="/notifications"
+            class="relative inline-flex size-11 items-center justify-center rounded-full text-ink hover:bg-sand-100"
+            [attr.aria-label]="unreadLabel()"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8" /><path d="M10.3 20a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+            @if (unread() > 0) {
+              <span aria-hidden="true" data-testid="unread-badge" class="absolute top-1 right-1 min-w-5 rounded-full bg-terracotta-700 px-1 text-center text-xs leading-5 font-semibold text-white">{{ unread() > 99 ? '99+' : unread() }}</span>
+            }
+          </a>
+      </div>
+    }
+    <button
+      #menuButton
+      type="button"
+      class="-mr-2 inline-flex size-11 items-center justify-center rounded-control text-ink hover:bg-sand-100 lg:hidden"
+      aria-controls="mobile-menu"
+      [attr.aria-expanded]="menuOpen()"
+      [attr.aria-label]="menuOpen() ? 'Fermer le menu' : 'Ouvrir le menu'"
+      (click)="toggleMenu()"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        @if (menuOpen()) {
+          <path d="M6 6l12 12M18 6L6 18" />
+        } @else {
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        }
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile and tablet menu panel -->
+  <div id="mobile-menu" class="border-t border-sand-200 bg-sand-50 lg:hidden" [class.hidden]="!menuOpen()">
+    <nav aria-label="Navigation principale" class="container-page py-4">
+      <ul class="flex flex-col gap-1">
+        @for (item of navItems; track item.path) {
+          <li>
+            <a
+              [routerLink]="item.path"
+              routerLinkActive="bg-terracotta-50 text-terracotta-700"
+              ariaCurrentWhenActive="page"
+              class="flex min-h-11 items-center rounded-control px-3 text-base font-medium text-ink hover:bg-sand-100"
+            >
+              {{ item.label }}
+            </a>
+          </li>
+        }
+      </ul>
+      @if (user(); as u) {
+        <div class="mt-4 border-t border-sand-200 pt-4">
+          <p class="px-3 text-sm text-ink-muted">Connecté en tant que <span class="font-semibold text-ink">{{ u.firstName }} {{ u.lastName }}</span></p>
+          <ul class="mt-2 flex flex-col gap-1">
+            @for (item of accountItems(); track item.path) {
+              <li>
+                <a
+                  [routerLink]="item.path"
+                  routerLinkActive="bg-terracotta-50 text-terracotta-700"
+                  ariaCurrentWhenActive="page"
+                  class="flex min-h-11 items-center rounded-control px-3 text-base font-medium text-ink hover:bg-sand-100"
+                >
+                  {{ item.label }}
+                </a>
+              </li>
+            }
+            <li>
+              <button type="button" class="flex min-h-11 w-full items-center rounded-control px-3 text-left text-base font-medium text-terracotta-700 hover:bg-sand-100" (click)="logout()">
+                Se déconnecter
+              </button>
+            </li>
+          </ul>
+        </div>
+      } @else {
+        <div class="mt-4 grid gap-2 border-t border-sand-200 pt-4 sm:grid-cols-2">
+          <a routerLink="/auth/login" class="btn btn-ghost border border-sand-300">Se connecter</a>
+          <a routerLink="/auth/register" class="btn btn-primary">Créer un compte</a>
+        </div>
+      }
+    </nav>
+  </div>
+</header>

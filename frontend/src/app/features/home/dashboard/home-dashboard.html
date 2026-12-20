@@ -1,0 +1,86 @@
+<section aria-labelledby="home-dashboard-title" class="border-b border-sand-200 bg-white">
+  <div class="container-page py-10 lg:py-12">
+    <p class="text-sm text-ink-muted">
+      <time [attr.datetime]="today">{{ todayLabel }}</time>
+    </p>
+    <h2 id="home-dashboard-title" class="mt-1 text-2xl font-semibold sm:text-3xl">{{ greeting() }}</h2>
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
+      <p class="mt-2 max-w-2xl text-ink-muted">
+        @if (signedIn()) {
+          Content de vous revoir : reprenez votre préparation de voyage là où vous l’aviez laissée.
+        } @else {
+          Bienvenue sur MoroccoTravelAI : découvrez le Maroc et préparez votre voyage.
+        }
+      </p>
+      <mt-local-weather />
+    </div>
+
+    <!-- Quick access -->
+    <nav aria-labelledby="home-quick-access-title" class="mt-8">
+      <h3 id="home-quick-access-title" class="text-sm font-semibold tracking-wide text-terracotta-700 uppercase">
+        Accès rapides
+      </h3>
+      <ul class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        @for (item of quickAccess; track item.path) {
+          <li>
+            <a
+              [routerLink]="item.path"
+              class="flex h-full min-h-11 flex-col rounded-card border border-sand-200 bg-sand-50 p-4 transition-colors hover:border-terracotta-300 hover:bg-terracotta-50"
+            >
+              <span class="font-semibold">{{ item.label }}</span>
+              <span class="mt-1 text-sm text-ink-muted">{{ item.description }}</span>
+              @if (item.signInRequired && !signedIn()) {
+                <span class="mt-2 text-xs font-medium text-terracotta-700">Connexion requise</span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <!-- Upcoming cultural events (real catalog) -->
+    <section aria-labelledby="home-events-title" class="mt-10">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h3 id="home-events-title" class="text-xl font-semibold">Événements culturels à venir</h3>
+          <p class="mt-1 text-sm text-ink-muted">Festivals, moussems et concerts des 30 prochains jours.</p>
+        </div>
+        <a routerLink="/catalog/events" class="btn btn-ghost -ml-5 self-start text-terracotta-700 sm:ml-0 sm:self-auto">
+          Tous les événements
+        </a>
+      </div>
+
+      @let state = events();
+      @switch (state.status) {
+        @case ('loading') {
+          <p class="mt-4 text-sm text-ink-muted" role="status">Chargement des événements…</p>
+        }
+        @case ('error') {
+          <p class="mt-4 text-sm text-terracotta-800" role="alert">
+            Impossible de charger les événements : {{ state.message }}
+          </p>
+        }
+        @case ('success') {
+          @if (state.value.length === 0) {
+            <p class="mt-4 text-sm text-ink-muted">Aucun événement publié dans les 30 prochains jours.</p>
+          } @else {
+            <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              @for (event of state.value; track event.id) {
+                <li class="rounded-card border border-sand-200 bg-sand-50 p-4">
+                  <a
+                    [routerLink]="['/catalog/events', event.id]"
+                    class="font-semibold underline-offset-4 hover:text-terracotta-700 hover:underline"
+                  >
+                    {{ event.name }}
+                  </a>
+                  <p class="mt-1 text-sm text-ink-muted">{{ event.destination.city }}</p>
+                  <p class="mt-1 text-sm">{{ formatPeriod(event.startDate, event.endDate) }}</p>
+                </li>
+              }
+            </ul>
+          }
+        }
+      }
+    </section>
+  </div>
+</section>

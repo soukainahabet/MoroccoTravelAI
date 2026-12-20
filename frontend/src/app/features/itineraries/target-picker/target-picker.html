@@ -1,0 +1,60 @@
+<fieldset>
+  <legend class="text-sm font-semibold">Type d’étape</legend>
+  <div class="mt-2 flex flex-wrap gap-2">
+    @for (k of kinds; track k.value) {
+      <button type="button" class="chip" [attr.aria-pressed]="kind() === k.value" (click)="setKind(k.value)">
+        {{ k.label }}
+      </button>
+    }
+  </div>
+</fieldset>
+
+<form role="search" class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end" (ngSubmit)="search()">
+  <div class="min-w-0 flex-1">
+    <label for="picker-term" class="text-sm font-semibold">Nom</label>
+    <input
+      id="picker-term"
+      name="term"
+      type="search"
+      [ngModel]="term()"
+      (ngModelChange)="term.set($event)"
+      placeholder="Ex. : Marrakech, riad, festival…"
+      class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink placeholder:text-ink-muted focus:border-terracotta-600"
+    />
+  </div>
+  <button type="submit" class="btn btn-secondary">Rechercher</button>
+</form>
+
+@let s = state();
+<div class="mt-4" aria-live="polite">
+  @switch (s.status) {
+    @case ('loading') {
+      <p class="text-sm text-ink-muted" aria-busy="true">Recherche…</p>
+    }
+    @case ('error') {
+      <p role="alert" class="text-sm font-medium text-terracotta-800">{{ s.message }}</p>
+    }
+    @case ('done') {
+      @if (s.results.length === 0) {
+        <p class="text-sm text-ink-muted">Aucun résultat. Essayez un autre nom ou un autre type d’étape.</p>
+      } @else {
+        <p class="text-sm text-ink-muted">{{ s.total }} résultat{{ s.total > 1 ? 's' : '' }}{{ s.total > s.results.length ? ' (les ' + s.results.length + ' premiers)' : '' }}</p>
+        <ul class="mt-2 divide-y divide-sand-200 rounded-control border border-sand-200">
+          @for (r of s.results; track r.id) {
+            <li class="flex items-center justify-between gap-3 px-4 py-2">
+              <span class="min-w-0">
+                <span class="block truncate font-medium">{{ r.name }}</span>
+                @if (r.place) {
+                  <span class="block truncate text-sm text-ink-muted">{{ r.place }}</span>
+                }
+              </span>
+              <button type="button" class="btn btn-ghost shrink-0 text-terracotta-700" (click)="picked.emit(r)">
+                Choisir<span class="sr-only"> {{ r.name }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</div>

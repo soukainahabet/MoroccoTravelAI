@@ -1,0 +1,10 @@
+<div class="relative h-full w-full">
+  <div #map class="mt-map h-full w-full" role="region" [attr.aria-label]="label()"></div>
+  @if (status() === 'loading') {
+    <p role="status" class="absolute inset-0 flex items-center justify-center bg-sand-100 text-ink-muted">Chargement de la carte…</p>
+  } @else if (status() === 'error') {
+    <p role="alert" class="absolute inset-0 flex items-center justify-center bg-sand-100 p-6 text-center text-terracotta-900">
+      La carte n’a pas pu être chargée. Vérifiez votre connexion puis rechargez la page.
+    </p>
+  }
+</div>

@@ -1,0 +1,106 @@
+@let current = state();
+
+<section aria-labelledby="accommodations-title" class="border-b border-sand-200 bg-sand-100">
+  <div class="container-page py-12 lg:py-16">
+    <p class="text-xs font-semibold tracking-[0.2em] text-terracotta-700 uppercase">Catalogue</p>
+    <h1 id="accommodations-title" class="mt-3 text-4xl font-semibold sm:text-5xl">Hébergements au Maroc</h1>
+    <p class="mt-4 max-w-2xl text-lg text-ink-muted">
+      Riads de médina, hôtels, maisons d’hôtes et camps du désert : trouvez où poser vos valises.
+    </p>
+  </div>
+</section>
+
+<div class="container-page py-10 lg:py-12">
+  <mt-accommodation-filters
+    [params]="params()"
+    [destinations]="destinations()"
+    [destinationsUnavailable]="destinationsUnavailable()"
+    (paramsChange)="update($event)"
+  />
+
+  <section aria-labelledby="accommodations-results-title" class="mt-10" [attr.aria-busy]="current.status === 'loading'">
+    <!-- Polite live region: announces loading, then the number of results -->
+    <div class="flex flex-wrap items-baseline justify-between gap-2" aria-live="polite">
+      <h2
+        #resultsHeading
+        id="accommodations-results-title"
+        tabindex="-1"
+        class="font-sans text-lg font-semibold focus:outline-none"
+      >
+        @switch (current.status) {
+          @case ('loading') {
+            Chargement des hébergements…
+          }
+          @case ('error') {
+            Résultats indisponibles
+          }
+          @case ('success') {
+            {{ countLabel(current.page) }}
+          }
+        }
+      </h2>
+      @if (current.status === 'success' && current.page.totalPages > 1) {
+        <p class="text-sm text-ink-muted">Page {{ params().page }} sur {{ current.page.totalPages }}</p>
+      }
+    </div>
+
+    @switch (current.status) {
+      @case ('loading') {
+        <ul aria-hidden="true" class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          @for (item of skeletons; track item) {
+            <li class="overflow-hidden rounded-card bg-white shadow-card">
+              <div class="aspect-[3/2] animate-pulse bg-sand-200"></div>
+              <div class="space-y-3 p-5">
+                <div class="h-5 w-2/3 animate-pulse rounded bg-sand-200"></div>
+                <div class="h-4 w-1/2 animate-pulse rounded bg-sand-100"></div>
+                <div class="h-4 w-full animate-pulse rounded bg-sand-100"></div>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+
+      @case ('error') {
+        <div role="alert" class="mt-6 rounded-card border border-terracotta-200 bg-terracotta-50 p-6 sm:p-8">
+          <h3 class="font-sans text-base font-semibold text-terracotta-900">Impossible de charger les hébergements</h3>
+          <p class="mt-2 text-terracotta-900">{{ current.message }}</p>
+          <button type="button" class="btn btn-primary mt-5" (click)="retry()">Réessayer</button>
+        </div>
+      }
+
+      @case ('success') {
+        @if (current.page.content.length === 0) {
+          <div class="mt-6 rounded-card border border-dashed border-sand-300 bg-white px-6 py-14 text-center">
+            @if (hasFilters()) {
+              <h3 class="text-2xl font-semibold">Aucun hébergement ne correspond à votre recherche</h3>
+              <p class="mx-auto mt-3 max-w-md text-ink-muted">
+                Essayez un autre nom, un prix plus élevé ou retirez certains filtres.
+              </p>
+              <button type="button" class="btn btn-primary mt-6" (click)="resetFilters()">Effacer les filtres</button>
+            } @else {
+              <h3 class="text-2xl font-semibold">Aucun hébergement disponible pour le moment</h3>
+              <p class="mx-auto mt-3 max-w-md text-ink-muted">Les hébergements apparaîtront ici dès leur publication.</p>
+            }
+          </div>
+        } @else {
+          <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            @for (accommodation of current.page.content; track accommodation.id) {
+              <li>
+                <mt-accommodation-card [accommodation]="accommodation" />
+              </li>
+            }
+          </ul>
+
+          @if (current.page.totalPages > 1) {
+            <mt-pagination
+              class="mt-12 block"
+              [page]="params().page"
+              [totalPages]="current.page.totalPages"
+              label="Pages des hébergements"
+            />
+          }
+        }
+      }
+    }
+  </section>
+</div>

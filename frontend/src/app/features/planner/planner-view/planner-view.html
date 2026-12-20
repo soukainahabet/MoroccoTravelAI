@@ -1,0 +1,356 @@
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <div class="container-page py-10" aria-busy="true">
+      <p class="sr-only" role="status">Chargement du programme…</p>
+      <div class="h-40 animate-pulse rounded-card bg-sand-100"></div>
+      <div class="mt-6 grid gap-6 lg:grid-cols-2"><div class="h-96 animate-pulse rounded-card bg-sand-100"></div><div class="h-96 animate-pulse rounded-card bg-sand-100"></div></div>
+    </div>
+  }
+  @case ('not-found') {
+    <div class="container-page max-w-2xl py-16 text-center">
+      <h1 class="text-4xl font-semibold">Programme introuvable</h1>
+      <p class="mt-3 text-ink-muted">Ce voyage n’existe pas, a été supprimé ou ne vous appartient pas.</p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a routerLink="/planner/new" class="btn btn-primary">Planifier un séjour</a>
+        <a routerLink="/itineraries" class="btn btn-secondary">Mes itinéraires</a>
+      </div>
+    </div>
+  }
+  @case ('error') {
+    <div class="container-page max-w-2xl py-16 text-center" role="alert">
+      <h1 class="text-4xl font-semibold">Programme indisponible</h1>
+      <p class="mt-3 text-ink-muted">{{ s.message }}</p>
+      <button type="button" class="btn btn-primary mt-8" (click)="load()">Réessayer</button>
+    </div>
+  }
+  @case ('ready') {
+    @let it = s.itinerary;
+    @let m = meta();
+    @let b = budget();
+    <!-- Summary of the trip -->
+    <section class="border-b border-sand-200 bg-sand-100">
+      <div class="container-page py-8 sm:py-10">
+        <nav aria-label="Fil d'Ariane" class="text-sm text-ink-muted">
+          <a routerLink="/itineraries" class="hover:text-terracotta-700 hover:underline">Mes itinéraires</a>
+        </nav>
+        <div class="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold tracking-[0.2em] text-terracotta-700 uppercase">Programme jour par jour</p>
+            <h1 class="mt-2 text-4xl font-semibold break-words sm:text-5xl">{{ it.title }}</h1>
+            <ul class="mt-4 flex flex-wrap gap-2 text-sm">
+              @if (destination(); as d) {
+                <li class="chip pointer-events-none">📍 {{ d.name }}</li>
+              }
+              <li class="chip pointer-events-none">{{ dates().length }} jour{{ dates().length > 1 ? 's' : '' }}
+                @if (it.startDate && it.endDate) { · du {{ day(it.startDate) }} au {{ day(it.endDate) }} }
+              </li>
+              @if (isPlannerTrip()) {
+                <li class="chip pointer-events-none">{{ profileLabels[m.profile] }} · {{ m.travellers }} voyageur{{ m.travellers > 1 ? 's' : '' }}</li>
+              }
+              @for (p of m.preferences; track p) {
+                <li class="chip pointer-events-none">{{ preferenceLabels[p] }}</li>
+              }
+            </ul>
+            @if (trip().text) {
+              <p class="mt-3 max-w-3xl whitespace-pre-line text-ink-muted">{{ trip().text }}</p>
+            }
+            @if (!isPlannerTrip()) {
+              <p class="mt-3 max-w-3xl rounded-control bg-white px-4 py-3 text-sm text-ink-muted">
+                Cet itinéraire a été créé hors du planificateur : profil, budget et horaires ne sont pas renseignés.
+                <a [routerLink]="['/planner', it.id, 'edit']" class="font-semibold text-terracotta-700 underline">Compléter le voyage</a>
+              </p>
+            }
+            <div class="mt-5 flex flex-wrap gap-2">
+              <a [routerLink]="['/planner', it.id, 'edit']" class="btn btn-secondary">Modifier le voyage</a>
+              <button type="button" class="btn btn-ghost border border-sand-300 text-terracotta-700" [disabled]="busy()" (click)="confirmDelete.set(true)">Supprimer</button>
+            </div>
+            @if (confirmDelete()) {
+              <div role="alertdialog" aria-labelledby="planner-delete-title" class="mt-4 rounded-card border border-terracotta-200 bg-white p-5 shadow-card">
+                <h2 id="planner-delete-title" class="text-lg font-semibold">Supprimer ce voyage et ses {{ it.items.length }} étape(s) ?</h2>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="deleteTrip(it)">Oui, supprimer</button>
+                  <button type="button" class="btn btn-ghost" (click)="confirmDelete.set(false)">Annuler</button>
+                </div>
+              </div>
+            }
+          </div>
+
+          <section aria-labelledby="budget-title" class="rounded-card bg-white p-5 shadow-card">
+            <h2 id="budget-title" class="text-lg font-semibold">Budget</h2>
+            <dl class="mt-3 space-y-2 text-sm">
+              <div class="flex justify-between gap-3"><dt class="text-ink-muted">Budget prévu</dt><dd class="font-semibold">{{ b.total === null ? 'Non renseigné' : amount(b.total) }}</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-ink-muted">Dépenses estimées</dt><dd class="font-semibold" data-testid="budget-spent">{{ amount(b.spent) }}</dd></div>
+              @if (b.remaining !== null) {
+                <div class="flex justify-between gap-3">
+                  <dt class="text-ink-muted">{{ b.over ? 'Dépassement' : 'Reste' }}</dt>
+                  <dd class="font-semibold" [class.text-terracotta-800]="b.over" [class.text-cedar-700]="!b.over">{{ amount(b.over ? -b.remaining : b.remaining) }}</dd>
+                </div>
+              }
+              @if (b.perDay !== null) {
+                <div class="flex justify-between gap-3"><dt class="text-ink-muted">Repère par jour</dt><dd>{{ amount(b.perDay) }}</dd></div>
+              }
+            </dl>
+            @if (b.ratio !== null) {
+              <div class="mt-3 h-2 overflow-hidden rounded-full bg-sand-100" role="img" [attr.aria-label]="'Budget utilisé à ' + (b.ratio * 100 | number: '1.0-0') + ' %'">
+                <div class="h-full rounded-full" [class.bg-cedar-600]="!b.over" [class.bg-terracotta-700]="b.over" [style.width.%]="b.ratio * 100"></div>
+              </div>
+            }
+            <p class="mt-3 text-xs text-ink-muted">
+              Estimation à partir des prix publiés{{ m.travellers > 1 ? ', × ' + m.travellers + ' voyageurs pour les prix par personne' : '' }} ; un hébergement compte une nuit. Transport non inclus.
+              @if (b.unknown > 0) {
+                <strong class="text-terracotta-800">{{ b.unknown }} étape{{ b.unknown > 1 ? 's' : '' }} sans prix publié, non comptée{{ b.unknown > 1 ? 's' : '' }}.</strong>
+              }
+            </p>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <div class="container-page py-8">
+      <div aria-live="polite">
+        @if (notice(); as n) {
+          <p role="status" class="mb-4 rounded-control bg-cedar-50 px-4 py-3 text-sm font-medium text-cedar-900">{{ n }}</p>
+        }
+      </div>
+      @if (actionError(); as e) {
+        <p role="alert" class="mb-4 rounded-control border border-terracotta-200 bg-terracotta-50 px-4 py-3 text-sm font-medium text-terracotta-900">{{ e }}</p>
+      }
+
+      <!-- Days -->
+      <nav aria-label="Jours du séjour" class="-mx-4 overflow-x-auto px-4 pb-2">
+        <ul class="flex gap-2">
+          @for (d of days(); track d.index) {
+            <li>
+              <button type="button" class="flex min-h-11 min-w-28 flex-col items-start rounded-control border px-4 py-2 text-left"
+                [class.border-terracotta-700]="selectedDay() === d.index" [class.bg-terracotta-50]="selectedDay() === d.index" [class.border-sand-300]="selectedDay() !== d.index" [class.bg-white]="selectedDay() !== d.index"
+                [attr.aria-current]="selectedDay() === d.index ? 'true' : null" (click)="selectDay(d.index)">
+                <span class="text-sm font-semibold">{{ d.index === 0 ? 'À planifier' : 'Jour ' + d.index }}</span>
+                <span class="text-xs text-ink-muted whitespace-nowrap">{{ d.date ? day(d.date) : 'sans date' }} · {{ d.steps.length }} ét.</span>
+              </button>
+            </li>
+          }
+        </ul>
+      </nav>
+
+      <div class="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[minmax(0,1fr)_30rem]">
+        <!-- Programme of the selected day -->
+        <div class="min-w-0">
+          @if (currentDay(); as d) {
+            <div class="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 id="day-title" class="text-2xl font-semibold">{{ d.index === 0 ? 'Étapes à planifier' : 'Jour ' + d.index + ' · ' + day(d.date) }}</h2>
+                <p class="text-sm text-ink-muted">
+                  Dépenses estimées : <strong class="text-ink">{{ amount(d.total) }}</strong>
+                  @if (b.perDay !== null && d.index > 0) { <span> / repère {{ amount(b.perDay) }}</span> }
+                  @if (d.unknownPrices > 0) { <span> · {{ d.unknownPrices }} prix non publié{{ d.unknownPrices > 1 ? 's' : '' }}</span> }
+                </p>
+              </div>
+              @if (editor()?.mode !== 'add' && d.index > 0) {
+                <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="startAdd()">Ajouter une étape</button>
+              }
+            </div>
+
+            @if (editor(); as ed) {
+              <section aria-labelledby="planner-editor-title" class="mt-5 rounded-card bg-white p-5 shadow-card sm:p-6">
+                <h3 id="planner-editor-title" class="text-xl font-semibold">
+                  {{ ed.mode === 'add' ? 'Nouvelle étape' : 'Modifier « ' + ed.step.item.target.name + ' »' }}
+                </h3>
+                @if (ed.mode === 'add' && !ed.target) {
+                  <p class="mt-1 text-sm text-ink-muted">Recherche dans le catalogue{{ destination() ? ' de ' + destination()!.name : '' }} (les destinations restent cherchables dans tout le Maroc).</p>
+                  <div class="mt-4"><mt-target-picker [destinationId]="m.destinationId" (picked)="pick($event)" /></div>
+                  <button type="button" class="btn btn-ghost mt-4" (click)="editor.set(null)">Annuler</button>
+                } @else {
+                  @if (ed.mode === 'add' && ed.target) {
+                    <p class="mt-2 flex flex-wrap items-center gap-3">
+                      <span class="chip pointer-events-none">{{ kindLabels[ed.target.kind] }}</span>
+                      <span class="font-semibold">{{ ed.target.name }}</span>
+                      <button type="button" class="text-sm font-semibold text-terracotta-700 underline" (click)="editor.set({ mode: 'add', target: null })">Changer</button>
+                    </p>
+                  }
+                  @let editedKind = ed.mode === 'add' ? ed.target?.kind : ed.step.meta.kind;
+                  <form class="mt-4 grid gap-4 sm:grid-cols-2" novalidate [formGroup]="stepForm" (ngSubmit)="saveStep(it)">
+                    <div>
+                      <label for="step-day" class="text-sm font-semibold">Jour</label>
+                      <select id="step-day" formControlName="day" class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700">
+                        @for (date of dates(); track date; let i = $index) {
+                          <option [value]="date">Jour {{ i + 1 }} · {{ day(date) }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div>
+                      <label for="step-time" class="text-sm font-semibold">Horaire <span class="font-normal text-ink-muted">(facultatif)</span></label>
+                      <input id="step-time" type="time" formControlName="time" class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700" />
+                    </div>
+                    @if (editedKind === 'restaurant') {
+                      <div>
+                        <label for="step-meal" class="text-sm font-semibold">Repas</label>
+                        <select id="step-meal" formControlName="meal" class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700" (change)="chooseMeal(stepForm.controls.meal.value)">
+                          <option value="">Non précisé</option>
+                          @for (meal of meals; track meal) {
+                            <option [value]="meal">{{ mealLabels[meal] }}</option>
+                          }
+                        </select>
+                      </div>
+                    }
+                    @let durationInvalid = stepForm.controls.durationMinutes.invalid && stepForm.controls.durationMinutes.touched;
+                    <div>
+                      <label for="step-duration" class="text-sm font-semibold">Durée (minutes)</label>
+                      <input id="step-duration" type="number" min="1" max="1440" step="15" formControlName="durationMinutes" class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+                        [attr.aria-invalid]="durationInvalid ? true : null" aria-describedby="step-duration-hint" />
+                      <p id="step-duration-hint" class="mt-1 text-xs" [class.text-terracotta-800]="durationInvalid" [class.text-ink-muted]="!durationInvalid">Entre 1 et 1440 minutes.</p>
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label for="step-notes" class="text-sm font-semibold">Notes <span class="font-normal text-ink-muted">(facultatif)</span></label>
+                      <textarea id="step-notes" rows="2" maxlength="1000" formControlName="notes" class="mt-1.5 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700 py-2"></textarea>
+                    </div>
+                    <div class="flex flex-wrap gap-3 sm:col-span-2">
+                      <button type="submit" class="btn btn-primary" [disabled]="busy()">{{ ed.mode === 'add' ? 'Ajouter au programme' : 'Enregistrer' }}</button>
+                      <button type="button" class="btn btn-ghost" (click)="editor.set(null)">Annuler</button>
+                    </div>
+                  </form>
+                }
+              </section>
+            }
+
+            @if (d.steps.length === 0) {
+              <div class="mt-5 rounded-card border border-dashed border-sand-300 bg-white p-8 text-center">
+                <p class="text-lg font-semibold">Journée libre pour le moment</p>
+                <p class="mt-1 text-ink-muted">Ajoutez une visite, une activité ou un repas, ou choisissez parmi les suggestions.</p>
+              </div>
+            } @else {
+              <ol aria-labelledby="day-title" class="mt-5 space-y-3">
+                @for (step of d.steps; track step.item.id; let i = $index, first = $first, last = $last) {
+                  @let unit = unitLabel(step.item.target);
+                  @if (step.distanceKm !== null) {
+                    <li aria-hidden="true" class="pl-14 text-xs text-ink-muted">↓ {{ distance(step.distanceKm) }} à vol d’oiseau</li>
+                  }
+                  <li class="flex flex-col gap-3 rounded-card bg-white p-4 shadow-card sm:flex-row sm:items-start" [class.ring-2]="highlighted() === step.item.id" [class.ring-terracotta-500]="highlighted() === step.item.id">
+                    <div class="flex min-w-0 flex-1 gap-4">
+                      <div class="flex w-12 shrink-0 flex-col items-center">
+                        <span class="text-sm font-semibold text-terracotta-700">{{ step.meta.time ?? '—' }}</span>
+                        <span aria-hidden="true" class="mt-1 inline-flex size-7 items-center justify-center rounded-full bg-terracotta-700 text-xs font-semibold text-white">{{ i + 1 }}</span>
+                      </div>
+                      <div class="min-w-0">
+                        <p class="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+                          <span class="sr-only">Étape {{ i + 1 }}{{ step.meta.time ? ' à ' + step.meta.time : '' }} : </span>
+                          {{ kindLabels[step.meta.kind] }}
+                          @if (step.meta.meal) { · {{ mealLabels[step.meta.meal] }} }
+                          @if (step.item.target.city) { · {{ step.item.target.city }} }
+                        </p>
+                        <h3 class="text-lg font-semibold break-words">
+                          @if (targetLink(step); as link) {
+                            <a [routerLink]="link" class="hover:text-terracotta-700 hover:underline">{{ step.item.target.name }}</a>
+                          } @else {
+                            {{ step.item.target.name }}
+                          }
+                        </h3>
+                        <p class="text-sm text-ink-muted">
+                          @if (duration(step.item.durationMinutes); as du) { {{ du }} · }
+                          @if (step.cost !== null) {
+                            <span class="font-medium text-ink">{{ step.cost === 0 ? 'Gratuit' : amount(step.cost) }}</span>
+                            @if (unit && step.cost !== 0) { <span> ({{ amount(step.item.target.price) }} {{ unit }}{{ step.item.target.priceUnit === 'PER_PERSON' && m.travellers > 1 ? ' × ' + m.travellers : '' }})</span> }
+                          } @else if (step.priceUnknown) {
+                            <span>Prix non communiqué</span>
+                          }
+                        </p>
+                        @if (step.notes) {
+                          <p class="mt-1 text-sm whitespace-pre-line">{{ step.notes }}</p>
+                        }
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1 sm:shrink-0">
+                      <button type="button" class="btn btn-ghost min-w-11 px-3" [disabled]="busy() || first" (click)="move(it, d, i, -1)" [attr.aria-label]="'Monter « ' + step.item.target.name + ' »'">↑</button>
+                      <button type="button" class="btn btn-ghost min-w-11 px-3" [disabled]="busy() || last" (click)="move(it, d, i, 1)" [attr.aria-label]="'Descendre « ' + step.item.target.name + ' »'">↓</button>
+                      <button type="button" class="btn btn-ghost px-3" [disabled]="busy()" (click)="startEdit(step)">Modifier<span class="sr-only"> « {{ step.item.target.name }} »</span></button>
+                      <button type="button" class="btn btn-ghost px-3 text-terracotta-700" [disabled]="busy()" (click)="remove(it, step)">Retirer<span class="sr-only"> « {{ step.item.target.name }} »</span></button>
+                    </div>
+                  </li>
+                }
+              </ol>
+            }
+          } @else {
+            <p class="text-ink-muted">Ce voyage n’a pas de dates : <a [routerLink]="['/planner', it.id, 'edit']" class="font-semibold text-terracotta-700 underline">indiquez-les</a> pour l’organiser jour par jour.</p>
+          }
+        </div>
+
+        <!-- Map and suggestions -->
+        <aside class="min-w-0 space-y-6">
+          <section aria-labelledby="planner-map-title" class="rounded-card bg-white p-4 shadow-card">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="planner-map-title" class="text-lg font-semibold">Carte</h2>
+              <div class="flex gap-1" role="group" aria-label="Étendue de la carte">
+                <button type="button" class="chip" [attr.aria-pressed]="mapScope() === 'day'" (click)="mapScope.set('day')">Ce jour</button>
+                <button type="button" class="chip" [attr.aria-pressed]="mapScope() === 'trip'" (click)="mapScope.set('trip')">Tout le séjour</button>
+              </div>
+            </div>
+            <div class="mt-3 h-72 overflow-hidden rounded-control sm:h-80">
+              <mt-map-view class="block h-full" label="Carte des étapes" [points]="mapPoints()" [route]="mapScope() === 'day'" [fitToPoints]="mapPoints().length > 0"
+                (pointSelected)="highlighted.set($event)" />
+            </div>
+            <p class="mt-2 text-xs text-ink-muted" aria-live="polite">
+              {{ mapPoints().length }} étape{{ mapPoints().length > 1 ? 's' : '' }} sur la carte{{ mapScope() === 'trip' ? ' (numéro = jour)' : '' }}.
+              @if (unlocatedSteps() > 0) { {{ unlocatedSteps() }} sans coordonnées GPS publiées. }
+            </p>
+          </section>
+
+          @if (m.destinationId !== null) {
+            <section aria-labelledby="meals-title" class="rounded-card bg-white p-4 shadow-card">
+              <h2 id="meals-title" class="text-lg font-semibold">Repas : restaurants{{ destination() ? ' à ' + destination()!.name : '' }}</h2>
+              @let rs = restaurants();
+              @switch (rs.status) {
+                @case ('loading') { <p class="mt-2 text-sm text-ink-muted">Chargement…</p> }
+                @case ('error') { <p class="mt-2 text-sm text-terracotta-800" role="alert">{{ rs.message }}</p> }
+                @case ('ready') {
+                  @if (rs.list.length === 0) {
+                    <p class="mt-2 text-sm text-ink-muted">Aucun restaurant référencé pour cette destination.</p>
+                  } @else {
+                    <p class="mt-1 text-xs text-ink-muted">Du moins cher au plus cher (prix moyen publié).</p>
+                    <ul class="mt-2 divide-y divide-sand-200">
+                      @for (r of rs.list; track r.id) {
+                        <li class="py-2">
+                          <p class="font-medium"><a [routerLink]="['/catalog/restaurants', r.id]" class="hover:text-terracotta-700 hover:underline">{{ r.name }}</a></p>
+                          <p class="text-xs text-ink-muted">{{ r.cuisine ?? 'Cuisine non précisée' }} · {{ r.averagePrice !== null ? amount(r.averagePrice) + ' / pers.' : (r.priceRange ? priceRangeLabels[r.priceRange] : 'prix non communiqué') }}</p>
+                          <div class="mt-1 flex flex-wrap gap-1">
+                            <button type="button" class="chip text-xs" (click)="suggestRestaurant(r, 'LUNCH')" [disabled]="busy() || dates().length === 0">+ Déjeuner<span class="sr-only"> à {{ r.name }}</span></button>
+                            <button type="button" class="chip text-xs" (click)="suggestRestaurant(r, 'DINNER')" [disabled]="busy() || dates().length === 0">+ Dîner<span class="sr-only"> à {{ r.name }}</span></button>
+                          </div>
+                        </li>
+                      }
+                    </ul>
+                  }
+                }
+              }
+            </section>
+
+            <section aria-labelledby="activities-title" class="rounded-card bg-white p-4 shadow-card">
+              <h2 id="activities-title" class="text-lg font-semibold">Activités{{ m.preferences.length ? ' selon vos préférences' : '' }}</h2>
+              @let acts = activities();
+              @switch (acts.status) {
+                @case ('loading') { <p class="mt-2 text-sm text-ink-muted">Chargement…</p> }
+                @case ('error') { <p class="mt-2 text-sm text-terracotta-800" role="alert">{{ acts.message }}</p> }
+                @case ('ready') {
+                  @if (acts.list.length === 0) {
+                    <p class="mt-2 text-sm text-ink-muted">Aucune activité {{ m.preferences.length ? 'de ces catégories ' : '' }}référencée pour cette destination.</p>
+                  } @else {
+                    <ul class="mt-2 divide-y divide-sand-200">
+                      @for (a of acts.list; track a.id) {
+                        <li class="flex items-center justify-between gap-3 py-2">
+                          <span class="min-w-0">
+                            <a [routerLink]="['/catalog/activities', a.id]" class="block truncate font-medium hover:text-terracotta-700 hover:underline">{{ a.name }}</a>
+                            <span class="block text-xs text-ink-muted">{{ activityLabels[a.activityCategory] }} · {{ a.price !== null ? 'dès ' + amount(a.price) : 'prix non communiqué' }}</span>
+                          </span>
+                          <button type="button" class="chip shrink-0 text-xs" (click)="suggestActivity(a)" [disabled]="busy() || dates().length === 0">+ Ajouter<span class="sr-only"> {{ a.name }}</span></button>
+                        </li>
+                      }
+                    </ul>
+                  }
+                }
+              }
+            </section>
+          }
+        </aside>
+      </div>
+    </div>
+  }
+}

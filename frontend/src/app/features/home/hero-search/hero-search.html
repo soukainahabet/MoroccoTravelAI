@@ -1,0 +1,50 @@
+<form
+  role="search"
+  aria-label="Rechercher une destination"
+  class="grid gap-2 rounded-card bg-sand-50/95 p-2 shadow-elevated backdrop-blur sm:grid-cols-[minmax(0,1fr)_minmax(0,13rem)_auto] sm:items-stretch"
+  (submit)="onSubmit($event)"
+>
+  <div class="rounded-control px-4 py-2 transition-colors focus-within:bg-white focus-within:ring-2 focus-within:ring-terracotta-600">
+    <label for="hero-search-name" class="block text-xs font-semibold tracking-wide text-ink-muted uppercase">
+      Destination
+    </label>
+    <input
+      id="hero-search-name"
+      type="search"
+      maxlength="100"
+      autocomplete="off"
+      placeholder="Ville, région, envie… (ex. dunes)"
+      aria-controls="home-destinations-results"
+      class="mt-0.5 w-full bg-transparent text-base text-ink placeholder:text-ink-muted focus:outline-none"
+      [value]="query()"
+      (input)="onQueryInput($event)"
+    />
+  </div>
+
+  <div
+    class="rounded-control px-4 py-2 transition-colors focus-within:bg-white focus-within:ring-2 focus-within:ring-terracotta-600 sm:border-l sm:border-sand-200"
+  >
+    <label for="hero-search-theme" class="block text-xs font-semibold tracking-wide text-ink-muted uppercase">
+      Envie
+    </label>
+    <select
+      id="hero-search-theme"
+      aria-controls="home-destinations-results"
+      class="mt-0.5 w-full cursor-pointer bg-transparent text-base text-ink focus:outline-none"
+      (change)="onThemeChange($event)"
+    >
+      <option value="" [selected]="theme() === null">Toutes les envies</option>
+      @for (entry of themes; track entry.id) {
+        <option [value]="entry.id" [selected]="theme() === entry.id">{{ entry.label }}</option>
+      }
+    </select>
+  </div>
+
+  <button type="submit" class="btn btn-primary min-h-12 px-6 text-base">
+    <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5" />
+    </svg>
+    Rechercher
+  </button>
+</form>

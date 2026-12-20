@@ -1,0 +1,105 @@
+@let state = detail.item();
+
+@if (state.status !== 'success') {
+  <mt-detail-status
+    [state]="state"
+    notFoundTitle="Événement introuvable"
+    notFoundText="Cet événement n'existe pas ou n'est plus disponible."
+    unavailableTitle="Événement indisponible"
+    backLink="/catalog/events"
+    backLabel="Retour aux événements"
+    (retry)="detail.retry()"
+  />
+} @else {
+  @let r = state.value;
+  <mt-listing-hero
+    sectionLabel="Événements"
+    sectionLink="/catalog/events"
+    [imageUrl]="detail.heroImage()"
+    [name]="r.name"
+    [badge]="categoryLabels[r.eventCategory]"
+    [destination]="r.destination"
+    [rating]="detail.rating()"
+  >
+    <span aria-hidden="true" class="text-sand-300">·</span>
+    <span class="first-letter:uppercase">{{ formatPeriod(r.startDate, r.endDate) }}</span>
+  </mt-listing-hero>
+
+  <div class="container-page grid gap-12 py-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-16 lg:py-16">
+    <div class="min-w-0 space-y-16">
+      <section aria-labelledby="listing-about-title">
+        <h2 id="listing-about-title" class="text-3xl font-semibold">À propos</h2>
+        <p class="mt-4 text-lg leading-relaxed whitespace-pre-line text-ink-muted">{{ r.description }}</p>
+      </section>
+
+      <mt-listing-gallery [photos]="detail.photos()" [videos]="detail.videos()" />
+      <mt-listing-reviews [state]="detail.reviews()" emptyText="Aucun avis pour le moment sur cet événement." />
+      <mt-review-editor kind="listing" [targetId]="r.id" [targetName]="r.name" (changed)="detail.refreshReviews()" />
+    </div>
+
+    <aside class="space-y-6 lg:sticky lg:top-[calc(var(--spacing-header)+1.5rem)] lg:self-start" aria-label="Informations pratiques">
+      <mt-favorite-toggle kind="listing" [targetId]="r.id" [name]="r.name" />
+      <section aria-labelledby="listing-facts-title" class="rounded-card bg-white p-6 shadow-card">
+        <h2 id="listing-facts-title" class="font-sans text-sm font-semibold tracking-[0.15em] text-terracotta-700 uppercase">En bref</h2>
+        @let timing = status(r);
+        <p class="mt-4">
+          <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold" [class]="timing.tone === 'positive' ? 'bg-cedar-700 text-white' : 'bg-sand-200 text-ink'">
+            {{ timing.label }}
+          </span>
+        </p>
+        <p class="mt-3 font-display text-2xl font-semibold text-cedar-800 first-letter:uppercase">{{ formatPeriod(r.startDate, r.endDate) }}</p>
+        @if (formatTime(r.startTime); as time) {
+          <p class="mt-1 text-ink-muted">À partir de {{ time }}</p>
+        }
+        <dl class="mt-4 divide-y divide-sand-200 text-sm">
+          <div class="flex justify-between gap-4 py-2.5">
+            <dt class="text-ink-muted">Catégorie</dt>
+            <dd class="text-right font-medium">
+              <a routerLink="/catalog/events" [queryParams]="{ eventCategory: r.eventCategory }" class="rounded hover:text-terracotta-700 hover:underline">{{ categoryLabels[r.eventCategory] }}</a>
+            </dd>
+          </div>
+          @if (price(r); as p) {
+            <div class="flex justify-between gap-4 py-2.5">
+              <dt class="text-ink-muted">Tarif</dt>
+              <dd class="text-right font-medium">{{ p }}</dd>
+            </div>
+          }
+          <div class="flex justify-between gap-4 py-2.5">
+            <dt class="text-ink-muted">Destination</dt>
+            <dd class="text-right font-medium">
+              <a [routerLink]="destinationLink(r.destination.id)" class="rounded hover:text-terracotta-700 hover:underline">{{ r.destination.name }}</a>
+            </dd>
+          </div>
+          @if (r.address) {
+            <div class="flex justify-between gap-4 py-2.5">
+              <dt class="text-ink-muted">Adresse</dt>
+              <dd class="text-right font-medium">{{ r.address }}</dd>
+            </div>
+          }
+          @if (r.latitude !== null && r.longitude !== null) {
+            <div class="flex justify-between gap-4 py-2.5">
+              <dt class="text-ink-muted">Carte</dt>
+              <dd class="text-right font-medium">
+                <a [href]="mapLink(r.latitude, r.longitude)" target="_blank" rel="noopener noreferrer" class="rounded text-terracotta-700 hover:underline">
+                  OpenStreetMap<span class="sr-only"> (nouvel onglet)</span>
+                </a>
+              </dd>
+            </div>
+          }
+        </dl>
+      </section>
+
+      <div class="space-y-2">
+        <a routerLink="/catalog/events" [queryParams]="{ destinationId: r.destination.id }" class="btn btn-secondary w-full justify-center">
+          Autres événements à {{ r.destination.name }}
+        </a>
+        <a routerLink="/catalog/events" class="btn btn-ghost w-full justify-center text-terracotta-700">
+          <svg aria-hidden="true" viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M16 10H4M9 5l-5 5 5 5" />
+          </svg>
+          Tous les événements
+        </a>
+      </div>
+    </aside>
+  </div>
+}

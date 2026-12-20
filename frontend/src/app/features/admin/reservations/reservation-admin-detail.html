@@ -1,0 +1,101 @@
+<nav aria-label="Fil d'Ariane" class="text-sm text-ink-muted">
+  <a routerLink="/admin/reservations" class="hover:text-terracotta-700 hover:underline">Réservations</a>
+  <span aria-hidden="true"> / </span><span>Demande</span>
+</nav>
+
+@switch (loadState()) {
+  @case ('loading') {
+    <div aria-busy="true" class="mt-6 h-72 animate-pulse rounded-card bg-sand-100"><span class="sr-only" role="status">Chargement de la demande…</span></div>
+  }
+  @case ('not-found') {
+    <div class="mt-6 rounded-card bg-white p-10 text-center shadow-card">
+      <h1 class="text-3xl font-semibold">Demande introuvable</h1>
+      <a routerLink="/admin/reservations" class="btn btn-primary mt-6">Retour aux demandes</a>
+    </div>
+  }
+  @case ('error') {
+    <div role="alert" class="mt-6 rounded-card border border-terracotta-200 bg-terracotta-50 p-10 text-center">
+      <h1 class="text-3xl font-semibold text-terracotta-900">Demande indisponible</h1>
+      <p class="mt-2 text-terracotta-900">{{ loadError() }}</p>
+      <button type="button" class="btn btn-primary mt-6" (click)="load()">Réessayer</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (reservation(); as r) {
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <h1 class="text-3xl font-semibold sm:text-4xl">Demande n°{{ r.id }}</h1>
+        <span class="inline-flex rounded-full px-3 py-1 text-sm font-semibold" [class]="statusClasses[r.status]">{{ statusLabels[r.status] }}</span>
+      </div>
+
+      <mt-admin-alert class="mt-6 block" [notice]="notice()" (dismissed)="notice.set(null)" />
+
+      <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        <section aria-labelledby="reservation-title" class="rounded-card bg-white p-6 shadow-card">
+          <h2 id="reservation-title" class="text-xl font-semibold">Séjour demandé</h2>
+          <dl class="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+            <dt class="text-ink-muted">Service</dt>
+            <dd class="font-semibold break-words">{{ r.listing.name }} <span class="font-normal text-ink-muted">({{ targetLabels[r.listing.type] }})</span></dd>
+            @if (r.listing.city) {
+              <dt class="text-ink-muted">Lieu</dt><dd>{{ r.listing.city }}</dd>
+            }
+            <dt class="text-ink-muted">Dates</dt><dd>{{ period(r.startDate, r.endDate) }}</dd>
+            <dt class="text-ink-muted">Personnes</dt><dd>{{ r.guests }}</dd>
+            <dt class="text-ink-muted">Reçue le</dt><dd>{{ date(r.createdAt) }}</dd>
+            @if (r.decidedAt) {
+              <dt class="text-ink-muted">Décision le</dt><dd>{{ date(r.decidedAt) }}</dd>
+            }
+          </dl>
+        </section>
+
+        <section aria-labelledby="requester-title" class="rounded-card bg-white p-6 shadow-card">
+          <h2 id="requester-title" class="text-xl font-semibold">Demandeur</h2>
+          <p class="mt-4 font-semibold">{{ r.requester.firstName }} {{ r.requester.lastName }}</p>
+          <p class="break-all text-sm"><a [href]="'mailto:' + r.requester.email" class="text-terracotta-700 hover:underline">{{ r.requester.email }}</a></p>
+          <h3 class="mt-4 text-sm font-semibold">Message</h3>
+          @if (r.message) {
+            <p class="mt-1 break-words whitespace-pre-line">{{ r.message }}</p>
+          } @else {
+            <p class="mt-1 text-sm text-ink-muted italic">Aucun message.</p>
+          }
+          @if (r.adminNote) {
+            <h3 class="mt-4 text-sm font-semibold">Note de l’administration</h3>
+            <p class="mt-1 break-words whitespace-pre-line">{{ r.adminNote }}</p>
+          }
+        </section>
+      </div>
+
+      @if (r.status === 'PENDING') {
+        <section aria-labelledby="decision-title" class="mt-6 rounded-card border-2 border-terracotta-300 bg-white p-6 shadow-card">
+          <h2 id="decision-title" class="text-xl font-semibold">Décision</h2>
+          @let noteError = error(note, 'La note');
+          <label for="reservation-note" class="mt-4 block text-sm font-semibold">Note au voyageur <span class="font-normal text-ink-muted">(facultatif, 1000 caractères au plus)</span></label>
+          <textarea id="reservation-note" rows="3" maxlength="1000" [formControl]="note" [class]="fieldClass + ' py-3'"
+            [attr.aria-invalid]="noteError ? true : null" [attr.aria-describedby]="noteError ? 'reservation-note-error' : null"></textarea>
+          @if (noteError) {
+            <p id="reservation-note-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ noteError }}</p>
+          }
+          <div class="mt-4 flex flex-wrap gap-3">
+            <button type="button" class="btn btn-secondary" [disabled]="deciding() !== null" (click)="confirm()">
+              {{ deciding() === 'confirm' ? 'Confirmation…' : 'Confirmer la demande' }}
+            </button>
+            <button type="button" class="btn btn-ghost border border-terracotta-200 text-terracotta-800 hover:bg-terracotta-50" [disabled]="deciding() !== null" (click)="askReject()">
+              Refuser la demande
+            </button>
+          </div>
+        </section>
+      }
+
+      @if (confirmingReject()) {
+        <mt-confirm-dialog
+          title="Refuser cette demande ?"
+          [message]="'La demande de ' + r.requester.firstName + ' ' + r.requester.lastName + ' pour « ' + r.listing.name + ' » sera refusée et le voyageur notifié. Cette décision est définitive.'"
+          confirmLabel="Refuser"
+          [busy]="deciding() === 'reject'"
+          [error]="rejectError()"
+          (confirmed)="decide('reject')"
+          (cancelled)="confirmingReject.set(false)"
+        />
+      }
+    }
+  }
+}

@@ -1,0 +1,157 @@
+<section class="border-b border-sand-200 bg-sand-100">
+  <div class="container-page py-10 sm:py-14">
+    <p class="text-xs font-semibold tracking-[0.2em] text-terracotta-700 uppercase">Mon compte</p>
+    @if (user(); as u) {
+      <div class="mt-3 flex flex-wrap items-center gap-5">
+        <span aria-hidden="true" class="inline-flex size-16 items-center justify-center rounded-full bg-cedar-800 font-display text-2xl text-sand-50">
+          {{ u.firstName.charAt(0) }}{{ u.lastName.charAt(0) }}
+        </span>
+        <div class="min-w-0">
+          <h1 class="text-4xl font-semibold break-words">{{ u.firstName }} {{ u.lastName }}</h1>
+          <p class="mt-1 break-all text-ink-muted">{{ u.email }}</p>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<div class="container-page grid gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+  <div class="space-y-8">
+    <section aria-labelledby="account-profile-title" class="rounded-card bg-white p-6 shadow-card sm:p-8">
+      <h2 id="account-profile-title" class="text-2xl font-semibold">Informations personnelles</h2>
+      @if (profileMessage(); as m) {
+        <p
+          [attr.role]="m.tone === 'error' ? 'alert' : 'status'"
+          class="mt-4 rounded-control px-4 py-3 text-sm font-medium"
+          [class]="m.tone === 'error' ? 'border border-terracotta-200 bg-terracotta-50 text-terracotta-900' : 'bg-cedar-50 text-cedar-900'"
+        >
+          {{ m.text }}
+        </p>
+      }
+      <form class="mt-6 grid gap-5 sm:grid-cols-2" novalidate [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+      @let firstNameError = error(profileForm.controls.firstName, 'Le prénom');
+      <div>
+        <label for="account-firstName" class="text-sm font-semibold">Prénom</label>
+        <input
+          id="account-firstName"
+          type="text"
+          formControlName="firstName"
+          autocomplete="given-name"
+          class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+          [attr.aria-invalid]="firstNameError ? true : null"
+          [attr.aria-describedby]="firstNameError ? 'account-firstName-error' : null"
+        />
+        @if (firstNameError) {
+          <p id="account-firstName-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ firstNameError }}</p>
+        }
+      </div>
+      @let lastNameError = error(profileForm.controls.lastName, 'Le nom');
+      <div>
+        <label for="account-lastName" class="text-sm font-semibold">Nom</label>
+        <input
+          id="account-lastName"
+          type="text"
+          formControlName="lastName"
+          autocomplete="family-name"
+          class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+          [attr.aria-invalid]="lastNameError ? true : null"
+          [attr.aria-describedby]="lastNameError ? 'account-lastName-error' : null"
+        />
+        @if (lastNameError) {
+          <p id="account-lastName-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ lastNameError }}</p>
+        }
+      </div>
+        <div class="sm:col-span-2">
+          <p class="text-sm font-semibold">Adresse e-mail</p>
+          <p class="mt-1.5 break-all text-ink-muted">{{ user()?.email }} <span class="text-sm">(non modifiable)</span></p>
+        </div>
+        <div class="sm:col-span-2">
+          <button type="submit" class="btn btn-primary" [disabled]="savingProfile() || profileForm.pristine">
+            {{ savingProfile() ? 'Enregistrement…' : 'Enregistrer' }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section aria-labelledby="account-password-title" class="rounded-card bg-white p-6 shadow-card sm:p-8">
+      <h2 id="account-password-title" class="text-2xl font-semibold">Mot de passe</h2>
+      <p class="mt-2 text-sm text-ink-muted">Après le changement, toutes vos sessions sont fermées : vous vous reconnecterez avec le nouveau mot de passe.</p>
+      @if (passwordError(); as message) {
+        <p role="alert" class="mt-4 rounded-control border border-terracotta-200 bg-terracotta-50 px-4 py-3 text-sm font-medium text-terracotta-900">{{ message }}</p>
+      }
+      <form class="mt-6 grid gap-5" novalidate [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+      @let currentPasswordError = error(passwordForm.controls.currentPassword, 'Le mot de passe actuel');
+      <div>
+        <label for="account-currentPassword" class="text-sm font-semibold">Mot de passe actuel</label>
+        <input
+          id="account-currentPassword"
+          type="password"
+          formControlName="currentPassword"
+          autocomplete="current-password"
+          class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+          [attr.aria-invalid]="currentPasswordError ? true : null"
+          [attr.aria-describedby]="currentPasswordError ? 'account-currentPassword-error' : null"
+        />
+        @if (currentPasswordError) {
+          <p id="account-currentPassword-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ currentPasswordError }}</p>
+        }
+      </div>
+      @let newPasswordError = error(passwordForm.controls.newPassword, 'Le nouveau mot de passe');
+      <div>
+        <label for="account-newPassword" class="text-sm font-semibold">Nouveau mot de passe</label>
+        <input
+          id="account-newPassword"
+          type="password"
+          formControlName="newPassword"
+          autocomplete="new-password"
+          class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+          [attr.aria-invalid]="newPasswordError ? true : null"
+          [attr.aria-describedby]="newPasswordError ? 'account-newPassword-hint account-newPassword-error' : 'account-newPassword-hint'"
+        />
+        <p id="account-newPassword-hint" class="mt-1.5 text-sm text-ink-muted">{{ passwordHint }}</p>
+        @if (newPasswordError) {
+          <p id="account-newPassword-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ newPasswordError }}</p>
+        }
+      </div>
+      @let confirmError = error(passwordForm.controls.confirm, 'La confirmation');
+      <div>
+        <label for="account-confirm" class="text-sm font-semibold">Confirmer le nouveau mot de passe</label>
+        <input
+          id="account-confirm"
+          type="password"
+          formControlName="confirm"
+          autocomplete="new-password"
+          class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+          [attr.aria-invalid]="confirmError ? true : null"
+          [attr.aria-describedby]="confirmError ? 'account-confirm-error' : null"
+        />
+        @if (confirmError) {
+          <p id="account-confirm-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ confirmError }}</p>
+        }
+      </div>
+        <div>
+          <button type="submit" class="btn btn-primary" [disabled]="savingPassword()">
+            {{ savingPassword() ? 'Modification…' : 'Changer le mot de passe' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <aside class="space-y-6">
+    <section aria-labelledby="account-summary-title" class="rounded-card bg-white p-6 shadow-card">
+      <h2 id="account-summary-title" class="text-lg font-semibold">Mon espace</h2>
+      @if (since(); as s) {
+        <p class="mt-2 text-sm text-ink-muted">Membre depuis {{ s }}</p>
+      }
+      <ul class="mt-4 space-y-2">
+        <li><a routerLink="/itineraries" class="btn btn-secondary w-full justify-center">Mes itinéraires</a></li>
+      </ul>
+    </section>
+    <section aria-labelledby="account-session-title" class="rounded-card bg-white p-6 shadow-card">
+      <h2 id="account-session-title" class="text-lg font-semibold">Session</h2>
+      <p class="mt-2 text-sm text-ink-muted">Déconnectez-vous de cet appareil. Votre session expire aussi d’elle-même après 7 jours d’inactivité.</p>
+      <button type="button" class="btn btn-ghost mt-4 w-full justify-center border border-sand-300 text-terracotta-700" (click)="logout()">Se déconnecter</button>
+    </section>
+  </aside>
+</div>

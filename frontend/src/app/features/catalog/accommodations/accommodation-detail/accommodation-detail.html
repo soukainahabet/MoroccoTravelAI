@@ -1,0 +1,309 @@
+@let state = accommodation();
+
+@switch (state.status) {
+  <!-- Loading -->
+  @case ('loading') {
+    <div aria-busy="true" aria-live="polite">
+      <p class="sr-only">Chargement de l’hébergement…</p>
+      <div aria-hidden="true" class="h-[22rem] animate-pulse bg-cedar-900 sm:h-[28rem]"></div>
+      <div aria-hidden="true" class="container-page grid gap-10 py-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div class="space-y-4">
+          <div class="h-8 w-1/3 animate-pulse rounded bg-sand-200"></div>
+          <div class="h-4 w-full animate-pulse rounded bg-sand-100"></div>
+          <div class="h-4 w-5/6 animate-pulse rounded bg-sand-100"></div>
+          <div class="h-4 w-2/3 animate-pulse rounded bg-sand-100"></div>
+        </div>
+        <div class="h-64 animate-pulse rounded-card bg-sand-100"></div>
+      </div>
+    </div>
+  }
+
+  <!-- Not found / error -->
+  @case ('error') {
+    <section aria-labelledby="accommodation-error-title" class="container-page py-20 text-center lg:py-28">
+      @if (state.httpStatus === 404) {
+        <p class="text-xs font-semibold tracking-[0.2em] text-terracotta-700 uppercase">Erreur 404</p>
+        <h1 id="accommodation-error-title" class="mt-3 text-4xl font-semibold sm:text-5xl">Hébergement introuvable</h1>
+        <p class="mx-auto mt-4 max-w-xl text-lg text-ink-muted">
+          Cet hébergement n'existe pas ou n'est plus disponible.
+        </p>
+      } @else {
+        <h1 id="accommodation-error-title" class="text-4xl font-semibold sm:text-5xl">Hébergement indisponible</h1>
+        <p role="alert" class="mx-auto mt-4 max-w-xl text-lg text-ink-muted">{{ state.message }}</p>
+        <button type="button" class="btn btn-primary mt-8" (click)="retry()">Réessayer</button>
+      }
+      <p class="mt-6">
+        <a routerLink="/catalog/accommodations" class="btn btn-ghost text-terracotta-700">
+          <svg aria-hidden="true" viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M16 10H4M9 5l-5 5 5 5" />
+          </svg>
+          Retour aux hébergements
+        </a>
+      </p>
+    </section>
+  }
+
+  @case ('success') {
+    @let a = state.value;
+
+    <!-- Hero -->
+    <section aria-labelledby="accommodation-title" class="relative isolate overflow-hidden bg-cedar-950">
+      @if (heroImage(); as url) {
+        <img
+          [src]="url"
+          alt=""
+          fetchpriority="high"
+          referrerpolicy="no-referrer"
+          width="1600"
+          height="900"
+          class="animate-hero-zoom absolute inset-0 -z-20 size-full object-cover text-transparent"
+        />
+      } @else {
+        <div aria-hidden="true" class="bg-zellige absolute inset-0 -z-20"></div>
+      }
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 bg-linear-to-t from-cedar-950/95 via-cedar-950/55 to-cedar-950/20"
+      ></div>
+
+      <div class="container-page flex min-h-[22rem] flex-col justify-end pt-10 pb-10 sm:min-h-[28rem] lg:pb-14">
+        <nav aria-label="Fil d'Ariane" class="animate-fade-up text-sm text-sand-200 [--focus-ring:var(--color-sand-100)]">
+          <ol class="flex flex-wrap items-center gap-1.5">
+            <li><a routerLink="/" class="rounded hover:text-white hover:underline">Accueil</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a routerLink="/catalog/accommodations" class="rounded hover:text-white hover:underline">Hébergements</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" class="font-medium text-white">{{ a.name }}</li>
+          </ol>
+        </nav>
+
+        <span
+          class="animate-fade-up mt-6 inline-flex self-start rounded-full bg-sand-50/90 px-3 py-1 text-xs font-semibold text-cedar-800 [animation-delay:80ms]"
+        >
+          {{ typeLabels[a.accommodationType] }}
+        </span>
+        <h1
+          id="accommodation-title"
+          class="animate-fade-up mt-3 max-w-4xl text-display font-semibold text-white [animation-delay:120ms]"
+        >
+          {{ a.name }}
+        </h1>
+        <p class="animate-fade-up mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-lg text-sand-100 [animation-delay:160ms] [--focus-ring:var(--color-sand-100)]">
+          <a [routerLink]="destinationLink(a.destination.id)" class="rounded hover:text-white hover:underline">{{ a.destination.name }}</a>
+          @if (a.destination.city !== a.destination.name) {
+            <span aria-hidden="true" class="text-sand-300">·</span>
+            <span>{{ a.destination.city }}</span>
+          }
+          @if (starsLabel(a.starRating); as label) {
+            <span aria-hidden="true" class="text-sand-300">·</span>
+            <span class="inline-flex items-center gap-0.5 text-sand-300">
+              <span class="sr-only">{{ label }}</span>
+              @for (star of stars; track star) {
+                @if (star <= (a.starRating ?? 0)) {
+                  <svg aria-hidden="true" viewBox="0 0 20 20" class="size-4" fill="currentColor">
+                    <path d="M10 1.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L10 14.9l-5.3 2.7 1-5.8L1.5 7.7l5.9-.9z" />
+                  </svg>
+                }
+              }
+            </span>
+          }
+          @if (rating(); as r) {
+            @if (r.status === 'success' && r.value.reviewCount > 0) {
+              <span aria-hidden="true" class="text-sand-300">·</span>
+              <span class="inline-flex items-center gap-1.5 font-semibold text-white">
+                <span class="sr-only">Note des voyageurs :</span>
+                {{ formatRating(r.value.averageRating) }}<span class="sr-only"> sur 5</span>
+                <span class="font-normal text-sand-200">({{ r.value.reviewCount }} avis)</span>
+              </span>
+            }
+          }
+        </p>
+      </div>
+    </section>
+
+    <div class="container-page grid gap-12 py-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-16 lg:py-16">
+      <!-- Main column -->
+      <div class="min-w-0 space-y-16">
+        <section aria-labelledby="accommodation-about-title">
+          <h2 id="accommodation-about-title" class="text-3xl font-semibold">À propos</h2>
+          <p class="mt-4 text-lg leading-relaxed whitespace-pre-line text-ink-muted">{{ a.description }}</p>
+        </section>
+
+        <!-- Gallery: only when the accommodation has photos or videos -->
+        @if (photos().length > 0 || videos().length > 0) {
+          <section aria-labelledby="accommodation-gallery-title">
+            <h2 id="accommodation-gallery-title" class="text-3xl font-semibold">Galerie</h2>
+            @if (photos().length > 0) {
+              <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                @for (photo of photos(); track photo.id; let first = $first) {
+                  <li class="overflow-hidden rounded-card bg-sand-200 shadow-card" [class]="first ? 'col-span-2 row-span-2' : ''">
+                    <figure class="group relative h-full">
+                      <img
+                        [src]="photo.url"
+                        [alt]="photo.caption ?? ''"
+                        loading="lazy"
+                        decoding="async"
+                        referrerpolicy="no-referrer"
+                        width="600"
+                        height="400"
+                        class="aspect-[3/2] size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      />
+                      @if (photo.caption) {
+                        <figcaption class="absolute inset-x-0 bottom-0 bg-linear-to-t from-cedar-950/80 to-transparent px-4 pt-8 pb-3 text-sm text-white">
+                          {{ photo.caption }}
+                        </figcaption>
+                      }
+                    </figure>
+                  </li>
+                }
+              </ul>
+            }
+            @if (videos().length > 0) {
+              <ul class="mt-6 space-y-2">
+                @for (video of videos(); track video.id) {
+                  <li>
+                    <a [href]="video.url" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded font-semibold text-terracotta-700 hover:underline">
+                      <svg aria-hidden="true" viewBox="0 0 20 20" class="size-5" fill="currentColor"><path d="M6 4.5v11l9-5.5z" /></svg>
+                      {{ video.caption || 'Voir la vidéo' }}<span class="sr-only"> (nouvel onglet)</span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+
+        <!-- Reviews -->
+        <section aria-labelledby="accommodation-reviews-title">
+          <h2 id="accommodation-reviews-title" class="text-3xl font-semibold">Avis des voyageurs</h2>
+          @let list = latestReviews();
+          @switch (list.status) {
+            @case ('loading') {
+              <p class="mt-4 text-ink-muted">Chargement des avis…</p>
+            }
+            @case ('error') {
+              <p class="mt-4 text-ink-muted">Les avis n'ont pas pu être chargés.</p>
+            }
+            @case ('success') {
+              @if (list.value.content.length === 0) {
+                <p class="mt-4 text-ink-muted">Aucun avis pour le moment sur cet hébergement.</p>
+              } @else {
+                <ul class="mt-6 space-y-4">
+                  @for (review of list.value.content; track review.id) {
+                    <li class="rounded-card bg-white p-6 shadow-card">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="font-semibold">{{ review.authorName }}</p>
+                        <p class="text-sm text-ink-muted">{{ formatDate(review.createdAt) }}</p>
+                      </div>
+                      <p class="mt-1 flex items-center gap-0.5 text-terracotta-600">
+                        <span class="sr-only">Note : {{ review.rating }} sur 5</span>
+                        @for (star of stars; track star) {
+                          <svg aria-hidden="true" viewBox="0 0 20 20" class="size-4" [class.text-sand-300]="star > review.rating" fill="currentColor">
+                            <path d="M10 1.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L10 14.9l-5.3 2.7 1-5.8L1.5 7.7l5.9-.9z" />
+                          </svg>
+                        }
+                      </p>
+                      @if (review.comment) {
+                        <p class="mt-3 leading-relaxed whitespace-pre-line text-ink-muted">{{ review.comment }}</p>
+                      }
+                    </li>
+                  }
+                </ul>
+                @if (list.value.totalElements > list.value.content.length) {
+                  <p class="mt-4 text-sm text-ink-muted">
+                    {{ list.value.content.length }} avis les plus récents sur {{ list.value.totalElements }}.
+                  </p>
+                }
+              }
+            }
+          }
+        </section>
+
+        <mt-review-editor kind="listing" [targetId]="a.id" [targetName]="a.name" (changed)="refreshReviews()" />
+      </div>
+
+      <!-- Side column -->
+      <aside class="space-y-6 lg:sticky lg:top-[calc(var(--spacing-header)+1.5rem)] lg:self-start" aria-label="Informations pratiques">
+        <mt-favorite-toggle kind="listing" [targetId]="a.id" [name]="a.name" />
+
+        <section aria-labelledby="accommodation-facts-title" class="rounded-card bg-white p-6 shadow-card">
+          <h2 id="accommodation-facts-title" class="font-sans text-sm font-semibold tracking-[0.15em] text-terracotta-700 uppercase">
+            En bref
+          </h2>
+          @if (formatPrice(a.pricePerNight); as price) {
+            <p class="mt-4 text-ink-muted">
+              dès <span class="font-display text-3xl font-semibold text-cedar-800">{{ price }}</span> / nuit
+            </p>
+            <p class="mt-1 text-xs text-ink-muted">Prix indicatif, à confirmer auprès de l’établissement.</p>
+          }
+          <dl class="mt-4 divide-y divide-sand-200 text-sm">
+            <div class="flex justify-between gap-4 py-2.5">
+              <dt class="text-ink-muted">Type</dt>
+              <dd class="text-right font-medium">
+                <a routerLink="/catalog/accommodations" [queryParams]="{ accommodationType: a.accommodationType }" class="rounded hover:text-terracotta-700 hover:underline">{{ typeLabels[a.accommodationType] }}</a>
+              </dd>
+            </div>
+            @if (starsLabel(a.starRating); as label) {
+              <div class="flex justify-between gap-4 py-2.5">
+                <dt class="text-ink-muted">Classement</dt>
+                <dd class="text-right font-medium">{{ label }}</dd>
+              </div>
+            }
+            @if (formatTime(a.checkInTime); as checkIn) {
+              <div class="flex justify-between gap-4 py-2.5">
+                <dt class="text-ink-muted">Arrivée</dt>
+                <dd class="text-right font-medium">à partir de {{ checkIn }}</dd>
+              </div>
+            }
+            @if (formatTime(a.checkOutTime); as checkOut) {
+              <div class="flex justify-between gap-4 py-2.5">
+                <dt class="text-ink-muted">Départ</dt>
+                <dd class="text-right font-medium">jusqu’à {{ checkOut }}</dd>
+              </div>
+            }
+            <div class="flex justify-between gap-4 py-2.5">
+              <dt class="text-ink-muted">Destination</dt>
+              <dd class="text-right font-medium">
+                <a [routerLink]="destinationLink(a.destination.id)" class="rounded hover:text-terracotta-700 hover:underline">{{ a.destination.name }}</a>
+              </dd>
+            </div>
+            @if (a.address) {
+              <div class="flex justify-between gap-4 py-2.5">
+                <dt class="text-ink-muted">Adresse</dt>
+                <dd class="text-right font-medium">{{ a.address }}</dd>
+              </div>
+            }
+            @if (a.latitude !== null && a.longitude !== null) {
+              <div class="flex justify-between gap-4 py-2.5">
+                <dt class="text-ink-muted">Carte</dt>
+                <dd class="text-right font-medium">
+                  <a [href]="mapLink(a.latitude, a.longitude)" target="_blank" rel="noopener noreferrer" class="rounded text-terracotta-700 hover:underline">
+                    OpenStreetMap<span class="sr-only"> (nouvel onglet)</span>
+                  </a>
+                </dd>
+              </div>
+            }
+          </dl>
+        </section>
+
+        <mt-reservation-form [listingId]="a.id" listingType="ACCOMMODATION" [listingName]="a.name" />
+
+        <div class="space-y-2">
+          <a
+            routerLink="/catalog/accommodations"
+            [queryParams]="{ destinationId: a.destination.id }"
+            class="btn btn-secondary w-full justify-center"
+          >
+            Autres hébergements à {{ a.destination.name }}
+          </a>
+          <a routerLink="/catalog/accommodations" class="btn btn-ghost w-full justify-center text-terracotta-700">
+            <svg aria-hidden="true" viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M16 10H4M9 5l-5 5 5 5" />
+            </svg>
+            Tous les hébergements
+          </a>
+        </div>
+      </aside>
+    </div>
+  }
+}

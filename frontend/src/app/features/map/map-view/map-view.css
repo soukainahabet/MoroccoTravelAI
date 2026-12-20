@@ -1,0 +1,63 @@
+.mt-map {
+  background: var(--color-sand-100);
+  font-family: inherit;
+  z-index: 0;
+}
+
+/* Pin marker drawn in CSS (no image to load). */
+.mt-marker {
+  background: none;
+  border: none;
+}
+.mt-marker > span {
+  display: block;
+  width: 26px;
+  height: 26px;
+  margin: 2px;
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: var(--color-terracotta-700);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+  transform: rotate(-45deg);
+  transition: transform 150ms ease;
+}
+.mt-marker--beach > span,
+.mt-marker--nature > span,
+.mt-marker--mountain > span {
+  background: var(--color-cedar-700);
+}
+.mt-marker--desert > span {
+  background: var(--color-sand-700, #a1712f);
+}
+.mt-marker--selected > span {
+  background: var(--color-ink, #2b1d14);
+  transform: rotate(-45deg) scale(1.25);
+}
+.mt-marker:focus-visible {
+  outline: 3px solid var(--color-terracotta-500);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+/* Numbered step of an itinerary. */
+.mt-marker--badge > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mt-marker--badge b {
+  transform: rotate(45deg);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+.mt-marker--restaurant > span {
+  background: var(--color-sand-700);
+}
+.mt-marker--accommodation > span {
+  background: var(--color-cedar-500);
+}
+.mt-marker--event > span {
+  background: var(--color-terracotta-500);
+}
