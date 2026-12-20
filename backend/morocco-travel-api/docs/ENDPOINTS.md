@@ -100,6 +100,9 @@ Corps : `{"mediaType": "IMAGE|VIDEO", "url": "https://...", "caption": "...", "p
 | Méthode | Chemin | Accès | Réponse |
 |---------|--------|-------|---------|
 | GET | `/api/destinations/{id}/weather` | Public | 200 conditions actuelles + prévisions quotidiennes ; 422 sans coordonnées GPS ; 503 fournisseur indisponible ou désactivé |
+| GET | `/api/weather?latitude=&longitude=` | Public (GET sur ce chemin exact uniquement) | 200 même format, `destinationId` et `destinationName` à `null`, coordonnées renvoyées arrondies à 0,01° ; 400 paramètre absent, non numérique, non fini (`NaN`, `Infinity`) ou position hors du Maroc ; 503 fournisseur indisponible ou désactivé |
+
+Météo par position (accueil) : coordonnées arrondies à 0,01° (~1 km) **avant** tout usage (appel Open-Meteo, clé du cache partagé avec la météo des destinations, réponse) ; ni stockées ni journalisées. Emprise acceptée : rectangle `MoroccoBounds` (latitude 20,5 à 36,0, longitude −17,5 à −0,9, bornes incluses, provinces du Sud comprises), qui déborde sur des zones frontalières voisines.
 
 ## Avis et notes
 
@@ -126,11 +129,18 @@ Corps : `{"mediaType": "IMAGE|VIDEO", "url": "https://...", "caption": "...", "p
 
 | Méthode | Chemin | Accès |
 |---------|--------|-------|
-| GET / POST | `/api/itineraries` | Auth (50 max par utilisateur) |
+| GET / POST | `/api/itineraries` `{"title", "description", "startDate", "endDate", "travelerProfile", "travelerCount", "budget", "mainDestinationId", "preferences":[...]}` | Auth (50 max par utilisateur) |
 | GET / PUT / DELETE | `/api/itineraries/{id}` | Auth, propriétaire |
-| POST | `/api/itineraries/{id}/items` `{"destinationId"|"listingId", "visitDate", "durationMinutes", "notes"}` | Auth (100 étapes max) |
+| POST | `/api/itineraries/{id}/items` `{"destinationId"|"listingId", "visitDate", "startTime":"HH:mm", "durationMinutes", "mealType", "notes"}` | Auth (100 étapes max) |
 | PUT / DELETE | `/api/itineraries/{id}/items/{itemId}` | Auth |
 | PUT | `/api/itineraries/{id}/items/order` `{"itemIds":[...]}` | Auth (ordre complet) |
+
+Champs du planificateur (V11), tous facultatifs : `travelerProfile` (`SOLO`, `COUPLE`, `FAMILY`, `FRIENDS`),
+`travelerCount` (1 à 20 ; déduit pour `SOLO` = 1 et `COUPLE` = 2, 400 si incohérent), `budget` (MAD, ≥ 0, 2 décimales),
+`mainDestinationId` (404 si inconnue), `preferences` (catégories d'activités, 10 max) ; étape : `startTime`, `mealType`
+(`BREAKFAST`, `LUNCH`, `DINNER`, 400 hors restaurant). `PUT /api/itineraries/{id}` remplace tout : un champ absent est
+remis à vide. Le `target` des réponses (étapes, favoris, avis, réservations) porte aussi `latitude`, `longitude`,
+`price` et `priceUnit` (`PER_PERSON`, `PER_NIGHT`) : valeurs publiées au catalogue, nulles si non renseignées.
 
 ## Demandes de réservation (sans paiement)
 
@@ -149,3 +159,18 @@ Corps : `{"mediaType": "IMAGE|VIDEO", "url": "https://...", "caption": "...", "p
 | GET | `/api/users/me/notifications?unreadOnly=true` | Auth |
 | GET | `/api/users/me/notifications/unread-count` | Auth |
 | POST | `/api/users/me/notifications/{id}/read`, `/api/users/me/notifications/read-all` | Auth |
+
+## Assistant de voyage IA
+
+| Méthode | Chemin | Accès |
+|---------|--------|-------|
+| GET | `/api/assistant/status` | Auth — `available`, fournisseur, modèle, message (jamais de clé) |
+| POST | `/api/assistant/plan` | Auth — `destinationId`, `startDate` (pas dans le passé), `days` (1 à 10) obligatoires ; `travelerProfile`, `travelerCount`, `budget`, `preferences`, `message` (≤ 1000) facultatifs |
+| POST | `/api/assistant/itineraries` | Auth — `{ itinerary: ItineraryRequest, items: ItineraryItemRequest[] }` → 201, une transaction |
+
+Réponse de `/plan` : `status` `PLAN` ou `NEEDS_INFO` (+ `questions`), jours datés par le serveur, étapes issues du
+catalogue ACTIF uniquement, `estimatedCost` par étape calculé avec les prix du catalogue, `estimatedTotal`,
+`costComplete`, `withinBudget`, `warnings`. 503 (`ApiError`) si l'assistant n'est pas configuré
+(`ANTHROPIC_API_KEY` absente, `AI_ENABLED=false`), si le fournisseur est injoignable, saturé, refuse la demande ou
+renvoie une réponse inexploitable.
+

@@ -15,6 +15,7 @@ vérifié au démarrage par Hibernate (`ddl-auto=validate`).
 | V8 | `reservations` |
 | V9 | `notifications` |
 | V10 | `refresh_tokens.revocation_reason`, `refresh_tokens.reuse_detected_at` |
+| V11 | planificateur : `itineraries.traveler_profile|traveler_count|budget|main_destination_id`, `itinerary_preferences`, `itinerary_items.start_time|meal_type` |
 
 V4 à V9 sont **uniquement additives** : aucune table existante n'est modifiée, aucune donnée n'est insérée.
 V10 est **additive** : deux colonnes facultatives et deux contraintes `CHECK` sur `refresh_tokens` ; les tokens déjà
@@ -24,6 +25,17 @@ révoqués reçoivent la cause `LEGACY_UNKNOWN` (seule la nouvelle colonne est r
 `ACCOUNT_DISABLED`, `REUSE_DETECTED`, `LEGACY_UNKNOWN`) est renseignée si et seulement si `revoked_at` l'est
 (`chk_refresh_token_reason`) ; `reuse_detected_at` (date de la première détection de réutilisation) n'est possible que
 pour la cause `ROTATION` (`chk_refresh_token_reuse`).
+
+V11 est **additive** (colonnes facultatives, une table, aucune ligne supprimée ni texte modifié) :
+- `itineraries` : `traveler_profile` (enum `SOLO`, `COUPLE`, `FAMILY`, `FRIENDS`), `traveler_count` (1 à 20,
+  `chk_itinerary_traveler_count`), `budget` (decimal(12,2) ≥ 0 en MAD, `chk_itinerary_budget`), `main_destination_id`
+  (FK `destinations`, `ON DELETE SET NULL` : l'itinéraire est conservé) ;
+- `itinerary_preferences (itinerary_id, preference)` : catégories d'activités (`ActivityCategory`), PK composite,
+  `ON DELETE CASCADE` ;
+- `itinerary_items` : `start_time` (time), `meal_type` (enum `BREAKFAST`, `LUNCH`, `DINNER`, restaurants seulement).
+- Reprise : les métadonnées que le frontend rangeait provisoirement dans le texte (`[mt-planner]{json}` en fin de
+  `description`, `[mt]{json}` + saut de ligne en tête de `notes`) sont recopiées dans ces colonnes quand elles sont
+  valides ; les textes restent inchangés (le frontend retire le bloc au prochain enregistrement).
 
 ## Diagramme entité-relation
 
@@ -152,6 +164,10 @@ erDiagram
         varchar title
         date start_date
         date end_date
+        enum traveler_profile
+        int traveler_count
+        decimal budget
+        bigint main_destination_id FK
     }
     itinerary_items {
         bigint id PK
@@ -160,7 +176,9 @@ erDiagram
         bigint destination_id FK "ou listing_id"
         bigint listing_id FK
         date visit_date
+        time start_time
         int duration_minutes
+        enum meal_type
         varchar notes
     }
     reservations {
@@ -213,7 +231,8 @@ erDiagram
 | un service ayant des réservations | **refusée** par l'API (422) : le désactiver (`INACTIVE`) pour conserver l'historique |
 | un service sans réservation | détails du type, horaires, médias, avis, favoris, étapes supprimés (CASCADE) |
 | un utilisateur | aucun endpoint de suppression ; en base, refusée s'il a des réservations (RESTRICT) |
-| un itinéraire | ses étapes (CASCADE) |
+| un itinéraire | ses étapes et préférences (CASCADE) |
+| la destination principale d'un itinéraire | l'itinéraire est conservé, `main_destination_id` remis à NULL (V11) |
 
 ## Données externes non stockées
 
