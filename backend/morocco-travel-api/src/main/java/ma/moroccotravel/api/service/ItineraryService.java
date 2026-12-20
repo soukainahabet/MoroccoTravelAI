@@ -1,5 +1,6 @@
 package ma.moroccotravel.api.service;
 
+import ma.moroccotravel.api.dto.DestinationSummary;
 import ma.moroccotravel.api.dto.ItineraryItemRequest;
 import ma.moroccotravel.api.dto.ItineraryItemResponse;
 import ma.moroccotravel.api.dto.ItineraryRequest;
@@ -7,8 +8,13 @@ import ma.moroccotravel.api.dto.ItineraryResponse;
 import ma.moroccotravel.api.dto.ItinerarySummaryResponse;
 import ma.moroccotravel.api.dto.PageResponse;
 import ma.moroccotravel.api.dto.ReorderItemsRequest;
+import ma.moroccotravel.api.entity.ActivityCategory;
+import ma.moroccotravel.api.entity.Destination;
 import ma.moroccotravel.api.entity.Itinerary;
 import ma.moroccotravel.api.entity.ItineraryItem;
+import ma.moroccotravel.api.entity.ListingType;
+import ma.moroccotravel.api.entity.MealType;
+import ma.moroccotravel.api.entity.TravelerProfile;
 import ma.moroccotravel.api.exception.InvalidRequestException;
 import ma.moroccotravel.api.exception.OperationNotAllowedException;
 import ma.moroccotravel.api.exception.ResourceNotFoundException;
@@ -63,13 +69,14 @@ public class ItineraryService {
     @Transactional
     public ItineraryResponse create(Long userId, ItineraryRequest request) {
         checkDates(request.startDate(), request.endDate());
+        checkTravelers(request.travelerProfile(), request.travelerCount());
         if (itineraryRepository.countByUserId(userId) >= MAX_ITINERARIES_PER_USER) {
             throw new OperationNotAllowedException(
                     "Nombre maximal d'itinéraires atteint (%d)".formatted(MAX_ITINERARIES_PER_USER));
         }
         Itinerary itinerary = new Itinerary();
         itinerary.setUser(userRepository.getReferenceById(userId));
-        apply(itinerary, request);
+        apply(itinerary, request, mainDestination(request));
         return toResponse(itineraryRepository.saveAndFlush(itinerary));
     }
 
@@ -86,11 +93,12 @@ public class ItineraryService {
     @Transactional
     public ItineraryResponse update(Long userId, Long id, ItineraryRequest request) {
         checkDates(request.startDate(), request.endDate());
+        checkTravelers(request.travelerProfile(), request.travelerCount());
         Itinerary itinerary = getOwned(userId, id);
         for (ItineraryItem item : itinerary.getItems()) {
             checkVisitDate(item.getVisitDate(), request.startDate(), request.endDate());
         }
-        apply(itinerary, request);
+        apply(itinerary, request, mainDestination(request));
         return toResponse(itineraryRepository.saveAndFlush(itinerary));
     }
 
@@ -110,6 +118,7 @@ public class ItineraryService {
         }
         Target target = targetResolver.resolve(request);
         checkVisitDate(request.visitDate(), itinerary.getStartDate(), itinerary.getEndDate());
+        checkMeal(request.mealType(), target);
         ItineraryItem item = new ItineraryItem();
         item.setItinerary(itinerary);
         item.setPosition(itinerary.getItems().size());
@@ -130,6 +139,7 @@ public class ItineraryService {
                 ? new Target(item.getDestination(), item.getListing())
                 : targetResolver.resolve(request);
         checkVisitDate(request.visitDate(), itinerary.getStartDate(), itinerary.getEndDate());
+        checkMeal(request.mealType(), target);
         applyItem(item, target, request);
         return toResponse(itineraryRepository.saveAndFlush(itinerary));
     }
@@ -190,18 +200,62 @@ public class ItineraryService {
         }
     }
 
-    private static void apply(Itinerary itinerary, ItineraryRequest request) {
+    /** Destination principale du séjour : doit exister (404 sinon). */
+    private Destination mainDestination(ItineraryRequest request) {
+        return request.mainDestinationId() == null ? null : targetResolver.destination(request.mainDestinationId());
+    }
+
+    private static void apply(Itinerary itinerary, ItineraryRequest request, Destination mainDestination) {
         itinerary.setTitle(request.title().trim());
         itinerary.setDescription(ListingCommonMapper.trimToNull(request.description()));
         itinerary.setStartDate(request.startDate());
         itinerary.setEndDate(request.endDate());
+        itinerary.setTravelerProfile(request.travelerProfile());
+        itinerary.setTravelerCount(request.travelerCount() != null
+                ? request.travelerCount()
+                : impliedTravelerCount(request.travelerProfile()));
+        itinerary.setBudget(request.budget());
+        itinerary.setMainDestination(mainDestination);
+        // Collection modifiée en place : Hibernate ne réécrit que les préférences changées.
+        Set<ActivityCategory> preferences = request.preferences() == null ? Set.of() : request.preferences();
+        itinerary.getPreferences().retainAll(preferences);
+        itinerary.getPreferences().addAll(preferences);
+    }
+
+    /** Seul : 1 voyageur ; en couple : 2 ; famille et amis : nombre libre (non déduit). */
+    static Integer impliedTravelerCount(TravelerProfile profile) {
+        if (profile == null) {
+            return null;
+        }
+        return switch (profile) {
+            case SOLO -> 1;
+            case COUPLE -> 2;
+            case FAMILY, FRIENDS -> null;
+        };
+    }
+
+    static void checkTravelers(TravelerProfile profile, Integer count) {
+        Integer implied = impliedTravelerCount(profile);
+        if (implied != null && count != null && !implied.equals(count)) {
+            throw new InvalidRequestException(
+                    "Le nombre de voyageurs (%d) ne correspond pas au profil choisi".formatted(count));
+        }
+    }
+
+    /** Un repas ne s'applique qu'à une étape qui vise un restaurant. */
+    static void checkMeal(MealType mealType, Target target) {
+        if (mealType != null && (target.listing() == null || target.listing().getType() != ListingType.RESTAURANT)) {
+            throw new InvalidRequestException("Un repas ne peut être indiqué que pour un restaurant");
+        }
     }
 
     private static void applyItem(ItineraryItem item, Target target, ItineraryItemRequest request) {
         item.setDestination(target.destination());
         item.setListing(target.listing());
         item.setVisitDate(request.visitDate());
+        item.setStartTime(request.startTime());
         item.setDurationMinutes(request.durationMinutes());
+        item.setMealType(request.mealType());
         item.setNotes(ListingCommonMapper.trimToNull(request.notes()));
     }
 
@@ -222,8 +276,12 @@ public class ItineraryService {
     }
 
     private static ItinerarySummaryResponse toSummary(Itinerary itinerary) {
+        // getId() sur le proxy de la destination ne la charge pas : pas de requête par ligne.
+        Long mainDestinationId = itinerary.getMainDestination() == null ? null : itinerary.getMainDestination().getId();
         return new ItinerarySummaryResponse(itinerary.getId(), itinerary.getTitle(), itinerary.getDescription(),
-                itinerary.getStartDate(), itinerary.getEndDate(), itinerary.getCreatedAt(), itinerary.getUpdatedAt());
+                itinerary.getStartDate(), itinerary.getEndDate(), itinerary.getTravelerProfile(),
+                itinerary.getTravelerCount(), itinerary.getBudget(), mainDestinationId,
+                itinerary.getCreatedAt(), itinerary.getUpdatedAt());
     }
 
     /** Étapes rechargées avec leurs cibles en une requête, dans l'ordre des positions. */
@@ -234,10 +292,16 @@ public class ItineraryService {
         List<ItineraryItemResponse> itemResponses = items.stream()
                 .map(item -> new ItineraryItemResponse(item.getId(), item.getPosition(),
                         targetMapper.toSummary(item.getDestination(), item.getListing()),
-                        item.getVisitDate(), item.getDurationMinutes(), item.getNotes()))
+                        item.getVisitDate(), item.getStartTime(), item.getDurationMinutes(), item.getMealType(),
+                        item.getNotes()))
                 .toList();
+        DestinationSummary mainDestination = itinerary.getMainDestination() == null
+                ? null
+                : targetMapper.toDestinationSummary(itinerary.getMainDestination());
+        List<ActivityCategory> preferences = itinerary.getPreferences().stream().sorted().toList();
         return new ItineraryResponse(itinerary.getId(), itinerary.getTitle(), itinerary.getDescription(),
-                itinerary.getStartDate(), itinerary.getEndDate(), itemResponses,
+                itinerary.getStartDate(), itinerary.getEndDate(), itinerary.getTravelerProfile(),
+                itinerary.getTravelerCount(), itinerary.getBudget(), mainDestination, preferences, itemResponses,
                 itinerary.getCreatedAt(), itinerary.getUpdatedAt());
     }
 }

@@ -7,8 +7,10 @@ import ma.moroccotravel.api.dto.UpdateDestinationRequest;
 import ma.moroccotravel.api.entity.Destination;
 import ma.moroccotravel.api.entity.DestinationCategory;
 import ma.moroccotravel.api.exception.DuplicateResourceException;
+import ma.moroccotravel.api.exception.OperationNotAllowedException;
 import ma.moroccotravel.api.exception.ResourceNotFoundException;
 import ma.moroccotravel.api.repository.DestinationRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -89,6 +91,14 @@ public class DestinationService {
     @Transactional
     public void delete(Long id) {
         repository.delete(getExisting(id));
+        try {
+            // Écriture immédiate : un refus de la base (services, avis, favoris ou étapes rattachés) est traduit ici
+            // en message clair plutôt qu'au commit.
+            repository.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw new OperationNotAllowedException("Impossible de supprimer cette destination : des services, avis, "
+                    + "favoris ou itinéraires y sont encore rattachés. Supprimez-les ou désactivez-les d'abord.");
+        }
     }
 
     private Destination getExisting(Long id) {

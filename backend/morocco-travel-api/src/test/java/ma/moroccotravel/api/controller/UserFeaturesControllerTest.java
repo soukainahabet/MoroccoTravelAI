@@ -3,6 +3,9 @@ package ma.moroccotravel.api.controller;
 import ma.moroccotravel.api.config.CorsConfig;
 import ma.moroccotravel.api.config.SecurityConfig;
 import ma.moroccotravel.api.dto.CreateReviewRequest;
+import ma.moroccotravel.api.dto.ItineraryItemRequest;
+import ma.moroccotravel.api.dto.ItineraryRequest;
+import ma.moroccotravel.api.dto.ItineraryResponse;
 import ma.moroccotravel.api.dto.PageResponse;
 import ma.moroccotravel.api.dto.ReorderItemsRequest;
 import ma.moroccotravel.api.dto.RequesterSummary;
@@ -13,8 +16,11 @@ import ma.moroccotravel.api.dto.TargetQuery;
 import ma.moroccotravel.api.dto.TargetSummary;
 import ma.moroccotravel.api.dto.TargetType;
 import ma.moroccotravel.api.dto.UnreadCountResponse;
+import ma.moroccotravel.api.entity.ActivityCategory;
+import ma.moroccotravel.api.entity.MealType;
 import ma.moroccotravel.api.entity.ReservationStatus;
 import ma.moroccotravel.api.entity.ReviewStatus;
+import ma.moroccotravel.api.entity.TravelerProfile;
 import ma.moroccotravel.api.exception.OperationNotAllowedException;
 import ma.moroccotravel.api.security.JwtUserAuthenticationConverter;
 import ma.moroccotravel.api.security.RestSecurityErrorHandler;
@@ -35,9 +41,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
+import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -92,7 +101,7 @@ class UserFeaturesControllerTest {
     }
 
     private static final TargetSummary RIAD = new TargetSummary(TargetType.ACCOMMODATION, 5L, "Riad", "Marrakech",
-            "Marrakech-Safi", null, 1L);
+            "Marrakech-Safi", null, 1L, null, null, null, null);
 
     private static ReservationResponse reservation(ReservationStatus status) {
         Instant now = Instant.parse("2026-12-10T10:00:00Z");
@@ -190,6 +199,37 @@ class UserFeaturesControllerTest {
                 .andExpect(status().isOk());
         verify(itineraryService).reorderItems(7L, 10L, new ReorderItemsRequest(List.of(12L, 10L, 11L)));
         verify(itineraryService, never()).updateItem(any(), any(), any(), any());
+    }
+
+    @Test
+    void itineraryPlannerFields_areBoundFromJson() throws Exception {
+        mockMvc.perform(post("/api/itineraries/10/items").with(user("7")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"listingId\": 40, \"startTime\": \"12:30\", \"mealType\": \"LUNCH\"}"))
+                .andExpect(status().isOk());
+        verify(itineraryService).addItem(7L, 10L,
+                new ItineraryItemRequest(null, 40L, null, LocalTime.of(12, 30), null, MealType.LUNCH, null));
+
+        when(itineraryService.create(eq(7L), any(ItineraryRequest.class))).thenReturn(new ItineraryResponse(11L,
+                "Séjour", null, null, null, TravelerProfile.FAMILY, 4, new BigDecimal("6000.5"), null,
+                List.of(ActivityCategory.NATURE), List.of(), null, null));
+        mockMvc.perform(post("/api/itineraries").with(user("7")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\": \"Séjour\", \"travelerProfile\": \"FAMILY\", \"travelerCount\": 4,"
+                                + " \"budget\": 6000.5, \"mainDestinationId\": 3, \"preferences\": [\"NATURE\"]}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.travelerProfile").value("FAMILY"))
+                .andExpect(jsonPath("$.preferences[0]").value("NATURE"));
+        verify(itineraryService).create(7L, new ItineraryRequest("Séjour", null, null, null, TravelerProfile.FAMILY, 4,
+                new BigDecimal("6000.5"), 3L, Set.of(ActivityCategory.NATURE)));
+    }
+
+    @Test
+    void itineraryPlannerFields_areValidated() throws Exception {
+        mockMvc.perform(post("/api/itineraries").with(user("7")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\": \"Groupe\", \"travelerCount\": 25, \"budget\": -1}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.travelerCount").exists())
+                .andExpect(jsonPath("$.fieldErrors.budget").exists());
+        verify(itineraryService, never()).create(any(), any());
     }
 
     @Test

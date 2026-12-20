@@ -283,6 +283,18 @@ class DestinationServiceTest {
     }
 
     @Test
+    void delete_withAttachedData_returnsClearRefusal() {
+        Destination existing = new Destination();
+        when(repository.findById(1L)).thenReturn(Optional.of(existing));
+        org.mockito.Mockito.doThrow(new org.springframework.dao.DataIntegrityViolationException("fk"))
+                .when(repository).flush();
+
+        assertThatThrownBy(() -> service.delete(1L))
+                .isInstanceOf(ma.moroccotravel.api.exception.OperationNotAllowedException.class)
+                .hasMessageContaining("encore rattachés");
+    }
+
+    @Test
     void delete_throwsWhenNotFound() {
         when(repository.findById(99L)).thenReturn(Optional.empty());
 

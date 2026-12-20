@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 /** Accès polymorphe aux services touristiques (tous types confondus). */
@@ -26,6 +27,10 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
             """)
     boolean existsDuplicate(@Param("destinationId") Long destinationId, @Param("type") ListingType type,
                             @Param("name") String name, @Param("excludedId") Long excludedId);
+
+    /** Services d'une destination ayant un statut donné (assistant IA : catalogue ACTIF transmis au modèle). */
+    @EntityGraph(attributePaths = "destination")
+    List<Listing> findByDestinationIdAndStatusOrderByIdAsc(Long destinationId, ListingStatus status, Pageable pageable);
 
     /** Vue d'administration : tous statuts, filtres facultatifs. */
     @EntityGraph(attributePaths = "destination")

@@ -45,8 +45,9 @@ public class OpenMeteoClient {
             }
             return forecast;
         } catch (RestClientException ex) {
-            // Message technique journalisé côté serveur uniquement (aucune donnée personnelle : des coordonnées)
-            log.warn("Appel Open-Meteo en échec : {}", ex.getMessage());
+            // Seul le type d'erreur est journalisé : le message de RestClient contient l'URL appelée, donc les
+            // coordonnées, qui peuvent être la position d'un utilisateur (GET /api/weather).
+            log.warn("Appel Open-Meteo en échec : {}", ex.getClass().getSimpleName());
             throw new ExternalServiceException("Service météo momentanément indisponible");
         }
     }

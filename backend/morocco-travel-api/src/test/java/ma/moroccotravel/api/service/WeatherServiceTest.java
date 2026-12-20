@@ -3,14 +3,18 @@ package ma.moroccotravel.api.service;
 import ma.moroccotravel.api.dto.WeatherResponse;
 import ma.moroccotravel.api.entity.Destination;
 import ma.moroccotravel.api.exception.ExternalServiceException;
+import ma.moroccotravel.api.exception.InvalidRequestException;
 import ma.moroccotravel.api.exception.OperationNotAllowedException;
 import ma.moroccotravel.api.repository.DestinationRepository;
+import ma.moroccotravel.api.weather.MoroccoBounds;
 import ma.moroccotravel.api.weather.OpenMeteoClient;
 import ma.moroccotravel.api.weather.OpenMeteoForecast;
 import ma.moroccotravel.api.weather.WeatherProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -122,6 +126,137 @@ class WeatherServiceTest {
     void unreadableProviderDate_isServiceUnavailable() {
         assertThatThrownBy(() -> WeatherService.daily(new OpenMeteoForecast.Daily(List.of("pas-une-date"),
                 null, null, null, null))).isInstanceOf(ExternalServiceException.class);
+    }
+
+    // ---------- Météo par position (GET /api/weather) ----------
+
+    @Test
+    void position_inMorocco_isRoundedToHundredth_beforeCallingProvider() {
+        when(client.forecast(31.63, -7.99)).thenReturn(forecast());
+
+        WeatherResponse response = service.forPosition(31.625849, -7.989137);
+
+        verify(client).forecast(31.63, -7.99);
+        assertThat(response.latitude()).isEqualTo(31.63);
+        assertThat(response.longitude()).isEqualTo(-7.99);
+        assertThat(response.destinationId()).isNull();
+        assertThat(response.destinationName()).isNull();
+        assertThat(response.source()).isEqualTo("Open-Meteo");
+        assertThat(response.current().temperature()).isEqualTo(19.5);
+        assertThat(response.daily()).hasSize(2);
+        assertThat(response.fetchedAt()).isEqualTo(T0);
+        verify(destinationRepository, never()).findById(org.mockito.ArgumentMatchers.anyLong());
+    }
+
+    @Test
+    void position_reusesTheCache_forNearbyPositions_andSharesItWithDestinations() {
+        when(client.forecast(31.63, -7.99)).thenReturn(forecast());
+        when(destinationRepository.findById(1L)).thenReturn(Optional.of(located(1L)));
+
+        service.forPosition(31.6301, -7.9899);
+        service.forPosition(31.6260, -7.9940);
+        service.forDestination(1L); // 31.6258, -7.9891 : même case de 0,01°
+        clock.advance(Duration.ofMinutes(10));
+        service.forPosition(31.63, -7.99);
+
+        verify(client, times(1)).forecast(anyDouble(), anyDouble());
+        assertThat(service.cacheSize()).isEqualTo(1);
+    }
+
+    @Test
+    void position_missingCoordinates_isBadRequest_withoutCallingProvider() {
+        assertThatThrownBy(() -> service.forPosition(null, -7.99)).isInstanceOf(InvalidRequestException.class);
+        assertThatThrownBy(() -> service.forPosition(31.63, null)).isInstanceOf(InvalidRequestException.class);
+        verify(client, never()).forecast(anyDouble(), anyDouble());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"NaN, -7.99", "31.63, NaN", "Infinity, -7.99", "31.63, -Infinity"})
+    void position_nonFiniteCoordinates_areBadRequest(double latitude, double longitude) {
+        assertThatThrownBy(() -> service.forPosition(latitude, longitude))
+                .isInstanceOf(InvalidRequestException.class)
+                .hasMessageContaining("nombres finis");
+        verify(client, never()).forecast(anyDouble(), anyDouble());
+    }
+
+    @ParameterizedTest(name = "{2}")
+    @CsvSource({
+            "48.86, 2.35, Paris",
+            "40.42, -3.70, Madrid",
+            "36.75, 3.06, Alger",
+            "18.09, -15.98, Nouakchott",
+            "36.14, -5.35, Gibraltar",
+            "95.00, -7.00, latitude impossible",
+            "31.00, -190.00, longitude impossible",
+            "20.49, -16.00, juste au sud de la borne",
+            "31.00, -0.89, juste à l'est de la borne"
+    })
+    void position_outsideMorocco_isBadRequest_withoutCallingProvider(double latitude, double longitude, String place) {
+        assertThatThrownBy(() -> service.forPosition(latitude, longitude))
+                .isInstanceOf(InvalidRequestException.class)
+                .hasMessage("Météo locale disponible uniquement pour une position au Maroc");
+        verify(client, never()).forecast(anyDouble(), anyDouble());
+    }
+
+    @ParameterizedTest(name = "{2}")
+    @CsvSource({
+            "35.78, -5.81, Tanger",
+            "34.02, -6.84, Rabat",
+            "33.57, -7.59, Casablanca",
+            "34.68, -1.91, Oujda",
+            "32.11, -1.23, Figuig",
+            "31.08, -4.01, Merzouga",
+            "27.15, -13.20, Laâyoune",
+            "23.68, -15.96, Dakhla",
+            "20.77, -17.05, Lagouira"
+    })
+    void position_inMorocco_isAccepted(double latitude, double longitude, String place) {
+        assertThat(MoroccoBounds.contains(latitude, longitude)).as(place).isTrue();
+        when(client.forecast(anyDouble(), anyDouble())).thenReturn(forecast());
+
+        assertThat(service.forPosition(latitude, longitude).source()).isEqualTo("Open-Meteo");
+    }
+
+    @Test
+    void position_boundsAreInclusive() {
+        assertThat(MoroccoBounds.contains(MoroccoBounds.MIN_LATITUDE, MoroccoBounds.MIN_LONGITUDE)).isTrue();
+        assertThat(MoroccoBounds.contains(MoroccoBounds.MAX_LATITUDE, MoroccoBounds.MAX_LONGITUDE)).isTrue();
+        assertThat(MoroccoBounds.contains(MoroccoBounds.MAX_LATITUDE + 0.01, -5.0)).isFalse();
+        assertThat(MoroccoBounds.contains(30.0, MoroccoBounds.MIN_LONGITUDE - 0.01)).isFalse();
+    }
+
+    @Test
+    void position_roundingHappensBeforeTheBoundsCheck() {
+        // 35.996 s'arrondit à 36.00 (borne incluse) ; 36.006 à 36.01 (hors borne).
+        when(client.forecast(36.0, -5.5)).thenReturn(forecast());
+        assertThat(service.forPosition(35.996, -5.5).latitude()).isEqualTo(36.0);
+        assertThatThrownBy(() -> service.forPosition(36.006, -5.5)).isInstanceOf(InvalidRequestException.class);
+    }
+
+    @Test
+    void position_providerDown_isServiceUnavailable() {
+        when(client.forecast(31.63, -7.99))
+                .thenThrow(new ExternalServiceException("Service météo momentanément indisponible"));
+
+        assertThatThrownBy(() -> service.forPosition(31.63, -7.99))
+                .isInstanceOf(ExternalServiceException.class)
+                .hasMessage("Service météo momentanément indisponible");
+        assertThat(service.cacheSize()).isZero();
+    }
+
+    @Test
+    void position_disabled_isServiceUnavailable_withoutCallingProvider() {
+        WeatherService disabled = new WeatherService(destinationRepository, client, properties(false), clock);
+
+        assertThatThrownBy(() -> disabled.forPosition(31.63, -7.99)).isInstanceOf(ExternalServiceException.class);
+        verify(client, never()).forecast(anyDouble(), anyDouble());
+    }
+
+    @Test
+    void roundToHundredth_roundsHalfAwayFromZero() {
+        assertThat(WeatherService.roundToHundredth(31.625)).isEqualTo(31.63);
+        assertThat(WeatherService.roundToHundredth(-7.985)).isEqualTo(-7.99);
+        assertThat(WeatherService.roundToHundredth(-7.98499)).isEqualTo(-7.98);
     }
 
     /** Horloge réglable pour tester l'expiration du cache sans attendre. */

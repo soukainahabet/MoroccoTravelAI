@@ -1,5 +1,11 @@
 package ma.moroccotravel.api.controller;
 
+import java.time.LocalDate;
+
+import ma.moroccotravel.api.exception.InvalidRequestException;
+
+import ma.moroccotravel.api.dto.WeatherResponse;
+
 import ma.moroccotravel.api.config.CorsConfig;
 import ma.moroccotravel.api.config.SecurityConfig;
 import ma.moroccotravel.api.dto.AccommodationRequest;
@@ -213,5 +219,87 @@ class CatalogControllerTest {
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.status").value(503))
                 .andExpect(jsonPath("$.message").value("Service météo momentanément indisponible"));
+    }
+
+    // ---------- Météo par position : GET /api/weather (public) ----------
+
+    private static WeatherResponse positionWeather() {
+        return new WeatherResponse(null, null, 31.63, -7.99, "Africa/Casablanca",
+                new WeatherResponse.Current("2026-12-20T13:00", 19.5, 12.0, 1),
+                List.of(new WeatherResponse.Daily(LocalDate.of(2026, 12, 20), 21.0, 9.0, 0, 1)),
+                "Open-Meteo", Instant.parse("2026-12-20T12:00:00Z"));
+    }
+
+    @Test
+    void positionWeather_anonymous_returns200_withNullDestination() throws Exception {
+        when(weatherService.forPosition(31.6258, -7.9891)).thenReturn(positionWeather());
+
+        mockMvc.perform(get("/api/weather").param("latitude", "31.6258").param("longitude", "-7.9891"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.destinationId").isEmpty())
+                .andExpect(jsonPath("$.destinationName").isEmpty())
+                .andExpect(jsonPath("$.latitude").value(31.63))
+                .andExpect(jsonPath("$.longitude").value(-7.99))
+                .andExpect(jsonPath("$.current.temperature").value(19.5))
+                .andExpect(jsonPath("$.source").value("Open-Meteo"));
+    }
+
+    @Test
+    void positionWeather_missingParameter_returns400Json() throws Exception {
+        mockMvc.perform(get("/api/weather").param("latitude", "31.63"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Paramètre obligatoire manquant : 'longitude'"));
+        mockMvc.perform(get("/api/weather").param("latitude", "").param("longitude", "-7.99"))
+                .andExpect(status().isBadRequest());
+        verify(weatherService, never()).forPosition(any(), any());
+    }
+
+    @Test
+    void positionWeather_nonNumericParameter_returns400Json() throws Exception {
+        mockMvc.perform(get("/api/weather").param("latitude", "nord").param("longitude", "-7.99"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+        verify(weatherService, never()).forPosition(any(), any());
+    }
+
+    @Test
+    void positionWeather_outsideMorocco_returns400Json() throws Exception {
+        when(weatherService.forPosition(48.86, 2.35))
+                .thenThrow(new InvalidRequestException("Météo locale disponible uniquement pour une position au Maroc"));
+
+        mockMvc.perform(get("/api/weather").param("latitude", "48.86").param("longitude", "2.35"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Météo locale disponible uniquement pour une position au Maroc"));
+    }
+
+    @Test
+    void positionWeather_providerDown_returns503Json() throws Exception {
+        when(weatherService.forPosition(31.63, -7.99))
+                .thenThrow(new ExternalServiceException("Service météo momentanément indisponible"));
+
+        mockMvc.perform(get("/api/weather").param("latitude", "31.63").param("longitude", "-7.99"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.status").value(503));
+    }
+
+    @Test
+    void positionWeather_publicRuleCoversOnlyGetOnTheExactPath() throws Exception {
+        mockMvc.perform(post("/api/weather").param("latitude", "31.63").param("longitude", "-7.99"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/weather/details")).andExpect(status().isUnauthorized());
+        verify(weatherService, never()).forPosition(any(), any());
+    }
+
+    @Test
+    void destinationWeather_isUnchanged_andStillPublic() throws Exception {
+        when(weatherService.forDestination(1L)).thenReturn(new WeatherResponse(1L, "Marrakech", 31.6258, -7.9891,
+                "Africa/Casablanca", null, List.of(), "Open-Meteo", Instant.parse("2026-12-20T12:00:00Z")));
+
+        mockMvc.perform(get("/api/destinations/1/weather"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.destinationId").value(1))
+                .andExpect(jsonPath("$.destinationName").value("Marrakech"))
+                .andExpect(jsonPath("$.latitude").value(31.6258));
     }
 }

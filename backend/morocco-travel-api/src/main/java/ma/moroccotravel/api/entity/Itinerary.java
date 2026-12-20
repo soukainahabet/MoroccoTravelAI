@@ -1,8 +1,12 @@
 package ma.moroccotravel.api.entity;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -18,10 +22,13 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Itinéraire personnel : étapes ordonnées (positions 0..n-1 maintenues par le service). */
 @Entity
@@ -50,6 +57,30 @@ public class Itinerary {
 
     @Column(name = "end_date")
     private LocalDate endDate;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "traveler_profile", length = 20)
+    private TravelerProfile travelerProfile;
+
+    /** 1 à 20 (contrainte CHECK en base). */
+    @Column(name = "traveler_count")
+    private Integer travelerCount;
+
+    /** Budget total en MAD, pour tout le groupe. */
+    @Column(precision = 12, scale = 2)
+    private BigDecimal budget;
+
+    /** Destination principale du séjour ; remise à NULL si la destination est supprimée. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "main_destination_id")
+    private Destination mainDestination;
+
+    /** Préférences touristiques : catégories d'activités du catalogue. */
+    @ElementCollection
+    @CollectionTable(name = "itinerary_preferences", joinColumns = @JoinColumn(name = "itinerary_id"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "preference", nullable = false, length = 20)
+    private Set<ActivityCategory> preferences = new HashSet<>();
 
     @OneToMany(mappedBy = "itinerary", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("position ASC, id ASC")

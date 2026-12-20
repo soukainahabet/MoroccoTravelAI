@@ -3,14 +3,18 @@ package ma.moroccotravel.api.service;
 import ma.moroccotravel.api.dto.WeatherResponse;
 import ma.moroccotravel.api.entity.Destination;
 import ma.moroccotravel.api.exception.ExternalServiceException;
+import ma.moroccotravel.api.exception.InvalidRequestException;
 import ma.moroccotravel.api.exception.OperationNotAllowedException;
 import ma.moroccotravel.api.exception.ResourceNotFoundException;
 import ma.moroccotravel.api.repository.DestinationRepository;
+import ma.moroccotravel.api.weather.MoroccoBounds;
 import ma.moroccotravel.api.weather.OpenMeteoClient;
 import ma.moroccotravel.api.weather.OpenMeteoForecast;
 import ma.moroccotravel.api.weather.WeatherProperties;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -22,7 +26,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Météo d'une destination à partir de ses coordonnées GPS. Les prévisions sont gardées en mémoire
+ * Météo d'une destination, ou d'une position au Maroc, à partir de coordonnées GPS. Les prévisions sont gardées en mémoire
  * ({@code app.weather.cache-ttl}) : rien n'est écrit en base, et le fournisseur n'est pas sollicité à chaque requête.
  * Pas de transaction : la destination est lue seule, avant l'appel HTTP (aucune connexion retenue pendant l'appel).
  */
@@ -58,7 +62,35 @@ public class WeatherService {
         double latitude = destination.getLatitude();
         double longitude = destination.getLongitude();
         CachedForecast cached = cachedForecast(latitude, longitude);
-        return toResponse(destination, latitude, longitude, cached);
+        return toResponse(destination.getId(), destination.getName(), latitude, longitude, cached);
+    }
+
+    /**
+     * Météo autour d'une position (accueil) : coordonnées finies, dans {@link MoroccoBounds}, sinon 400. Elles sont
+     * arrondies au centième de degré (~1 km) avant tout usage : seule cette valeur est transmise au fournisseur,
+     * servie comme clé du cache et renvoyée. Elles ne sont ni stockées en base ni journalisées.
+     */
+    public WeatherResponse forPosition(Double latitude, Double longitude) {
+        if (latitude == null || longitude == null) {
+            throw new InvalidRequestException("Les paramètres 'latitude' et 'longitude' sont obligatoires");
+        }
+        if (!Double.isFinite(latitude) || !Double.isFinite(longitude)) {
+            throw new InvalidRequestException("Coordonnées invalides : 'latitude' et 'longitude' doivent être des nombres finis");
+        }
+        double roundedLatitude = roundToHundredth(latitude);
+        double roundedLongitude = roundToHundredth(longitude);
+        if (!MoroccoBounds.contains(roundedLatitude, roundedLongitude)) {
+            throw new InvalidRequestException("Météo locale disponible uniquement pour une position au Maroc");
+        }
+        if (!properties.enabled()) {
+            throw new ExternalServiceException("Service météo désactivé");
+        }
+        CachedForecast cached = cachedForecast(roundedLatitude, roundedLongitude);
+        return toResponse(null, null, roundedLatitude, roundedLongitude, cached);
+    }
+
+    static double roundToHundredth(double coordinate) {
+        return BigDecimal.valueOf(coordinate).setScale(2, RoundingMode.HALF_UP).doubleValue();
     }
 
     /** Clé arrondie au centième de degré (~1 km) : des destinations voisines partagent la même prévision. */
@@ -91,13 +123,13 @@ public class WeatherService {
         return cache.size();
     }
 
-    private static WeatherResponse toResponse(Destination destination, double latitude, double longitude,
-                                              CachedForecast cached) {
+    private static WeatherResponse toResponse(Long destinationId, String destinationName, double latitude,
+                                              double longitude, CachedForecast cached) {
         OpenMeteoForecast forecast = cached.forecast();
         WeatherResponse.Current current = forecast.current() == null ? null : new WeatherResponse.Current(
                 forecast.current().time(), forecast.current().temperature(), forecast.current().windSpeed(),
                 forecast.current().weatherCode());
-        return new WeatherResponse(destination.getId(), destination.getName(), latitude, longitude,
+        return new WeatherResponse(destinationId, destinationName, latitude, longitude,
                 forecast.timezone(), current, daily(forecast.daily()), SOURCE, cached.fetchedAt());
     }
 

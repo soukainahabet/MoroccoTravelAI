@@ -1,8 +1,13 @@
 package ma.moroccotravel.api.repository;
 
 import ma.moroccotravel.api.TestDatabaseGuard;
+import ma.moroccotravel.api.dto.PriceUnit;
+import ma.moroccotravel.api.dto.TargetSummary;
+import ma.moroccotravel.api.dto.TargetType;
 import ma.moroccotravel.api.entity.Accommodation;
 import ma.moroccotravel.api.entity.AccommodationType;
+import ma.moroccotravel.api.entity.Activity;
+import ma.moroccotravel.api.entity.ActivityCategory;
 import ma.moroccotravel.api.entity.Destination;
 import ma.moroccotravel.api.entity.DestinationCategory;
 import ma.moroccotravel.api.entity.Event;
@@ -12,6 +17,7 @@ import ma.moroccotravel.api.entity.ItineraryItem;
 import ma.moroccotravel.api.entity.Listing;
 import ma.moroccotravel.api.entity.ListingStatus;
 import ma.moroccotravel.api.entity.ListingType;
+import ma.moroccotravel.api.entity.MealType;
 import ma.moroccotravel.api.entity.Media;
 import ma.moroccotravel.api.entity.MediaKind;
 import ma.moroccotravel.api.entity.Notification;
@@ -22,9 +28,11 @@ import ma.moroccotravel.api.entity.ReservationStatus;
 import ma.moroccotravel.api.entity.Restaurant;
 import ma.moroccotravel.api.entity.Review;
 import ma.moroccotravel.api.entity.ReviewStatus;
+import ma.moroccotravel.api.entity.TravelerProfile;
 import ma.moroccotravel.api.entity.User;
-import org.hibernate.exception.ConstraintViolationException;
+import ma.moroccotravel.api.service.TargetMapper;
 import org.hibernate.exception.ConstraintViolationException.ConstraintKind;
+import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +40,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -39,20 +48,24 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Vérifie sur la vraie base MySQL de test le schéma posé par les migrations V4 à V9 et son mapping JPA :
+ * Vérifie sur la vraie base MySQL de test le schéma posé par les migrations V4 à V11 et son mapping JPA :
  * héritage JOINED, horaires, contraintes d'unicité et de clés étrangères, cascades, requêtes.
  * Le démarrage du contexte prouve à lui seul que Flyway et la validation Hibernate (ddl-auto=validate) passent.
  * <p>
@@ -86,6 +99,8 @@ class CatalogIntegrationTest {
     private NotificationRepository notificationRepository;
     @Autowired
     private ItineraryItemRepository itineraryItemRepository;
+    @Autowired
+    private ItineraryRepository itineraryRepository;
 
     private Destination destination;
     private User user;
@@ -315,6 +330,187 @@ class CatalogIntegrationTest {
         assertThat(items.get(1).getListing().getName()).isEqualTo("Riad Étape");
     }
 
+    // ---------- Planificateur de voyage (V11) ----------
+
+    @Test
+    void plannerFields_roundTrip_andTargetSummaryReadsPriceThroughTheLazyProxy() {
+        Restaurant restaurant = restaurant("Dar Test");
+        Itinerary itinerary = new Itinerary();
+        itinerary.setUser(user);
+        itinerary.setTitle("Séjour");
+        itinerary.setStartDate(LocalDate.of(2027, 4, 3));
+        itinerary.setEndDate(LocalDate.of(2027, 4, 5));
+        itinerary.setTravelerProfile(TravelerProfile.FAMILY);
+        itinerary.setTravelerCount(4);
+        itinerary.setBudget(new BigDecimal("6000.50"));
+        itinerary.setMainDestination(destination);
+        itinerary.getPreferences().addAll(Set.of(ActivityCategory.NATURE, ActivityCategory.MUSEUM));
+        em.persist(itinerary);
+        ItineraryItem lunch = item(itinerary, 0, restaurant, null);
+        lunch.setStartTime(LocalTime.of(12, 30));
+        lunch.setMealType(MealType.LUNCH);
+        em.flush();
+        em.clear();
+
+        Itinerary loaded = em.find(Itinerary.class, itinerary.getId());
+        assertThat(loaded.getTravelerProfile()).isEqualTo(TravelerProfile.FAMILY);
+        assertThat(loaded.getTravelerCount()).isEqualTo(4);
+        assertThat(loaded.getBudget()).isEqualByComparingTo("6000.50");
+        assertThat(loaded.getMainDestination().getId()).isEqualTo(destination.getId());
+        assertThat(loaded.getPreferences()).containsExactlyInAnyOrder(ActivityCategory.NATURE, ActivityCategory.MUSEUM);
+
+        // Chargé sans graphe : le service est un proxy de Listing, le prix est dans la sous-classe Restaurant.
+        ItineraryItem item = em.find(ItineraryItem.class, lunch.getId());
+        assertThat(item.getStartTime()).isEqualTo(LocalTime.of(12, 30));
+        assertThat(item.getMealType()).isEqualTo(MealType.LUNCH);
+        TargetSummary target = new TargetMapper().toSummary(item.getDestination(), item.getListing());
+        assertThat(target.type()).isEqualTo(TargetType.RESTAURANT);
+        assertThat(target.price()).isEqualByComparingTo("180");
+        assertThat(target.priceUnit()).isEqualTo(PriceUnit.PER_PERSON);
+        assertThat(target.latitude()).isEqualTo(31.51);
+    }
+
+    @Test
+    void plannerFields_checkConstraint_rejectsTooManyTravelers() {
+        Itinerary itinerary = new Itinerary();
+        itinerary.setUser(user);
+        itinerary.setTitle("Groupe");
+        itinerary.setTravelerCount(25);
+
+        assertThatThrownBy(() -> itineraryRepository.saveAndFlush(itinerary))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .cause()
+                .isInstanceOfSatisfying(ConstraintViolationException.class, violation -> {
+                    assertThat(violation.getKind()).isEqualTo(ConstraintKind.CHECK);
+                    assertThat(violation.getConstraintName()).isEqualTo("chk_itinerary_traveler_count");
+                });
+    }
+
+    @Test
+    void deletingTheMainDestination_keepsTheItinerary() {
+        Destination other = new Destination();
+        other.setName("Autre " + unique);
+        other.setDescription("À supprimer");
+        other.setCity("Fès");
+        other.setRegion(region);
+        other.setCategory(DestinationCategory.CITY);
+        em.persist(other);
+        Itinerary itinerary = new Itinerary();
+        itinerary.setUser(user);
+        itinerary.setTitle("Séjour");
+        itinerary.setMainDestination(other);
+        em.persist(itinerary);
+        em.flush();
+
+        em.getEntityManager().createNativeQuery("DELETE FROM destinations WHERE id = :id")
+                .setParameter("id", other.getId())
+                .executeUpdate();
+        em.clear();
+
+        assertThat(em.find(Itinerary.class, itinerary.getId()).getMainDestination()).isNull();
+    }
+
+    /**
+     * Reprise V11 des métadonnées provisoires du frontend : la section 4 du script est rejouée (idempotente)
+     * sur des données au format `[mt-planner]` / `[mt]` ; les textes d'origine ne sont pas modifiés.
+     */
+    @Test
+    void v11Backfill_recoversValidLegacyBlocks_ignoresInvalidOnes_andKeepsTheTexts() throws IOException {
+        Restaurant restaurant = restaurant("Dar Reprise");
+        Activity activity = new Activity();
+        activity.setDestination(destination);
+        activity.setName("Balade Reprise");
+        activity.setDescription("Activité de test");
+        activity.setActivityCategory(ActivityCategory.NATURE);
+        em.persist(activity);
+
+        String legacy = "Vacances\n\n[mt-planner]{\"v\":1,\"p\":\"FAMILY\",\"n\":4,\"b\":6000,\"d\":%d,\"pr\":[\"NATURE\",\"MUSEUM\",\"BAD\"]}"
+                .formatted(destination.getId());
+        Itinerary recovered = legacyItinerary(legacy);
+        Itinerary broken = legacyItinerary("Texte [mt-planner]{oops");
+        Itinerary inconsistent = legacyItinerary("[mt-planner]{\"v\":1,\"p\":\"ALIEN\",\"n\":50,\"b\":-3,\"d\":999999999,\"pr\":\"NATURE\"}");
+        Itinerary plain = legacyItinerary("Un itinéraire ordinaire");
+
+        String lunchNotes = "[mt]{\"k\":\"restaurant\",\"t\":\"12:30\",\"m\":\"LUNCH\"}\nTerrasse";
+        ItineraryItem lunch = item(recovered, 0, restaurant, null);
+        lunch.setNotes(lunchNotes);
+        ItineraryItem walk = item(recovered, 1, activity, null);
+        walk.setNotes("[mt]{\"k\":\"activity\",\"t\":\"09:30\",\"m\":\"LUNCH\"}");
+        ItineraryItem visit = item(recovered, 2, null, destination);
+        visit.setNotes("[mt]{\"t\":\"25:00\"}");
+        ItineraryItem note = item(recovered, 3, null, destination);
+        note.setNotes("Note libre");
+        em.flush();
+
+        runV11Backfill();
+        runV11Backfill(); // idempotente
+        em.clear();
+
+        Itinerary loaded = em.find(Itinerary.class, recovered.getId());
+        assertThat(loaded.getTravelerProfile()).isEqualTo(TravelerProfile.FAMILY);
+        assertThat(loaded.getTravelerCount()).isEqualTo(4);
+        assertThat(loaded.getBudget()).isEqualByComparingTo("6000");
+        assertThat(loaded.getMainDestination().getId()).isEqualTo(destination.getId());
+        assertThat(loaded.getPreferences()).containsExactlyInAnyOrder(ActivityCategory.NATURE, ActivityCategory.MUSEUM);
+        assertThat(loaded.getDescription()).isEqualTo(legacy);
+
+        for (Itinerary untouched : List.of(broken, inconsistent, plain)) {
+            Itinerary other = em.find(Itinerary.class, untouched.getId());
+            assertThat(other.getTravelerProfile()).isNull();
+            assertThat(other.getTravelerCount()).isNull();
+            assertThat(other.getBudget()).isNull();
+            assertThat(other.getMainDestination()).isNull();
+            assertThat(other.getPreferences()).isEmpty();
+            assertThat(other.getDescription()).isEqualTo(untouched.getDescription());
+        }
+
+        assertThat(em.find(ItineraryItem.class, lunch.getId()))
+                .extracting(ItineraryItem::getStartTime, ItineraryItem::getMealType, ItineraryItem::getNotes)
+                .containsExactly(LocalTime.of(12, 30), MealType.LUNCH, lunchNotes);
+        assertThat(em.find(ItineraryItem.class, walk.getId()))
+                .extracting(ItineraryItem::getStartTime, ItineraryItem::getMealType)
+                .containsExactly(LocalTime.of(9, 30), null);
+        assertThat(em.find(ItineraryItem.class, visit.getId()).getStartTime()).isNull();
+        assertThat(em.find(ItineraryItem.class, note.getId()))
+                .extracting(ItineraryItem::getStartTime, ItineraryItem::getNotes)
+                .containsExactly(null, "Note libre");
+    }
+
+    private Itinerary legacyItinerary(String description) {
+        Itinerary itinerary = new Itinerary();
+        itinerary.setUser(user);
+        itinerary.setTitle("Ancien format");
+        itinerary.setDescription(description);
+        return em.persist(itinerary);
+    }
+
+    /** Rejoue la section 4 (reprise) de V11 ; les sections 1 à 3 (schéma) sont déjà appliquées par Flyway. */
+    private void runV11Backfill() throws IOException {
+        String script = new ClassPathResource("db/migration/V11__add_travel_planner_fields.sql")
+                .getContentAsString(StandardCharsets.UTF_8);
+        String backfill = script.substring(script.indexOf("-- 4. Reprise"));
+        for (String statement : backfill.split(";\\s*\\n")) {
+            String sql = statement.lines()
+                    .filter(line -> !line.stripLeading().startsWith("--"))
+                    .collect(Collectors.joining("\n"))
+                    .strip();
+            if (!sql.isEmpty()) {
+                em.getEntityManager().createNativeQuery(sql).executeUpdate();
+            }
+        }
+    }
+
+    private Restaurant restaurant(String name) {
+        Restaurant restaurant = new Restaurant();
+        restaurant.setDestination(destination);
+        restaurant.setName(name);
+        restaurant.setDescription("Restaurant de test");
+        restaurant.setAveragePrice(new BigDecimal("180.00"));
+        restaurant.setLatitude(31.51);
+        restaurant.setLongitude(-9.77);
+        return em.persist(restaurant);
+    }
+
     // ---------- Données ----------
 
     private User otherUser(String suffix) {
@@ -349,12 +545,12 @@ class CatalogIntegrationTest {
         return em.persist(notification);
     }
 
-    private void item(Itinerary itinerary, int position, Listing listing, Destination target) {
+    private ItineraryItem item(Itinerary itinerary, int position, Listing listing, Destination target) {
         ItineraryItem item = new ItineraryItem();
         item.setItinerary(itinerary);
         item.setPosition(position);
         item.setListing(listing);
         item.setDestination(target);
-        em.persist(item);
+        return em.persist(item);
     }
 }
