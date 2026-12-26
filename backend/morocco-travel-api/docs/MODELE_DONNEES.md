@@ -16,6 +16,8 @@ vérifié au démarrage par Hibernate (`ddl-auto=validate`).
 | V9 | `notifications` |
 | V10 | `refresh_tokens.revocation_reason`, `refresh_tokens.reuse_detected_at` |
 | V11 | planificateur : `itineraries.traveler_profile|traveler_count|budget|main_destination_id`, `itinerary_preferences`, `itinerary_items.start_time|meal_type` |
+| V12 | planificateur F3 : `itineraries.currency|standing|theme|exchange_rate|exchange_rate_date|exchange_rate_source`, `itinerary_stops` |
+| V13 | sentiment des avis : `reviews.sentiment|sentiment_model|sentiment_analyzed_at`, index `idx_review_sentiment` |
 
 V4 à V9 sont **uniquement additives** : aucune table existante n'est modifiée, aucune donnée n'est insérée.
 V10 est **additive** : deux colonnes facultatives et deux contraintes `CHECK` sur `refresh_tokens` ; les tokens déjà
@@ -25,6 +27,12 @@ révoqués reçoivent la cause `LEGACY_UNKNOWN` (seule la nouvelle colonne est r
 `ACCOUNT_DISABLED`, `REUSE_DETECTED`, `LEGACY_UNKNOWN`) est renseignée si et seulement si `revoked_at` l'est
 (`chk_refresh_token_reason`) ; `reuse_detected_at` (date de la première détection de réutilisation) n'est possible que
 pour la cause `ROTATION` (`chk_refresh_token_reuse`).
+
+V13 est **additive** (trois colonnes facultatives et un index, aucune ligne modifiée) : `reviews.sentiment` (enum
+`POSITIVE`, `NEUTRAL`, `NEGATIVE`, NULL = pas encore analysé ou sans commentaire), `sentiment_model` (varchar(100),
+modèle Gemini utilisé) et `sentiment_analyzed_at` (datetime(6)). Les avis existants restent à NULL : le rattrapage se
+fait à la demande d'un admin (`POST /api/admin/reviews/sentiment/backfill`). L'écriture du résultat ne modifie pas
+`updated_at` et n'a lieu que si le commentaire analysé est toujours celui de l'avis.
 
 V11 est **additive** (colonnes facultatives, une table, aucune ligne supprimée ni texte modifié) :
 - `itineraries` : `traveler_profile` (enum `SOLO`, `COUPLE`, `FAMILY`, `FRIENDS`), `traveler_count` (1 à 20,
@@ -36,6 +44,24 @@ V11 est **additive** (colonnes facultatives, une table, aucune ligne supprimée 
 - Reprise : les métadonnées que le frontend rangeait provisoirement dans le texte (`[mt-planner]{json}` en fin de
   `description`, `[mt]{json}` + saut de ligne en tête de `notes`) sont recopiées dans ces colonnes quand elles sont
   valides ; les textes restent inchangés (le frontend retire le bloc au prochain enregistrement).
+
+V12 est **additive** (colonnes facultatives, une table, aucune reprise ni ligne modifiée) :
+- `itineraries` : `currency` (enum `MAD`, `EUR`, `USD`, `GBP`, `SAR`, `AED` ; NULL = MAD), `standing` (enum `STANDARD`,
+  `LUXURY_RIAD`), `theme` (enum des 7 thèmes), `exchange_rate` (decimal(18,8) > 0, `chk_itinerary_exchange_rate` :
+  1 MAD = taux × devise), `exchange_rate_date` (date), `exchange_rate_source` (varchar(100)). Toutes NULL pour les
+  itinéraires existants ; `budget` reste en MAD. Depuis la phase 3 (sans migration), `exchange_rate` est l'instantané
+  du taux ExchangeRate-API au moment de la création ou du changement de devise (jusqu'à 6 décimales publiées, au plus
+  8 stockées), `exchange_rate_date` sa date de publication (UTC), `exchange_rate_source`
+  « ExchangeRate-API (open.er-api.com) » ; tous NULL pour MAD. Le budget saisi dans une devise est stocké en MAD
+  (`budget ÷ taux`, au centime) : avec un taux < 1, la reconversion redonne exactement le montant saisi.
+- `itinerary_stops (id, itinerary_id, destination_id, position)` : étapes facultatives ordonnées ;
+  `uk_itinerary_stop_position (itinerary_id, position)`, `uk_itinerary_stop_destination (itinerary_id, destination_id)`,
+  `chk_itinerary_stop_position` (≥ 0), FK `itineraries` et `destinations` en `ON DELETE CASCADE`. Contrairement à
+  `itinerary_items`, la position est UNIQUE : l'application remplace la liste par suppression (flush) puis insertion.
+- La durée maximale (14 jours) est une règle applicative, sans contrainte SQL : des itinéraires plus longs créés
+  auparavant restent valides en base.
+- Budget 40/30/30 : **aucune colonne**. Il est recalculé à chaque réponse à partir de `itineraries.budget` (MAD), des
+  dates, de `traveler_count` et des prix publiés des services (`BudgetCalculator`).
 
 ## Diagramme entité-relation
 
@@ -65,6 +91,8 @@ erDiagram
 
     users ||--o{ itineraries : "CASCADE"
     itineraries ||--o{ itinerary_items : "CASCADE"
+    itineraries ||--o{ itinerary_stops : "CASCADE"
+    destinations ||--o{ itinerary_stops : "CASCADE"
     destinations ||--o{ itinerary_items : "CASCADE"
     listings ||--o{ itinerary_items : "CASCADE"
 
@@ -151,6 +179,7 @@ erDiagram
         int rating "1..5"
         varchar comment
         enum status "VISIBLE HIDDEN"
+        enum sentiment "POSITIVE NEUTRAL NEGATIVE (V13)"
     }
     favorites {
         bigint id PK
@@ -168,6 +197,18 @@ erDiagram
         int traveler_count
         decimal budget
         bigint main_destination_id FK
+        enum currency
+        enum standing
+        enum theme
+        decimal exchange_rate
+        date exchange_rate_date
+        varchar exchange_rate_source
+    }
+    itinerary_stops {
+        bigint id PK
+        bigint itinerary_id FK
+        bigint destination_id FK
+        int position
     }
     itinerary_items {
         bigint id PK
@@ -227,11 +268,12 @@ erDiagram
 | Suppression de… | Effet |
 |-----------------|-------|
 | une destination ayant des services | **refusée** par la base (FK `RESTRICT`, vérifié par un test d'intégration) ; réponse HTTP attendue 409, non vérifiée de bout en bout ; supprimer ou déplacer les services d'abord |
-| une destination sans service | ses médias, avis, favoris et étapes d'itinéraire sont supprimés (CASCADE) |
+| une destination sans service | ses médias, avis, favoris, étapes et étapes facultatives d'itinéraire sont supprimés (CASCADE) |
 | un service ayant des réservations | **refusée** par l'API (422) : le désactiver (`INACTIVE`) pour conserver l'historique |
 | un service sans réservation | détails du type, horaires, médias, avis, favoris, étapes supprimés (CASCADE) |
 | un utilisateur | aucun endpoint de suppression ; en base, refusée s'il a des réservations (RESTRICT) |
-| un itinéraire | ses étapes et préférences (CASCADE) |
+| un itinéraire | ses étapes, étapes facultatives et préférences (CASCADE) |
+| une destination étape facultative d'un itinéraire | l'étape facultative est supprimée (CASCADE, V12) ; positions renumérotées au prochain enregistrement |
 | la destination principale d'un itinéraire | l'itinéraire est conservé, `main_destination_id` remis à NULL (V11) |
 
 ## Données externes non stockées

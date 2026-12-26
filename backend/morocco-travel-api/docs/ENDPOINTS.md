@@ -104,6 +104,26 @@ Corps : `{"mediaType": "IMAGE|VIDEO", "url": "https://...", "caption": "...", "p
 
 Météo par position (accueil) : coordonnées arrondies à 0,01° (~1 km) **avant** tout usage (appel Open-Meteo, clé du cache partagé avec la météo des destinations, réponse) ; ni stockées ni journalisées. Emprise acceptée : rectangle `MoroccoBounds` (latitude 20,5 à 36,0, longitude −17,5 à −0,9, bornes incluses, provinces du Sud comprises), qui déborde sur des zones frontalières voisines.
 
+## Lieux à proximité
+
+| Méthode | Chemin | Accès | Réponse |
+|---------|--------|-------|---------|
+| GET | `/api/nearby?latitude=&longitude=&radiusKm=&limit=&types=` | Public (GET sur ce chemin exact uniquement) | 200 `{latitude, longitude, radiusKm, limit, truncated, places[]}` ; 400 coordonnées absentes, non numériques, non finies ou hors du Maroc, rayon hors 1–50, limite hors 1–50, type inconnu |
+
+- `radiusKm` : entier de 1 à 50 (défaut 10) ; `limit` : 1 à 50 (défaut 20) ; `types` : liste séparée par des virgules
+  parmi `DESTINATION, ACCOMMODATION, RESTAURANT, ACTIVITY, EVENT` (défaut : tous).
+- Position arrondie à 0,001° (~100 m) avant usage (validation partagée `geo.GeoPositions`, emprise `MoroccoBounds`) ;
+  ni stockée ni journalisée.
+- Lieux réels uniquement : destinations géolocalisées, services `ACTIVE` géolocalisés, événements `ACTIVE` non
+  terminés (date du Maroc). Rectangle englobant en SQL (500 candidats au plus par source), puis distance exacte
+  (Haversine, rayon terrestre moyen 6 371 008,8 m) calculée par le serveur, filtre au rayon, tri par distance.
+- `places[]` : `type, id, name, category` (valeur d'enum propre au type, null pour un restaurant), `cuisine`
+  (restaurant), `city, region, latitude, longitude, distanceMeters, imageUrl, startDate, endDate` (événement), `price`
+  (MAD, null si inconnu ou pour une destination : prix par nuit d'un hébergement, prix par personne d'une activité ou
+  d'un événement, prix moyen par personne d'un restaurant). Utilisé aussi par « Réserver à proximité » d'un monument
+  (frontend), qui interroge cet endpoint avec les coordonnées du monument.
+- `truncated` : d'autres lieux du rayon existent (limite atteinte ou plafond de candidats).
+
 ## Avis et notes
 
 | Méthode | Chemin | Accès |
@@ -113,7 +133,8 @@ Météo par position (accueil) : coordonnées arrondies à 0,01° (~1 km) **avan
 | POST | `/api/reviews` `{"destinationId"|"listingId", "rating": 1..5, "comment"}` | Auth (201 ; 409 si déjà noté) |
 | PUT / DELETE | `/api/reviews/{id}` | Auth, auteur uniquement (DELETE d'un avis masqué `HIDDEN` → 422) |
 | GET | `/api/users/me/reviews` | Auth (y compris masqués) |
-| GET | `/api/admin/reviews?status=` | Admin |
+| GET | `/api/admin/reviews?status=&sentiment=` | Admin (`sentiment` : `POSITIVE`, `NEUTRAL`, `NEGATIVE` ; valeur inconnue → 400) |
+| POST | `/api/admin/reviews/sentiment/backfill?limit=` | Admin — analyse les avis commentés pas encore classés, les plus anciens d'abord, par lots de 10 (`limit` 1 à 50, défaut 20 ; hors bornes → 400). Réponse `{processed, analyzed, remaining, model, message}`. 503 si Gemini n'est pas configuré ou indisponible au premier lot (échec d'un lot suivant : résultat partiel), 422 si un rattrapage est déjà en cours |
 | PUT | `/api/admin/reviews/{id}/status` `{"status":"HIDDEN"}` | Admin (l'auteur est notifié) |
 | DELETE | `/api/admin/reviews/{id}` | Admin |
 
@@ -129,18 +150,65 @@ Météo par position (accueil) : coordonnées arrondies à 0,01° (~1 km) **avan
 
 | Méthode | Chemin | Accès |
 |---------|--------|-------|
-| GET / POST | `/api/itineraries` `{"title", "description", "startDate", "endDate", "travelerProfile", "travelerCount", "budget", "mainDestinationId", "preferences":[...]}` | Auth (50 max par utilisateur) |
+| GET / POST | `/api/itineraries` `{"title", "description", "startDate", "endDate", "travelerProfile", "travelerCount", "budget", "mainDestinationId", "preferences":[...], "currency", "standing", "theme", "stopDestinationIds":[...]}` | Auth (50 max par utilisateur) |
 | GET / PUT / DELETE | `/api/itineraries/{id}` | Auth, propriétaire |
 | POST | `/api/itineraries/{id}/items` `{"destinationId"|"listingId", "visitDate", "startTime":"HH:mm", "durationMinutes", "mealType", "notes"}` | Auth (100 étapes max) |
 | PUT / DELETE | `/api/itineraries/{id}/items/{itemId}` | Auth |
 | PUT | `/api/itineraries/{id}/items/order` `{"itemIds":[...]}` | Auth (ordre complet) |
 
 Champs du planificateur (V11), tous facultatifs : `travelerProfile` (`SOLO`, `COUPLE`, `FAMILY`, `FRIENDS`),
-`travelerCount` (1 à 20 ; déduit pour `SOLO` = 1 et `COUPLE` = 2, 400 si incohérent), `budget` (MAD, ≥ 0, 2 décimales),
+`travelerCount` (1 à 20 ; déduit pour `SOLO` = 1 et `COUPLE` = 2, 400 si incohérent), `budget` (≥ 0, 2 décimales, dans la `currency` de la requête : MAD si absente),
 `mainDestinationId` (404 si inconnue), `preferences` (catégories d'activités, 10 max) ; étape : `startTime`, `mealType`
 (`BREAKFAST`, `LUNCH`, `DINNER`, 400 hors restaurant). `PUT /api/itineraries/{id}` remplace tout : un champ absent est
-remis à vide. Le `target` des réponses (étapes, favoris, avis, réservations) porte aussi `latitude`, `longitude`,
+remis à vide (sauf champs V12 ci-dessous). Le `target` des réponses (étapes, favoris, avis, réservations) porte aussi `latitude`, `longitude`,
 `price` et `priceUnit` (`PER_PERSON`, `PER_NIGHT`) : valeurs publiées au catalogue, nulles si non renseignées.
+
+Durée et champs V12 (planificateur F3) :
+- Durée : 1 à 14 jours, début et fin inclus, quand les deux dates sont données (400 « La durée d'un itinéraire ne peut
+  pas dépasser 14 jours »). Création : toujours vérifiée ; modification : vérifiée seulement si `startDate` ou
+  `endDate` change (un itinéraire plus long créé avant la règle reste consultable et modifiable sur ses autres champs).
+  Un itinéraire sans dates (ou avec une seule date) reste autorisé.
+- `currency` (`MAD`, `EUR`, `USD`, `GBP`, `SAR`, `AED`), `standing` (`STANDARD`, `LUXURY_RIAD`), `theme`
+  (`COMPLETE_EXPERIENCE`, `HISTORY_HERITAGE`, `CULINARY_SAFARI`, `CULTURE_CRAFT`, `NATURE_HIKING`, `SAHARA_DESERT`,
+  `LUXURY_SPA`) : facultatifs, valeur inconnue → 400. En PUT : **champ absent = valeur conservée**, `null` = effacée,
+  valeur = remplacée. `currency` NULL = MAD.
+- Devises (phase 3) : le `budget` reçu est exprimé dans la `currency` **de la requête** (absente ou `null` = MAD, ce
+  qui garde le comportement des clients existants) et stocké en MAD (`budget ÷ taux`, au centime). Le taux de la devise
+  de l'itinéraire est figé (instantané `exchangeRate`, `exchangeRateDate`, `exchangeRateSource`) à la création, à chaque
+  changement de devise, ou s'il manque ; il n'est **jamais actualisé quand seul le budget change**. MAD (ou `null`) :
+  taux effacé, aucun appel externe. Aucun taux de moins de 3 jours disponible → **503** `ApiError` « Taux de change
+  indisponible pour le moment : réessayez plus tard ou choisissez le dirham (MAD) », rien n'est enregistré. Budget
+  converti au-delà de 9 999 999 999,99 MAD → 400. Aucun endpoint public n'expose les taux (conditions du fournisseur).
+- `stopDestinationIds` : étapes facultatives (destinations secondaires) dans l'ordre ; 10 au plus (400), sans doublon
+  (400), différentes de la destination principale (400), destinations existantes (404). En PUT : absent ou `null` =
+  conservées, `[]` = toutes supprimées, liste = remplacement dans cet ordre.
+- Réponses : `currency`, `standing`, `theme` (aussi dans la liste paginée), `exchangeRate` (1 MAD = taux × devise),
+  `exchangeRateDate` (date de publication du fournisseur, UTC), `exchangeRateSource` (lecture seule ; nuls pour MAD),
+  `budget` (toujours en MAD), `budgetAmount` et `budgetCurrency` (le même budget dans la devise des montants du
+  budget : celle de l'itinéraire si son taux est figé, sinon MAD), et `stops`
+  `[{position, destination:{id, name, city, region}}]` triées par position.
+
+Budget (calculé par le serveur à chaque réponse d'itinéraire, rien n'est stocké ; montants au centime dans
+`budgetBreakdown.currency` = `budgetCurrency`) :
+- `budgetBreakdown` : `currency` (`MAD`, ou la devise de l'itinéraire quand son taux est figé), `budget`, `estimatedSpent`, `remaining` (négatif = dépassement ; majorant si
+  `complete` est faux), `overBudget`, `complete`, `unknownPriceCount`, `travelers`, `dayCount`, `nightCount`,
+  `dailyAverage` (budget ÷ jours), `envelopes[]` (`category` `ACCOMMODATION` 40 % | `FOOD` 30 % |
+  `TRANSPORT_AND_VISITS` 30 %, `sharePercent`, `planned`, `estimated`, `remaining`, `over`,
+  `includesTransportProvision`), `daily[]` (`dayNumber`, `date`, `planned`, `estimated` : montants par enveloppe et
+  `total`, `over`), `unscheduled` (étapes sans date, « À planifier »), `warnings[]` (textes en français).
+- Sans budget : `planned`, `remaining`, `dailyAverage` nuls, dépenses estimées seules. Budget 0 : valide, toute dépense
+  est un dépassement.
+- Étapes (`items[]`) : `costCategory`, `estimatedCost` (pour le groupe ; nul si prix non publié ou destination),
+  `unitPrice` (prix publié converti, par nuit ou par personne ; `estimatedCost` = `unitPrice` × nuits ou voyageurs),
+  `nightsCounted` (hébergement), `priceUnknown`.
+- Devise : chaque prix publié (MAD) est converti au centime avec le taux figé, puis multiplié, additionné et réparti
+  dans la devise : toutes les sommes restent exactes. Le budget stocké redonne exactement le montant saisi (taux < 1).
+  Devise enregistrée sans taux (avant la phase 3) : montants en MAD et avertissement « Taux de change EUR non fixé… ».
+- Règles : prix publiés seulement ; prix par personne × voyageurs (1 si non renseigné) ; hébergement = prix par nuit pour
+  le groupe ; nuits = jours − 1, chaque nuit au prix de l'hébergement daté du jour ou du dernier daté avant (sans dates
+  ou sans date d'étape : une nuit par étape, avec avertissement) ; événement compté une fois par étape ; transport jamais
+  estimé (provision). Enveloppes : 40 % et 30 % arrondis au centime, la troisième = le reste ; part par jour :
+  hébergement ÷ nuits, restauration et transport-visites ÷ jours, centimes restants sur le dernier jour.
 
 ## Demandes de réservation (sans paiement)
 
@@ -160,17 +228,52 @@ remis à vide. Le `target` des réponses (étapes, favoris, avis, réservations)
 | GET | `/api/users/me/notifications/unread-count` | Auth |
 | POST | `/api/users/me/notifications/{id}/read`, `/api/users/me/notifications/read-all` | Auth |
 
+Chaque `ReviewResponse` porte `sentiment` (`POSITIVE`, `NEUTRAL`, `NEGATIVE`, ou `null` : pas encore analysé ou
+sans commentaire). L'analyse (Google Gemini) est lancée **après le commit**, en tâche de fond, à la création d'un avis
+commenté et quand son commentaire change (le sentiment précédent est alors effacé) ; un échec n'affecte jamais
+l'enregistrement de l'avis.
+
+## Reconnaissance de monuments (IA)
+
+| Méthode | Chemin | Accès |
+|---------|--------|-------|
+| POST | `/api/vision/landmarks` (multipart, partie `image`) | Auth — JPEG, PNG ou WebP vérifiés par leur signature (type déclaré ignoré), 5 Mo au plus. Image jamais stockée. Quota par utilisateur (`app.vision.rate-limit-*`, défaut 20 par heure glissante) |
+
+Réponse : `status` `RECOGNIZED` ou `UNKNOWN`, `name`, `city`, `confidence` (0 à 1), `description` (français),
+`catalogMatch` (`listingId`, `name`, `destinationId`, `destinationName`, ou `null`), `provider`, `model`. `UNKNOWN`
+(nom, ville et description nuls) si Gemini ne reconnaît rien, si le monument n'est pas au Maroc ou si la confiance est
+inférieure à `app.vision.min-confidence` (0,6). `catalogMatch` est calculé par le serveur sur les seules activités
+`ACTIVE` de catégorie `MONUMENT` ou `CULTURAL_SITE` (nom normalisé, ville en appoint, aucun identifiant proposé par
+l'IA) ; absent si aucune correspondance sûre ou si deux candidats sont trop proches. Erreurs : 400 (fichier vide ou
+partie absente), 413 (trop volumineux), 415 (format refusé), 429 (quota, `Retry-After`), 503 (Gemini non configuré,
+injoignable, saturé, ou réponse inexploitable).
+
 ## Assistant de voyage IA
 
 | Méthode | Chemin | Accès |
 |---------|--------|-------|
 | GET | `/api/assistant/status` | Auth — `available`, fournisseur, modèle, message (jamais de clé) |
-| POST | `/api/assistant/plan` | Auth — `destinationId`, `startDate` (pas dans le passé), `days` (1 à 10) obligatoires ; `travelerProfile`, `travelerCount`, `budget`, `preferences`, `message` (≤ 1000) facultatifs |
-| POST | `/api/assistant/itineraries` | Auth — `{ itinerary: ItineraryRequest, items: ItineraryItemRequest[] }` → 201, une transaction |
+| POST | `/api/assistant/plan` | Auth — `destinationId`, `startDate` (pas dans le passé), `days` (1 à 14, même limite que les itinéraires : `TripLimits.MAX_DAYS`) obligatoires ; `travelerProfile`, `travelerCount`, `budget` (dans `currency`, transport compris), `currency` (`MAD` par défaut, `EUR`, `USD`, `GBP`, `SAR`, `AED` ; inconnue → 400), `theme` (7 valeurs de `TravelTheme`) et `standing` (`STANDARD`, `LUXURY_RIAD`) facultatifs (valeur inconnue → 400 ; ajoutés au prompt seulement s'ils sont donnés, conservés dans `parameters` et enregistrés avec l'itinéraire), `preferences`, `message` (≤ 1000) facultatifs. Quota par utilisateur (`app.ai.rate-limit.*`, défaut 10 par heure glissante) : 429 `ApiError` + en-tête `Retry-After` (secondes) |
+| POST | `/api/assistant/estimate` | Auth — plan modifié par le voyageur `{ parameters: AssistantPlanRequest, summary, rationale, days: [{ dayNumber, title, steps: [{ listingId, startTime, durationMinutes, mealType, note }] }] }` (14 jours, numéros 1 à 14, 30 étapes par jour, 100 au total) → même réponse que `/plan`, revérifiée sur le catalogue actuel, **sans appel à l'IA ni quota** |
+| POST | `/api/assistant/itineraries` | Auth — `{ itinerary: ItineraryRequest, items: ItineraryItemRequest[] }` → 201, une transaction (étapes ajoutées en lot : une écriture, un calcul du budget) |
 
-Réponse de `/plan` : `status` `PLAN` ou `NEEDS_INFO` (+ `questions`), jours datés par le serveur, étapes issues du
-catalogue ACTIF uniquement, `estimatedCost` par étape calculé avec les prix du catalogue, `estimatedTotal`,
-`costComplete`, `withinBudget`, `warnings`. 503 (`ApiError`) si l'assistant n'est pas configuré
-(`ANTHROPIC_API_KEY` absente, `AI_ENABLED=false`), si le fournisseur est injoignable, saturé, refuse la demande ou
+Réponse de `/plan` et `/estimate` : `status` `PLAN` ou `NEEDS_INFO` (+ `questions`), un jour par jour du séjour
+(daté par le serveur, vide s'il manque), étapes issues du catalogue ACTIF uniquement. Montants dans `currency` (calcul
+en MAD sur les prix du catalogue, un seul taux par réponse : `exchangeRate`, `exchangeRateDate`, `exchangeRateSource`,
+nuls pour MAD, aucun appel au fournisseur pour MAD ; budget plafonné après conversion comme un itinéraire), calculés par
+`BudgetCalculator`, la règle des itinéraires enregistrés : `budgetBreakdown` (même forme que celui d'un itinéraire :
+40/30/30, nuits, jours, avertissements), `estimatedCost`, `unitPrice` et `nightsCounted` par étape, `estimatedCost`
+par jour, `estimatedTotal`, `costComplete`, `withinBudget`. Catalogue : `/plan` transmet à l'IA au plus 150 services
+éligibles (événements pendant le séjour uniquement), choisis par thème et standing s'ils sont donnés, sinon les premiers
+par id, et vérifie le plan sur ces services ; `/estimate` vérifie les étapes sur tous les services éligibles (jusqu'à 1 000). `advisories` (toujours
+présent, vide si rien à signaler et pour NEEDS_INFO) : informations non bloquantes `{code, message}` recalculées par le
+serveur à chaque réponse, jamais enregistrées : `CATALOG_TRUNCATED` (N exact), `CATALOG_CAP_REACHED` (plus de 1 000
+éligibles), `PREFERENCE_UNAVAILABLE` (préférences, thème ou riad sans service), `PREFERENCE_UNVERIFIABLE` (luxe et spa,
+données manquantes) ; indépendantes de `warnings`, `issues` et `complete`. `parameters` : paramètres réellement utilisés (à reprendre
+pour `/estimate` et l'enregistrement). Contrôles non bloquants (rien n'est supprimé) : `issues` (`code`
+`MISSING_DAY`, `EMPTY_DAY`, `UNCOVERED_NIGHTS`, `DUPLICATE_ACTIVITY`, `dayNumber` ou null, `message`) et `complete`
+(faux si `issues` n'est pas vide) ; `warnings` : étapes écartées ou ajustées, limites de l'estimation. Erreurs
+bloquantes : 400 (requête invalide, date passée, budget trop élevé une fois converti), 404 (destination), 429 (quota), 503 (`ApiError`) si le taux de change est indisponible (avant le quota et l'appel à l'IA), si l'assistant n'est pas configuré
+(`ANTHROPIC_API_KEY` absente, ou `GEMINI_API_KEY` avec `AI_PROVIDER=gemini` ; `AI_ENABLED=false`), si le fournisseur est injoignable, saturé, refuse la demande ou
 renvoie une réponse inexploitable.
 
