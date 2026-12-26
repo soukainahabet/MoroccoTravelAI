@@ -1,0 +1,128 @@
+<nav aria-label="Fil d'Ariane" class="text-sm text-ink-muted">
+  <a routerLink="/admin/destinations" class="hover:text-terracotta-700 hover:underline">Destinations</a>
+  <span aria-hidden="true"> / </span><span>{{ editing() ? 'Modifier' : 'Nouvelle' }}</span>
+</nav>
+
+@switch (loadState()) {
+  @case ('loading') {
+    <div aria-busy="true" class="mt-6 h-96 animate-pulse rounded-card bg-sand-100"><span class="sr-only" role="status">Chargement de la destination…</span></div>
+  }
+  @case ('not-found') {
+    <div class="mt-6 rounded-card bg-white p-10 text-center shadow-card">
+      <h1 class="text-3xl font-semibold">Destination introuvable</h1>
+      <p class="mt-2 text-ink-muted">Cette destination n’existe pas ou a été supprimée.</p>
+      <a routerLink="/admin/destinations" class="btn btn-primary mt-6">Retour aux destinations</a>
+    </div>
+  }
+  @case ('error') {
+    <div role="alert" class="mt-6 rounded-card border border-terracotta-200 bg-terracotta-50 p-10 text-center">
+      <h1 class="text-3xl font-semibold text-terracotta-900">Destination indisponible</h1>
+      <p class="mt-2 text-terracotta-900">{{ loadError() }}</p>
+      <button type="button" class="btn btn-primary mt-6" (click)="load()">Réessayer</button>
+    </div>
+  }
+  @case ('ready') {
+    <h1 class="mt-4 text-3xl font-semibold sm:text-4xl">{{ editing() ? 'Modifier « ' + loadedName() + ' »' : 'Nouvelle destination' }}</h1>
+
+    <mt-admin-alert class="mt-6 block" [notice]="notice()" (dismissed)="notice.set(null)" />
+
+    <form class="mt-6 grid gap-5 rounded-card bg-white p-6 shadow-card sm:grid-cols-2 sm:p-8" novalidate [formGroup]="form" (ngSubmit)="submit()">
+      @let nameError = error(form.controls.name, 'Le nom');
+      <div class="sm:col-span-2">
+        <label for="destination-name" class="text-sm font-semibold">Nom</label>
+        <input id="destination-name" type="text" formControlName="name" maxlength="150" [class]="fieldClass"
+          [attr.aria-invalid]="nameError ? true : null" [attr.aria-describedby]="nameError ? 'destination-name-error' : null" />
+        @if (nameError) {
+          <p id="destination-name-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ nameError }}</p>
+        }
+      </div>
+
+      @let descriptionError = error(form.controls.description, 'La description');
+      <div class="sm:col-span-2">
+        <label for="destination-description" class="text-sm font-semibold">Description</label>
+        <textarea id="destination-description" formControlName="description" rows="6" maxlength="5000" [class]="fieldClass + ' py-3'"
+          [attr.aria-invalid]="descriptionError ? true : null" [attr.aria-describedby]="descriptionError ? 'destination-description-error' : null"></textarea>
+        @if (descriptionError) {
+          <p id="destination-description-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ descriptionError }}</p>
+        }
+      </div>
+
+      @let cityError = error(form.controls.city, 'La ville');
+      <div>
+        <label for="destination-city" class="text-sm font-semibold">Ville</label>
+        <input id="destination-city" type="text" formControlName="city" maxlength="100" [class]="fieldClass"
+          [attr.aria-invalid]="cityError ? true : null" [attr.aria-describedby]="cityError ? 'destination-city-error' : null" />
+        @if (cityError) {
+          <p id="destination-city-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ cityError }}</p>
+        }
+      </div>
+
+      @let regionError = error(form.controls.region, 'La région');
+      <div>
+        <label for="destination-region" class="text-sm font-semibold">Région</label>
+        <input id="destination-region" type="text" formControlName="region" maxlength="100" placeholder="Ex. : Marrakech-Safi" [class]="fieldClass"
+          [attr.aria-invalid]="regionError ? true : null" [attr.aria-describedby]="regionError ? 'destination-region-error' : null" />
+        @if (regionError) {
+          <p id="destination-region-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ regionError }}</p>
+        }
+      </div>
+
+      @let categoryError = error(form.controls.category, 'La catégorie');
+      <div>
+        <label for="destination-category" class="text-sm font-semibold">Catégorie</label>
+        <select id="destination-category" formControlName="category" [class]="fieldClass"
+          [attr.aria-invalid]="categoryError ? true : null" [attr.aria-describedby]="categoryError ? 'destination-category-error' : null">
+          <option value="" disabled>Choisir…</option>
+          @for (c of categories; track c) {
+            <option [value]="c">{{ categoryLabels[c] }}</option>
+          }
+        </select>
+        @if (categoryError) {
+          <p id="destination-category-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ categoryError }}</p>
+        }
+      </div>
+
+      @let imageError = error(form.controls.imageUrl, 'L’image');
+      <div>
+        <label for="destination-image" class="text-sm font-semibold">Image principale (URL) <span class="font-normal text-ink-muted">(facultatif)</span></label>
+        <input id="destination-image" type="url" formControlName="imageUrl" maxlength="500" placeholder="https://…" [class]="fieldClass"
+          [attr.aria-invalid]="imageError ? true : null" [attr.aria-describedby]="imageError ? 'destination-image-error' : null" />
+        @if (imageError) {
+          <p id="destination-image-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ imageError }}</p>
+        }
+      </div>
+
+      @let latitudeError = error(form.controls.latitude, 'La latitude');
+      <div>
+        <label for="destination-latitude" class="text-sm font-semibold">Latitude <span class="font-normal text-ink-muted">(facultatif)</span></label>
+        <input id="destination-latitude" type="number" step="any" min="-90" max="90" formControlName="latitude" placeholder="31.6295" [class]="fieldClass"
+          [attr.aria-invalid]="latitudeError ? true : null" [attr.aria-describedby]="latitudeError ? 'destination-latitude-error' : null" />
+        @if (latitudeError) {
+          <p id="destination-latitude-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ latitudeError }}</p>
+        }
+      </div>
+
+      @let longitudeError = error(form.controls.longitude, 'La longitude');
+      <div>
+        <label for="destination-longitude" class="text-sm font-semibold">Longitude <span class="font-normal text-ink-muted">(facultatif)</span></label>
+        <input id="destination-longitude" type="number" step="any" min="-180" max="180" formControlName="longitude" placeholder="-7.9811" [class]="fieldClass"
+          [attr.aria-invalid]="longitudeError ? true : null" [attr.aria-describedby]="longitudeError ? 'destination-longitude-error' : null" />
+        @if (longitudeError) {
+          <p id="destination-longitude-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ longitudeError }}</p>
+        }
+      </div>
+      <p class="text-sm text-ink-muted sm:col-span-2">Les coordonnées GPS permettent d’afficher la destination sur la carte et sa météo.</p>
+
+      <div class="flex flex-wrap gap-3 sm:col-span-2">
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          {{ submitting() ? 'Enregistrement…' : editing() ? 'Enregistrer' : 'Créer la destination' }}
+        </button>
+        <a routerLink="/admin/destinations" class="btn btn-ghost border border-sand-300">{{ editing() ? 'Retour à la liste' : 'Annuler' }}</a>
+      </div>
+    </form>
+
+    @if (mediaTarget(); as target) {
+      <mt-media-manager class="mt-8 block" [target]="target" />
+    }
+  }
+}

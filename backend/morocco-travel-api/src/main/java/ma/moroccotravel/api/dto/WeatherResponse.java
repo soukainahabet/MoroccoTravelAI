@@ -5,8 +5,12 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Météo actuelle et prévisions quotidiennes d'une destination (source : Open-Meteo, données non stockées).
+ * Météo actuelle et prévisions quotidiennes d'une destination, ou d'une position (source : Open-Meteo, données non
+ * stockées).
  *
+ * @param destinationId   null pour une météo par position ({@code GET /api/weather})
+ * @param destinationName null pour une météo par position
+ * @param latitude        pour une position : valeur arrondie à 0,01°, jamais la valeur exacte reçue
  * @param fetchedAt instant de l'appel au fournisseur (les réponses sont mises en cache quelques minutes)
  */
 public record WeatherResponse(

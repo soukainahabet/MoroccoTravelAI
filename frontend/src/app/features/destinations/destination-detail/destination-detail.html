@@ -1,0 +1,476 @@
+@let state = destination();
+
+@switch (state.status) {
+  <!-- Loading -->
+  @case ('loading') {
+    <div aria-busy="true" aria-live="polite">
+      <p class="sr-only">Chargement de la destination…</p>
+      <div aria-hidden="true" class="h-[22rem] animate-pulse bg-cedar-900 sm:h-[28rem]"></div>
+      <div aria-hidden="true" class="container-page grid gap-10 py-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div class="space-y-4">
+          <div class="h-8 w-1/3 animate-pulse rounded bg-sand-200"></div>
+          <div class="h-4 w-full animate-pulse rounded bg-sand-100"></div>
+          <div class="h-4 w-5/6 animate-pulse rounded bg-sand-100"></div>
+          <div class="h-4 w-2/3 animate-pulse rounded bg-sand-100"></div>
+        </div>
+        <div class="h-64 animate-pulse rounded-card bg-sand-100"></div>
+      </div>
+    </div>
+  }
+
+  <!-- Not found / error -->
+  @case ('error') {
+    <section aria-labelledby="destination-error-title" class="container-page py-20 text-center lg:py-28">
+      @if (state.httpStatus === 404) {
+        <p class="text-xs font-semibold tracking-[0.2em] text-terracotta-700 uppercase">Erreur 404</p>
+        <h1 id="destination-error-title" class="mt-3 text-4xl font-semibold sm:text-5xl">Destination introuvable</h1>
+        <p class="mx-auto mt-4 max-w-xl text-lg text-ink-muted">
+          Cette destination n'existe pas ou n'est plus disponible.
+        </p>
+      } @else {
+        <h1 id="destination-error-title" class="text-4xl font-semibold sm:text-5xl">Destination indisponible</h1>
+        <p role="alert" class="mx-auto mt-4 max-w-xl text-lg text-ink-muted">{{ state.message }}</p>
+        <button type="button" class="btn btn-primary mt-8" (click)="retry()">Réessayer</button>
+      }
+      <p class="mt-6">
+        <a routerLink="/destinations" class="btn btn-ghost text-terracotta-700">
+          <svg aria-hidden="true" viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M16 10H4M9 5l-5 5 5 5" />
+          </svg>
+          Retour au catalogue
+        </a>
+      </p>
+    </section>
+  }
+
+  @case ('success') {
+    @let d = state.value;
+
+    <!-- Hero -->
+    <section aria-labelledby="destination-title" class="relative isolate overflow-hidden bg-cedar-950">
+      @if (heroImage(); as url) {
+        <img
+          [mtRetryImage]="heroPhoto.src(url)"
+          [mtRetryImageFallback]="url"
+          [alt]="heroPhoto.alt(url)"
+          fetchpriority="high"
+          referrerpolicy="no-referrer"
+          width="1600"
+          height="900"
+          class="animate-hero-zoom absolute inset-0 -z-20 size-full object-cover text-transparent"
+          (imageLoaded)="heroPhoto.loaded(url)"
+          (imageFailed)="heroPhoto.failed(url)"
+        />
+      } @else {
+        <mt-zellige-placeholder class="absolute inset-0 -z-20" />
+      }
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 bg-linear-to-t from-cedar-950/95 via-cedar-950/55 to-cedar-950/20"
+      ></div>
+      @if (heroCredit(); as c) {
+        <mt-photo-credit
+          [credit]="c"
+          class="absolute right-3 bottom-2 z-10 block max-w-[calc(100%-1.5rem)] text-xs text-sand-200 [--focus-ring:var(--color-sand-100)]"
+        />
+      }
+
+      <div class="container-page flex min-h-[22rem] flex-col justify-end pt-10 pb-10 sm:min-h-[28rem] lg:pb-14">
+        <nav aria-label="Fil d'Ariane" class="animate-fade-up text-sm text-sand-200 [--focus-ring:var(--color-sand-100)]">
+          <ol class="flex flex-wrap items-center gap-1.5">
+            <li><a routerLink="/" class="rounded hover:text-white hover:underline">Accueil</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a routerLink="/destinations" class="rounded hover:text-white hover:underline">Destinations</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" class="font-medium text-white">{{ d.name }}</li>
+          </ol>
+        </nav>
+
+        <span
+          class="animate-fade-up mt-6 inline-flex self-start rounded-full bg-sand-50/90 px-3 py-1 text-xs font-semibold text-cedar-800 [animation-delay:80ms]"
+        >
+          {{ categoryLabels[d.category] }}
+        </span>
+        <h1
+          id="destination-title"
+          class="animate-fade-up mt-3 max-w-4xl text-display font-semibold text-white [animation-delay:120ms]"
+        >
+          {{ d.name }}
+        </h1>
+        <p class="animate-fade-up mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-lg text-sand-100 [animation-delay:160ms]">
+          <span>{{ d.city }}</span>
+          <span aria-hidden="true" class="text-sand-300">·</span>
+          <span>{{ d.region }}</span>
+          @if (rating(); as r) {
+            @if (r.status === 'success' && r.value.reviewCount > 0) {
+              <span aria-hidden="true" class="text-sand-300">·</span>
+              <span class="inline-flex items-center gap-1.5 font-semibold text-white">
+                <svg aria-hidden="true" viewBox="0 0 20 20" class="size-5 text-sand-300" fill="currentColor">
+                  <path d="M10 1.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L10 14.9l-5.3 2.7 1-5.8L1.5 7.7l5.9-.9z" />
+                </svg>
+                {{ formatRating(r.value.averageRating) }}
+                <span class="font-normal text-sand-200">
+                  ({{ r.value.reviewCount }} avis)
+                </span>
+              </span>
+            }
+          }
+        </p>
+      </div>
+    </section>
+
+    <div class="container-page grid gap-12 py-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-16 lg:py-16">
+      <!-- Main column -->
+      <div class="min-w-0 space-y-16">
+        <section aria-labelledby="destination-about-title">
+          <h2 id="destination-about-title" class="text-3xl font-semibold">À propos</h2>
+          <p class="mt-4 text-lg leading-relaxed whitespace-pre-line text-ink-muted">{{ d.description }}</p>
+        </section>
+
+        <!-- Gallery: only when the destination has photos -->
+        @if (photos().length > 0 || videos().length > 0) {
+          <section aria-labelledby="destination-gallery-title">
+            <h2 id="destination-gallery-title" class="text-3xl font-semibold">Galerie</h2>
+            @if (photos().length > 0) {
+              <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                @for (photo of photos(); track photo.id; let first = $first) {
+                  <li class="overflow-hidden rounded-card bg-sand-200 shadow-card" [class]="first ? 'col-span-2 row-span-2' : ''">
+                    <figure class="group relative h-full">
+                      @if (gallery.url(photo.url); as url) {
+                        <img
+                          [mtRetryImage]="gallery.src(url, first ? detailWidth : cardWidth)"
+                          [mtRetryImageFallback]="url"
+                          [alt]="photo.caption ?? gallery.alt(url)"
+                          loading="lazy"
+                          decoding="async"
+                          referrerpolicy="no-referrer"
+                          width="600"
+                          height="400"
+                          class="aspect-[3/2] size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          (imageLoaded)="gallery.loaded(url)"
+                          (imageFailed)="gallery.failed(url)"
+                        />
+                      } @else {
+                        <mt-zellige-placeholder class="block aspect-[3/2] size-full bg-cedar-800" />
+                      }
+                      @if (photo.caption) {
+                        <figcaption class="absolute inset-x-0 bottom-0 bg-linear-to-t from-cedar-950/80 to-transparent px-4 pt-8 pb-3 text-sm text-white">
+                          {{ photo.caption }}
+                        </figcaption>
+                      }
+                      @if (gallery.credit(gallery.url(photo.url)); as c) {
+                        <mt-photo-credit
+                          [credit]="c"
+                          class="absolute top-2 right-2 block max-w-[calc(100%-1rem)] rounded bg-cedar-950/70 px-2 py-0.5 text-xs text-sand-50 [--focus-ring:var(--color-sand-100)]"
+                        />
+                      }
+                    </figure>
+                  </li>
+                }
+              </ul>
+            }
+            @if (videos().length > 0) {
+              <ul class="mt-6 space-y-2">
+                @for (video of videos(); track video.id) {
+                  <li>
+                    <a [href]="video.url" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded font-semibold text-terracotta-700 hover:underline">
+                      <svg aria-hidden="true" viewBox="0 0 20 20" class="size-5" fill="currentColor"><path d="M6 4.5v11l9-5.5z" /></svg>
+                      {{ video.caption || 'Voir la vidéo' }}<span class="sr-only"> (nouvel onglet)</span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+
+        <!-- Associated listings: each section shown only when it has content -->
+        @let acts = activities();
+        @let stays = accommodations();
+        @let tables = restaurants();
+
+        @if (hasItems(acts) && acts.status === 'success') {
+          <section aria-labelledby="destination-activities-title">
+            <div class="flex items-baseline justify-between gap-4">
+              <h2 id="destination-activities-title" class="text-3xl font-semibold">À faire sur place</h2>
+              @if (acts.value.totalElements > acts.value.content.length) {
+                <p class="text-sm text-ink-muted">{{ acts.value.content.length }} sur {{ acts.value.totalElements }}</p>
+              }
+            </div>
+            <p class="mt-2">
+              <a
+                routerLink="/catalog/activities"
+                [queryParams]="{ destinationId: d.id }"
+                class="inline-flex items-center gap-1.5 rounded text-sm font-semibold text-terracotta-700 hover:underline"
+              >
+                Voir toutes les activités<span class="sr-only"> à {{ d.name }}</span>
+                <svg aria-hidden="true" viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M4 10h12M11 5l5 5-5 5" />
+                </svg>
+              </a>
+            </p>
+            <ul class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              @for (item of acts.value.content; track item.id) {
+                <li>
+                  <mt-listing-teaser
+                    [name]="item.name"
+                    [kind]="activityLabels[item.activityCategory]"
+                    [description]="item.description"
+                    [imageUrl]="item.imageUrl"
+                    [meta]="activityMeta(item)"
+                    [link]="activityLink(item.id)"
+                  />
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (hasItems(stays) && stays.status === 'success') {
+          <section aria-labelledby="destination-accommodations-title">
+            <div class="flex items-baseline justify-between gap-4">
+              <h2 id="destination-accommodations-title" class="text-3xl font-semibold">Où dormir</h2>
+              @if (stays.value.totalElements > stays.value.content.length) {
+                <p class="text-sm text-ink-muted">{{ stays.value.content.length }} sur {{ stays.value.totalElements }}</p>
+              }
+            </div>
+            <p class="mt-2">
+              <a
+                routerLink="/catalog/accommodations"
+                [queryParams]="{ destinationId: d.id }"
+                class="inline-flex items-center gap-1.5 rounded text-sm font-semibold text-terracotta-700 hover:underline"
+              >
+                Voir tous les hébergements<span class="sr-only"> à {{ d.name }}</span>
+                <svg aria-hidden="true" viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M4 10h12M11 5l5 5-5 5" />
+                </svg>
+              </a>
+            </p>
+            <ul class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              @for (item of stays.value.content; track item.id) {
+                <li>
+                  <mt-listing-teaser
+                    [name]="item.name"
+                    [kind]="accommodationLabels[item.accommodationType]"
+                    [description]="item.description"
+                    [imageUrl]="item.imageUrl"
+                    [meta]="accommodationMeta(item)"
+                    [link]="accommodationLink(item.id)"
+                  />
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (hasItems(tables) && tables.status === 'success') {
+          <section aria-labelledby="destination-restaurants-title">
+            <div class="flex items-baseline justify-between gap-4">
+              <h2 id="destination-restaurants-title" class="text-3xl font-semibold">Où manger</h2>
+              @if (tables.value.totalElements > tables.value.content.length) {
+                <p class="text-sm text-ink-muted">{{ tables.value.content.length }} sur {{ tables.value.totalElements }}</p>
+              }
+            </div>
+            <p class="mt-2">
+              <a
+                routerLink="/catalog/restaurants"
+                [queryParams]="{ destinationId: d.id }"
+                class="inline-flex items-center gap-1.5 rounded text-sm font-semibold text-terracotta-700 hover:underline"
+              >
+                Voir tous les restaurants<span class="sr-only"> à {{ d.name }}</span>
+                <svg aria-hidden="true" viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M4 10h12M11 5l5 5-5 5" />
+                </svg>
+              </a>
+            </p>
+            <ul class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              @for (item of tables.value.content; track item.id) {
+                <li>
+                  <mt-listing-teaser
+                    [name]="item.name"
+                    kind="Restaurant"
+                    [description]="item.description"
+                    [imageUrl]="item.imageUrl"
+                    [meta]="restaurantMeta(item)"
+                    [link]="restaurantLink(item.id)"
+                  />
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (acts.status === 'error' || stays.status === 'error' || tables.status === 'error') {
+          <p role="status" class="rounded-control bg-sand-100 px-4 py-3 text-sm text-ink-muted">
+            Une partie des activités, hébergements ou restaurants n'a pas pu être chargée.
+          </p>
+        }
+
+        <!-- Reviews -->
+        <section aria-labelledby="destination-reviews-title">
+          <h2 id="destination-reviews-title" class="text-3xl font-semibold">Avis des voyageurs</h2>
+          @let list = latestReviews();
+          @switch (list.status) {
+            @case ('loading') {
+              <p class="mt-4 text-ink-muted">Chargement des avis…</p>
+            }
+            @case ('error') {
+              <p class="mt-4 text-ink-muted">Les avis n'ont pas pu être chargés.</p>
+            }
+            @case ('success') {
+              @if (list.value.content.length === 0) {
+                <p class="mt-4 text-ink-muted">Aucun avis pour le moment sur cette destination.</p>
+              } @else {
+                <ul class="mt-6 space-y-4">
+                  @for (review of list.value.content; track review.id) {
+                    <li class="rounded-card bg-white p-6 shadow-card">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="font-semibold">{{ review.authorName }}</p>
+                        <p class="text-sm text-ink-muted">{{ formatDate(review.createdAt) }}</p>
+                      </div>
+                      <p class="mt-1 flex items-center gap-0.5 text-terracotta-600">
+                        <span class="sr-only">Note : {{ review.rating }} sur 5</span>
+                        @for (star of stars; track star) {
+                          <svg aria-hidden="true" viewBox="0 0 20 20" class="size-4" [class.text-sand-300]="star > review.rating" fill="currentColor">
+                            <path d="M10 1.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L10 14.9l-5.3 2.7 1-5.8L1.5 7.7l5.9-.9z" />
+                          </svg>
+                        }
+                      </p>
+                      @if (review.sentiment) {
+                        <mt-sentiment-badge class="mt-2 inline-block" [sentiment]="review.sentiment" />
+                      }
+                      @if (review.comment) {
+                        <p class="mt-3 leading-relaxed whitespace-pre-line text-ink-muted">{{ review.comment }}</p>
+                      }
+                    </li>
+                  }
+                </ul>
+                @if (list.value.totalElements > list.value.content.length) {
+                  <p class="mt-4 text-sm text-ink-muted">
+                    {{ list.value.content.length }} avis les plus récents sur {{ list.value.totalElements }}.
+                  </p>
+                }
+              }
+            }
+          }
+        </section>
+
+        <mt-review-editor kind="destination" [targetId]="d.id" [targetName]="d.name" (changed)="refreshReviews()" />
+      </div>
+
+      <!-- Side column -->
+      <aside class="space-y-6 lg:sticky lg:top-[calc(var(--spacing-header)+1.5rem)] lg:self-start" aria-label="Informations pratiques">
+        <mt-favorite-toggle kind="destination" [targetId]="d.id" [name]="d.name" />
+
+        <section aria-labelledby="destination-facts-title" class="rounded-card bg-white p-6 shadow-card">
+          <h2 id="destination-facts-title" class="font-sans text-sm font-semibold tracking-[0.15em] text-terracotta-700 uppercase">
+            En bref
+          </h2>
+          <dl class="mt-4 divide-y divide-sand-200 text-sm">
+            <div class="flex justify-between gap-4 py-2.5">
+              <dt class="text-ink-muted">Ville</dt>
+              <dd class="text-right font-medium">
+                <a routerLink="/destinations" [queryParams]="{ city: d.city }" class="rounded hover:text-terracotta-700 hover:underline">{{ d.city }}</a>
+              </dd>
+            </div>
+            <div class="flex justify-between gap-4 py-2.5">
+              <dt class="text-ink-muted">Région</dt>
+              <dd class="text-right font-medium">
+                <a routerLink="/destinations" [queryParams]="{ region: d.region }" class="rounded hover:text-terracotta-700 hover:underline">{{ d.region }}</a>
+              </dd>
+            </div>
+            <div class="flex justify-between gap-4 py-2.5">
+              <dt class="text-ink-muted">Catégorie</dt>
+              <dd class="text-right font-medium">
+                <a routerLink="/destinations" [queryParams]="{ category: d.category }" class="rounded hover:text-terracotta-700 hover:underline">{{ categoryLabels[d.category] }}</a>
+              </dd>
+            </div>
+            @if (d.latitude !== null && d.longitude !== null) {
+              <div class="flex justify-between gap-4 py-2.5">
+                <dt class="text-ink-muted">Carte</dt>
+                <dd class="text-right font-medium">
+                  <a [href]="mapLink(d.latitude, d.longitude)" target="_blank" rel="noopener noreferrer" class="rounded text-terracotta-700 hover:underline">
+                    OpenStreetMap<span class="sr-only"> (nouvel onglet)</span>
+                  </a>
+                </dd>
+              </div>
+            }
+          </dl>
+        </section>
+
+        <!-- Weather -->
+        <section aria-labelledby="destination-weather-title" class="overflow-hidden rounded-card bg-cedar-900 text-sand-50 shadow-card">
+          <div class="p-6">
+            <h2 id="destination-weather-title" class="font-sans text-sm font-semibold tracking-[0.15em] text-sand-300 uppercase">
+              Météo
+            </h2>
+            @let w = weather();
+            @switch (w.status) {
+              @case ('loading') {
+                <p class="mt-4 text-sand-200">Chargement des prévisions…</p>
+              }
+              @case ('error') {
+                <p class="mt-4 text-sand-200">
+                  @if (w.httpStatus === 422) {
+                    Prévisions indisponibles : la position GPS de cette destination n'est pas renseignée.
+                  } @else if (w.httpStatus === 503) {
+                    Le service météo est momentanément indisponible.
+                  } @else {
+                    Les prévisions n'ont pas pu être chargées.
+                  }
+                </p>
+              }
+              @case ('success') {
+                @if (w.value.current; as now) {
+                  @let info = weatherInfo(now.weatherCode);
+                  <div class="mt-4 flex items-center gap-4">
+                    <mt-weather-icon [icon]="info.icon" class="size-14 text-sand-200" />
+                    <div>
+                      <p class="font-display text-5xl leading-none font-semibold text-white">{{ formatTemperature(now.temperature) }}</p>
+                      <p class="mt-1 text-sand-200">{{ info.label }}</p>
+                    </div>
+                  </div>
+                  @if (now.windSpeed !== null) {
+                    <p class="mt-3 text-sm text-sand-300">Vent {{ now.windSpeed | number: '1.0-0' }} km/h</p>
+                  }
+                }
+                @if (w.value.daily.length > 0) {
+                  <ul class="mt-6 space-y-1 border-t border-white/10 pt-4 text-sm" aria-label="Prévisions à {{ w.value.daily.length }} jours">
+                    @for (day of w.value.daily; track day.date) {
+                      @let dayInfo = weatherInfo(day.weatherCode);
+                      <li class="grid grid-cols-[4.5rem_1.5rem_minmax(0,1fr)_auto] items-center gap-3 py-1">
+                        <span class="text-sand-200 first-letter:uppercase">{{ formatDay(day.date) }}</span>
+                        <mt-weather-icon [icon]="dayInfo.icon" class="size-6 text-sand-200" />
+                        <span class="truncate text-sand-300">
+                          {{ dayInfo.label }}
+                          @if (day.precipitationProbabilityMax) {
+                            · {{ day.precipitationProbabilityMax }} %
+                          }
+                        </span>
+                        <span class="text-right tabular-nums">
+                          <span class="font-semibold text-white">{{ formatTemperature(day.temperatureMax) }}</span>
+                          <span class="text-sand-300"> {{ formatTemperature(day.temperatureMin) }}</span>
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                }
+                <p class="mt-4 text-xs text-sand-300">Source : {{ w.value.source }}</p>
+              }
+            }
+          </div>
+        </section>
+
+        <a routerLink="/catalog/events" [queryParams]="{ destinationId: d.id }" class="btn btn-secondary w-full justify-center">
+          Événements à {{ d.name }}
+        </a>
+        <a routerLink="/destinations" class="btn btn-ghost w-full justify-center text-terracotta-700">
+          <svg aria-hidden="true" viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M16 10H4M9 5l-5 5 5 5" />
+          </svg>
+          Toutes les destinations
+        </a>
+      </aside>
+    </div>
+  }
+}

@@ -1,0 +1,76 @@
+<mt-auth-layout
+  heading="Connexion"
+  intro="Retrouvez vos itinéraires et préparez votre prochain voyage au Maroc."
+  tagline="Des médinas aux dunes, votre voyage vous attend."
+>
+  @if (notice(); as message) {
+    <p role="status" class="mt-6 rounded-control bg-sand-100 px-4 py-3 text-sm text-ink">{{ message }}</p>
+  }
+  @if (serverError(); as message) {
+    <p role="alert" class="mt-6 rounded-control border border-terracotta-200 bg-terracotta-50 px-4 py-3 text-sm font-medium text-terracotta-900">
+      {{ message }}
+    </p>
+  }
+
+  <form class="mt-8 space-y-5" novalidate [formGroup]="form" (ngSubmit)="submit()">
+    @let emailError = error(form.controls.email, 'L’adresse e-mail');
+    <div>
+      <label for="login-email" class="text-sm font-semibold">Adresse e-mail</label>
+      <input
+        id="login-email"
+        type="email"
+        formControlName="email"
+        autocomplete="username"
+        class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink placeholder:text-ink-muted focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+        [attr.aria-invalid]="emailError ? true : null"
+        [attr.aria-describedby]="emailError ? 'login-email-error' : null"
+      />
+      @if (emailError) {
+        <p id="login-email-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ emailError }}</p>
+      }
+    </div>
+
+    @let passwordError = error(form.controls.password, 'Le mot de passe');
+    <div>
+      <label for="login-password" class="text-sm font-semibold">Mot de passe</label>
+      <div class="relative">
+        <input
+          id="login-password"
+          [type]="showPassword() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="current-password"
+          class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink placeholder:text-ink-muted focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700 pr-14"
+          [attr.aria-invalid]="passwordError ? true : null"
+          [attr.aria-describedby]="passwordError ? 'login-password-error' : null"
+        />
+        <button
+          type="button"
+          class="absolute top-1.5 right-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-control text-ink-muted hover:text-terracotta-700"
+          [attr.aria-pressed]="showPassword()"
+          aria-label="Afficher le mot de passe"
+          (click)="showPassword.set(!showPassword())"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+            <circle cx="12" cy="12" r="3" />
+            @if (showPassword()) {
+              <path d="M4 4l16 16" />
+            }
+          </svg>
+        </button>
+      </div>
+      @if (passwordError) {
+        <p id="login-password-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ passwordError }}</p>
+      }
+    </div>
+
+    <button type="submit" class="btn btn-primary w-full justify-center" [disabled]="submitting()">
+      {{ submitting() ? 'Connexion…' : 'Se connecter' }}
+    </button>
+  </form>
+
+  <p class="mt-8 border-t border-sand-200 pt-6 text-center text-sm text-ink-muted">
+    Pas encore de compte ?
+    <a routerLink="/auth/register" [queryParams]="registerParams()" class="rounded font-semibold text-terracotta-700 hover:underline">Créer un compte</a>
+  </p>
+</mt-auth-layout>

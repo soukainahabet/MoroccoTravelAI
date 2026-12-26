@@ -1,0 +1,100 @@
+<header class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-3xl font-semibold sm:text-4xl">Destinations</h1>
+    <p class="mt-2 text-ink-muted">Villes, sites et régions présentés aux voyageurs.</p>
+  </div>
+  <a routerLink="/admin/destinations/new" class="btn btn-primary">Nouvelle destination</a>
+</header>
+
+<form role="search" aria-label="Rechercher des destinations" class="mt-6 grid gap-3 rounded-card bg-white p-4 shadow-soft sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-end" (submit)="$event.preventDefault(); search(nameInput.value, categorySelect.value)">
+  <div>
+    <label for="destination-search-name" class="text-sm font-semibold">Nom</label>
+    <input #nameInput id="destination-search-name" type="search" [value]="name() ?? ''" placeholder="Ex. : Chefchaouen" [class]="filterClass" />
+  </div>
+  <div>
+    <label for="destination-search-category" class="text-sm font-semibold">Catégorie</label>
+    <select #categorySelect id="destination-search-category" [class]="filterClass">
+      <option value="" [selected]="!query().category">Toutes</option>
+      @for (c of categories; track c) {
+        <option [value]="c" [selected]="query().category === c">{{ categoryLabels[c] }}</option>
+      }
+    </select>
+  </div>
+  <div class="flex gap-2">
+    <button type="submit" class="btn btn-secondary">Rechercher</button>
+    @if (query().name || query().category) {
+      <button type="button" class="btn btn-ghost border border-sand-300" (click)="clearFilters()">Effacer</button>
+    }
+  </div>
+</form>
+
+<mt-admin-alert class="mt-4 block" [notice]="notice()" (dismissed)="notice.set(null)" />
+
+@let s = state();
+<div class="mt-6">
+  @switch (s.status) {
+    @case ('loading') {
+      <div aria-busy="true" class="h-64 animate-pulse rounded-card bg-sand-100"><span class="sr-only" role="status">Chargement des destinations…</span></div>
+    }
+    @case ('error') {
+      <div role="alert" class="rounded-card border border-terracotta-200 bg-terracotta-50 p-8 text-center">
+        <h2 class="text-2xl font-semibold text-terracotta-900">Impossible de charger les destinations</h2>
+        <p class="mt-2 text-terracotta-900">{{ s.message }}</p>
+        <button type="button" class="btn btn-primary mt-6" (click)="retry()">Réessayer</button>
+      </div>
+    }
+    @case ('success') {
+      @let p = s.value;
+      @if (p.totalElements === 0) {
+        <div class="rounded-card border border-dashed border-sand-300 bg-white p-10 text-center">
+          <h2 class="text-2xl font-semibold">Aucune destination</h2>
+          <p class="mt-2 text-ink-muted">{{ query().name || query().category ? 'Aucune destination ne correspond à ces critères.' : 'Créez la première destination du site.' }}</p>
+        </div>
+      } @else {
+        <h2 id="destinations-count" class="text-lg font-semibold">{{ p.totalElements }} destination{{ p.totalElements > 1 ? 's' : '' }}</h2>
+        <div class="mt-3 overflow-x-auto rounded-card bg-white shadow-card">
+          <table class="w-full min-w-[40rem] text-left text-sm" aria-describedby="destinations-count">
+            <thead class="border-b border-sand-200 bg-sand-100 text-xs tracking-wide text-ink-muted uppercase">
+              <tr>
+                <th scope="col" class="px-4 py-3">Nom</th>
+                <th scope="col" class="px-4 py-3">Ville · Région</th>
+                <th scope="col" class="px-4 py-3">Catégorie</th>
+                <th scope="col" class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-sand-200">
+              @for (d of p.content; track d.id) {
+                <tr>
+                  <th scope="row" class="px-4 py-3 font-semibold break-words">{{ d.name }}</th>
+                  <td class="px-4 py-3">{{ d.city }} · <span class="text-ink-muted">{{ d.region }}</span></td>
+                  <td class="px-4 py-3">{{ categoryLabels[d.category] }}</td>
+                  <td class="px-4 py-3">
+                    <div class="flex justify-end gap-2">
+                      <a [routerLink]="['/admin/destinations', d.id, 'edit']" class="btn btn-ghost min-h-9 border border-sand-300 px-3">Modifier<span class="sr-only"> {{ d.name }}</span></a>
+                      <button type="button" class="btn btn-ghost min-h-9 border border-terracotta-200 px-3 text-terracotta-800 hover:bg-terracotta-50" (click)="askDelete(d)">Supprimer<span class="sr-only"> {{ d.name }}</span></button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (p.totalPages > 1) {
+          <mt-pagination class="mt-6 block" [page]="p.number + 1" [totalPages]="p.totalPages" label="Pages des destinations" />
+        }
+      }
+    }
+  }
+</div>
+
+@if (pendingDelete(); as d) {
+  <mt-confirm-dialog
+    title="Supprimer cette destination ?"
+    [message]="'« ' + d.name + ' » sera supprimée définitivement, avec ses médias, avis et favoris. La suppression est refusée tant que des services du catalogue lui sont rattachés.'"
+    confirmLabel="Supprimer"
+    [busy]="deleting()"
+    [error]="deleteError()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()"
+  />
+}

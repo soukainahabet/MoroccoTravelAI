@@ -1,0 +1,211 @@
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <div class="container-page py-10" aria-busy="true">
+      <p class="sr-only" role="status">Chargement de l’itinéraire…</p>
+      <div class="h-40 animate-pulse rounded-card bg-sand-100"></div>
+      <div class="mt-6 h-64 animate-pulse rounded-card bg-sand-100"></div>
+    </div>
+  }
+  @case ('not-found') {
+    <div class="container-page max-w-2xl py-16 text-center">
+      <h1 class="text-4xl font-semibold">Itinéraire introuvable</h1>
+      <p class="mt-3 text-ink-muted">Cet itinéraire n’existe pas, a été supprimé ou ne vous appartient pas.</p>
+      <a routerLink="/itineraries" class="btn btn-primary mt-8">Mes itinéraires</a>
+    </div>
+  }
+  @case ('error') {
+    <div class="container-page max-w-2xl py-16 text-center" role="alert">
+      <h1 class="text-4xl font-semibold">Itinéraire indisponible</h1>
+      <p class="mt-3 text-ink-muted">{{ s.message }}</p>
+      <button type="button" class="btn btn-primary mt-8" (click)="load()">Réessayer</button>
+    </div>
+  }
+  @case ('ready') {
+    @let it = s.itinerary;
+    <section class="border-b border-sand-200 bg-sand-100">
+      <div class="container-page py-10 sm:py-12">
+        <nav aria-label="Fil d'Ariane" class="text-sm text-ink-muted">
+          <a routerLink="/itineraries" class="hover:text-terracotta-700 hover:underline">Mes itinéraires</a>
+        </nav>
+        <div class="mt-4 flex flex-wrap items-start justify-between gap-6">
+          <div class="min-w-0 max-w-3xl">
+            <h1 class="text-4xl font-semibold break-words sm:text-5xl">{{ it.title }}</h1>
+            <p class="mt-3 font-medium text-terracotta-700">
+              {{ period(it.startDate, it.endDate) }}
+              @if (days(it.startDate, it.endDate); as d) {
+                · {{ d }} jour{{ d > 1 ? 's' : '' }}
+              }
+              · {{ it.items.length }} étape{{ it.items.length > 1 ? 's' : '' }}
+            </p>
+            @if (description(it.description)) {
+              <p class="mt-3 text-lg whitespace-pre-line text-ink-muted">{{ description(it.description) }}</p>
+            }
+          </div>
+          <div class="flex flex-wrap gap-2">
+            @if (isPlannerTrip(it)) {
+              <a [routerLink]="['/planner', it.id]" class="btn btn-primary">Ouvrir le programme</a>
+            }
+            <a [routerLink]="['/itineraries', it.id, 'edit']" class="btn btn-secondary">Modifier</a>
+            <button type="button" class="btn btn-ghost border border-sand-300 text-terracotta-700" [disabled]="busy()" (click)="confirmDelete.set(true)">Supprimer</button>
+          </div>
+        </div>
+        @if (confirmDelete()) {
+          <div role="alertdialog" aria-labelledby="delete-title" aria-describedby="delete-text" class="mt-6 rounded-card border border-terracotta-200 bg-white p-5 shadow-card">
+            <h2 id="delete-title" class="text-lg font-semibold">Supprimer cet itinéraire ?</h2>
+            <p id="delete-text" class="mt-1 text-ink-muted">L’itinéraire et ses {{ it.items.length }} étape(s) seront supprimés définitivement.</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="deleteItinerary(it)">Oui, supprimer</button>
+              <button type="button" class="btn btn-ghost" (click)="confirmDelete.set(false)">Annuler</button>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <div class="container-page py-10">
+      <div aria-live="polite">
+        @if (notice(); as n) {
+          <p role="status" class="mb-6 rounded-control bg-cedar-50 px-4 py-3 text-sm font-medium text-cedar-900">{{ n }}</p>
+        }
+      </div>
+      @if (actionError(); as e) {
+        <p role="alert" class="mb-6 rounded-control border border-terracotta-200 bg-terracotta-50 px-4 py-3 text-sm font-medium text-terracotta-900">{{ e }}</p>
+      }
+
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h2 id="steps-title" class="text-2xl font-semibold">Étapes</h2>
+        @if (editor()?.mode !== 'add') {
+          <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="startAdd()">Ajouter une étape</button>
+        }
+      </div>
+
+      @if (editor(); as ed) {
+        <section aria-labelledby="step-editor-title" class="mt-6 rounded-card bg-white p-6 shadow-card sm:p-8">
+          <h3 id="step-editor-title" class="text-xl font-semibold">
+            {{ ed.mode === 'add' ? 'Nouvelle étape' : 'Modifier l’étape « ' + ed.item.target.name + ' »' }}
+          </h3>
+          @if (ed.mode === 'add' && !ed.target) {
+            <div class="mt-4"><mt-target-picker (picked)="pick($event)" /></div>
+            <button type="button" class="btn btn-ghost mt-4" (click)="cancelEditor()">Annuler</button>
+          } @else {
+            @if (ed.mode === 'add' && ed.target) {
+              <p class="mt-3 flex flex-wrap items-center gap-3">
+                <span class="font-semibold">{{ ed.target.name }}</span>
+                @if (ed.target.place) {
+                  <span class="text-sm text-ink-muted">{{ ed.target.place }}</span>
+                }
+                <button type="button" class="text-sm font-semibold text-terracotta-700 underline" (click)="startAdd()">Changer</button>
+              </p>
+            }
+            <form class="mt-5 grid gap-5 sm:grid-cols-2" novalidate [formGroup]="stepForm" (ngSubmit)="saveStep(it)">
+              <div>
+                <label for="step-date" class="text-sm font-semibold">Date de visite <span class="font-normal text-ink-muted">(facultatif)</span></label>
+                <input id="step-date" type="date" formControlName="visitDate" [min]="it.startDate" [max]="it.endDate" class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700" />
+              </div>
+              @let durationError = error(stepForm.controls.durationMinutes, 'La durée');
+              <div>
+                <label for="step-duration" class="text-sm font-semibold">Durée en minutes <span class="font-normal text-ink-muted">(facultatif)</span></label>
+                <input
+                  id="step-duration"
+                  type="number"
+                  min="1"
+                  max="1440"
+                  step="15"
+                  formControlName="durationMinutes"
+                  class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+                  [attr.aria-invalid]="durationError ? true : null"
+                  [attr.aria-describedby]="durationError ? 'step-duration-error' : 'step-duration-hint'"
+                />
+                @if (durationError) {
+                  <p id="step-duration-error" class="mt-1.5 text-sm font-medium text-terracotta-800">Entre 1 et 1440 minutes (24 h).</p>
+                } @else {
+                  <p id="step-duration-hint" class="mt-1.5 text-sm text-ink-muted">Entre 1 et 1440 minutes (24 h).</p>
+                }
+              </div>
+              @let notesError = error(stepForm.controls.notes, 'Les notes');
+              <div class="sm:col-span-2">
+                <label for="step-notes" class="text-sm font-semibold">Notes <span class="font-normal text-ink-muted">(facultatif)</span></label>
+                <textarea
+                  id="step-notes"
+                  rows="3"
+                  maxlength="1000"
+                  formControlName="notes"
+                  class="mt-1.5 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700 py-3"
+                  [attr.aria-invalid]="notesError ? true : null"
+                ></textarea>
+              </div>
+              <div class="flex flex-wrap gap-3 sm:col-span-2">
+                <button type="submit" class="btn btn-primary" [disabled]="busy()">{{ ed.mode === 'add' ? 'Ajouter l’étape' : 'Enregistrer' }}</button>
+                <button type="button" class="btn btn-ghost" (click)="cancelEditor()">Annuler</button>
+              </div>
+            </form>
+          }
+        </section>
+      }
+
+      @if (it.items.length === 0) {
+        <div class="mt-6 rounded-card border border-dashed border-sand-300 bg-white p-10 text-center">
+          <p class="text-lg font-semibold">Aucune étape pour le moment</p>
+          <p class="mt-2 text-ink-muted">Ajoutez des destinations, hébergements, restaurants, activités ou événements.</p>
+        </div>
+      } @else {
+        <ol aria-labelledby="steps-title" class="mt-6 space-y-4">
+          @for (item of it.items; track item.id; let i = $index, first = $first, last = $last) {
+            <li class="flex flex-col gap-4 rounded-card bg-white p-4 shadow-card sm:flex-row sm:items-center sm:p-5">
+              <div class="flex min-w-0 flex-1 items-center gap-4">
+                <span aria-hidden="true" class="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-terracotta-700 font-semibold text-white">{{ i + 1 }}</span>
+                @if (photo.url(item.target.imageUrl); as url) {
+                  <img
+                    [mtRetryImage]="photo.src(url)"
+                    [mtRetryImageFallback]="url"
+                    alt=""
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                    class="hidden size-16 shrink-0 rounded-control bg-sand-200 object-cover sm:block"
+                    (imageLoaded)="photo.loaded(url)"
+                    (imageFailed)="photo.failed(url)"
+                  />
+                }
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+                    <span class="sr-only">Étape {{ i + 1 }} : </span>{{ item.target.type === 'DESTINATION' ? 'Destination' : 'Adresse' }}
+                    @if (item.target.city) {
+                      · {{ item.target.city }}
+                    }
+                  </p>
+                  <h3 class="text-lg font-semibold break-words">
+                    @if (targetLink(item); as link) {
+                      <a [routerLink]="link" class="hover:text-terracotta-700 hover:underline">{{ item.target.name }}</a>
+                    } @else {
+                      {{ item.target.name }}
+                    }
+                  </h3>
+                  <p class="text-sm text-ink-muted">
+                    {{ item.visitDate ? 'Le ' + day(item.visitDate) : 'Date libre' }}
+                    @if (duration(item.durationMinutes); as d) {
+                      · {{ d }}
+                    }
+                  </p>
+                  @if (notesOf(item.notes)) {
+                    <p class="mt-1 text-sm whitespace-pre-line">{{ notesOf(item.notes) }}</p>
+                  }
+                  @if (photo.credit(photo.url(item.target.imageUrl)); as c) {
+                    <!-- Same breakpoint as the thumbnail: the credit is shown whenever the photo is -->
+                    <mt-photo-credit [credit]="c" class="mt-1 hidden text-xs text-ink-muted sm:block" />
+                  }
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1 sm:shrink-0">
+                <button type="button" class="btn btn-ghost min-w-11 px-3" [disabled]="busy() || first" (click)="move(it, i, -1)" [attr.aria-label]="'Monter « ' + item.target.name + ' »'">↑</button>
+                <button type="button" class="btn btn-ghost min-w-11 px-3" [disabled]="busy() || last" (click)="move(it, i, 1)" [attr.aria-label]="'Descendre « ' + item.target.name + ' »'">↓</button>
+                <button type="button" class="btn btn-ghost px-3" [disabled]="busy()" (click)="startEdit(item)">Modifier<span class="sr-only"> « {{ item.target.name }} »</span></button>
+                <button type="button" class="btn btn-ghost px-3 text-terracotta-700" [disabled]="busy()" (click)="remove(it, item)">Retirer<span class="sr-only"> « {{ item.target.name }} »</span></button>
+              </div>
+            </li>
+          }
+        </ol>
+      }
+    </div>
+  }
+}

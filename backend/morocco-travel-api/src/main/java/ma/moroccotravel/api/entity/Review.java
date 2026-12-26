@@ -53,6 +53,17 @@ public class Review {
     @Column(nullable = false, length = 10)
     private ReviewStatus status = ReviewStatus.VISIBLE;
 
+    /** Sentiment du commentaire (V13) : null si non analysé ou sans commentaire ; écrit par l'analyse IA. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private ReviewSentiment sentiment;
+
+    @Column(name = "sentiment_model", length = 100)
+    private String sentimentModel;
+
+    @Column(name = "sentiment_analyzed_at")
+    private Instant sentimentAnalyzedAt;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

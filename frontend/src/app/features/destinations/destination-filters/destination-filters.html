@@ -1,0 +1,78 @@
+<div class="rounded-card bg-white p-4 shadow-card sm:p-5">
+  <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,13rem)_minmax(0,13rem)] lg:items-end">
+    <form role="search" aria-label="Rechercher une destination par nom" [formGroup]="form" (ngSubmit)="submitName()">
+      <label for="destination-filter-name" class="text-sm font-semibold text-ink">Nom</label>
+      <div class="mt-1.5 flex gap-2">
+        <input
+          id="destination-filter-name"
+          type="search"
+          formControlName="name"
+          maxlength="150"
+          autocomplete="off"
+          placeholder="Nom d’une destination…"
+          class="min-h-11 w-full min-w-0 rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink placeholder:text-ink-muted focus:border-terracotta-600"
+        />
+        <button type="submit" class="btn btn-primary shrink-0 max-sm:px-3.5">
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          <span class="max-sm:sr-only">Rechercher</span>
+        </button>
+      </div>
+    </form>
+
+    <div>
+      <label for="destination-filter-category" class="text-sm font-semibold text-ink">Catégorie</label>
+      <select
+        id="destination-filter-category"
+        class="mt-1.5 min-h-11 w-full cursor-pointer rounded-control border border-sand-300 bg-sand-50 px-3 text-base text-ink focus:border-terracotta-600"
+        (change)="selectCategory($any($event.target).value)"
+      >
+        <option value="" [selected]="!params().query.category">Toutes les catégories</option>
+        @for (entry of categories; track entry[0]) {
+          <option [value]="entry[0]" [selected]="params().query.category === entry[0]">{{ entry[1] }}</option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label for="destination-filter-sort" class="text-sm font-semibold text-ink">Trier par</label>
+      <select
+        id="destination-filter-sort"
+        class="mt-1.5 min-h-11 w-full cursor-pointer rounded-control border border-sand-300 bg-sand-50 px-3 text-base text-ink focus:border-terracotta-600"
+        (change)="selectSort($any($event.target).value)"
+      >
+        @for (option of sortOptions; track option.value) {
+          <option [value]="option.value" [selected]="params().sort === option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (hasFilters()) {
+    <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-sand-200 pt-4">
+      <h2 class="sr-only">Filtres actifs</h2>
+      <ul class="flex flex-wrap gap-2">
+        @for (filter of activeFilters(); track filter.key) {
+          <li>
+            <button
+              type="button"
+              class="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-terracotta-50 py-1 pr-2.5 pl-3.5 text-sm font-medium text-terracotta-800 hover:bg-terracotta-100"
+              [attr.aria-label]="'Retirer le filtre ' + filter.label"
+              (click)="remove(filter.key)"
+            >
+              {{ filter.label }}
+              <svg aria-hidden="true" viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M6 6l8 8M14 6l-8 8" />
+              </svg>
+            </button>
+          </li>
+        }
+      </ul>
+      <button type="button" class="btn btn-ghost min-h-9 px-3 text-terracotta-700" (click)="resetFilters()">
+        Réinitialiser les filtres
+      </button>
+    </div>
+  }
+</div>

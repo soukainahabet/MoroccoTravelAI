@@ -1,0 +1,327 @@
+{
+  "format": "moroccotravel-destination-photos/1",
+  "collectedOn": "2026-12-25",
+  "source": "Wikimedia Commons (metadonnees lues par l'API Commons ; chaque photo verifiee visuellement)",
+  "rules": {
+    "imageUrl": "miniature 1280 px servie par upload.wikimedia.org (lien direct autorise par Wikimedia, aucun fichier copie)",
+    "attribution": "auteur, licence, lien de licence et page source Commons affiches par le frontend (frontend/src/app/features/destinations/photo-credits.ts)",
+    "update": "imageUrl renseigne uniquement si vide ; tous les autres champs de la destination conserves"
+  },
+  "photos": [
+    {
+      "destination": {
+        "name": "Rabat",
+        "city": "Rabat"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Kasbah_des_Oudaias_P1060356.JPG/1280px-Kasbah_des_Oudaias_P1060356.JPG",
+      "description": "La kasbah des Oudayas au-dessus de l'embouchure du Bouregreg",
+      "author": "Pline",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kasbah_des_Oudaias_P1060356.JPG",
+      "file": "Kasbah des Oudaias P1060356.JPG",
+      "original": {
+        "width": 3328,
+        "height": 1872
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "destination": {
+        "name": "Salé",
+        "city": "Salé"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Sal%C3%A9_mosque_DSCF6808.jpg/1280px-Sal%C3%A9_mosque_DSCF6808.jpg",
+      "description": "La Grande Mosquée de Salé vue depuis la médersa voisine",
+      "author": "R Prazeres",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sal%C3%A9_mosque_DSCF6808.jpg",
+      "file": "Salé mosque DSCF6808.jpg",
+      "original": {
+        "width": 2866,
+        "height": 2250
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 1005
+      }
+    },
+    {
+      "destination": {
+        "name": "Casablanca",
+        "city": "Casablanca"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/%D9%85%D8%B3%D8%AC%D8%AF_%D8%A7%D9%84%D8%AD%D8%B3%D9%86_%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%8A.jpg/1280px-%D9%85%D8%B3%D8%AC%D8%AF_%D8%A7%D9%84%D8%AD%D8%B3%D9%86_%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%8A.jpg",
+      "description": "La mosquée Hassan II au bord de l'océan, vue depuis la corniche",
+      "author": "RIM 75",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%B3%D8%AC%D8%AF_%D8%A7%D9%84%D8%AD%D8%B3%D9%86_%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%8A.jpg",
+      "file": "مسجد الحسن الثاني.jpg",
+      "original": {
+        "width": 4000,
+        "height": 1800
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 576
+      }
+    },
+    {
+      "destination": {
+        "name": "Fès",
+        "city": "Fès"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Medina_of_Fes%2C_Marocco.jpg/1280px-Medina_of_Fes%2C_Marocco.jpg",
+      "description": "Les toits de la médina de Fès el-Bali",
+      "author": "Petar Milošević",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Medina_of_Fes,_Marocco.jpg",
+      "file": "Medina of Fes, Marocco.jpg",
+      "original": {
+        "width": 4592,
+        "height": 2694
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 751
+      }
+    },
+    {
+      "destination": {
+        "name": "Meknès",
+        "city": "Meknès"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Meknes.jpg/1280px-Meknes.jpg",
+      "description": "La médina de Meknès et ses remparts",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Meknes.jpg",
+      "file": "Meknes.jpg",
+      "original": {
+        "width": 2163,
+        "height": 1508
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 892
+      }
+    },
+    {
+      "destination": {
+        "name": "Marrakech",
+        "city": "Marrakech"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Djemaa_el_Fna%2C_evening.JPG/1280px-Djemaa_el_Fna%2C_evening.JPG",
+      "description": "La place Jemaa el-Fna en fin de journée, la Koutoubia au loin",
+      "author": "Donar Reiskoffer",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Djemaa_el_Fna,_evening.JPG",
+      "file": "Djemaa el Fna, evening.JPG",
+      "original": {
+        "width": 1596,
+        "height": 1023
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 820
+      }
+    },
+    {
+      "destination": {
+        "name": "Tanger",
+        "city": "Tanger"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Tangier_-_44699733295.jpg/1280px-Tangier_-_44699733295.jpg",
+      "description": "Tanger et son port vus depuis les hauteurs",
+      "author": "Mike McBey",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tangier_-_44699733295.jpg",
+      "file": "Tangier - 44699733295.jpg",
+      "original": {
+        "width": 5230,
+        "height": 2311
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 566
+      }
+    },
+    {
+      "destination": {
+        "name": "Chefchaouen",
+        "city": "Chefchaouen"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Chefcha%27ouen_City_%2C_Morocco.jpg/1280px-Chefcha%27ouen_City_%2C_Morocco.jpg",
+      "description": "Les maisons bleues de Chefchaouen au pied du Rif",
+      "author": "Ismailbrk",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chefcha%27ouen_City_,_Morocco.jpg",
+      "file": "Chefcha'ouen City , Morocco.jpg",
+      "original": {
+        "width": 4608,
+        "height": 3072
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 853
+      }
+    },
+    {
+      "destination": {
+        "name": "Essaouira",
+        "city": "Essaouira"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Ramparts_of_Essaouira.JPG/1280px-Ramparts_of_Essaouira.JPG",
+      "description": "Les remparts d'Essaouira face à l'Atlantique",
+      "author": "Kayaky",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ramparts_of_Essaouira.JPG",
+      "file": "Ramparts of Essaouira.JPG",
+      "original": {
+        "width": 2592,
+        "height": 1944
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "destination": {
+        "name": "Agadir",
+        "city": "Agadir"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Agadir_Areal_view_cropped.jpg/1280px-Agadir_Areal_view_cropped.jpg",
+      "description": "La baie d'Agadir, sa plage et sa marina vues d'en haut",
+      "author": "Marco Riss",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Agadir_Areal_view_cropped.jpg",
+      "file": "Agadir Areal view cropped.jpg",
+      "original": {
+        "width": 2733,
+        "height": 1950
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 913
+      }
+    },
+    {
+      "destination": {
+        "name": "Ouarzazate",
+        "city": "Ouarzazate"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Kasbah_Taourirt_in_Ouarzazate_2011.jpg/1280px-Kasbah_Taourirt_in_Ouarzazate_2011.jpg",
+      "description": "La kasbah de Taourirt à Ouarzazate",
+      "author": "Bjørn Christian Tørrissen",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kasbah_Taourirt_in_Ouarzazate_2011.jpg",
+      "file": "Kasbah Taourirt in Ouarzazate 2011.jpg",
+      "original": {
+        "width": 3172,
+        "height": 2047
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 826
+      }
+    },
+    {
+      "destination": {
+        "name": "Ifrane",
+        "city": "Ifrane"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/%D8%B3%D8%A8%D8%B9_%D8%A5%D9%8A%D9%81%D8%B1%D8%A7%D9%86.jpg/1280px-%D8%B3%D8%A8%D8%B9_%D8%A5%D9%8A%D9%81%D8%B1%D8%A7%D9%86.jpg",
+      "description": "Le lion de pierre, emblème du centre-ville d'Ifrane",
+      "author": "Ideophagous",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D8%B3%D8%A8%D8%B9_%D8%A5%D9%8A%D9%81%D8%B1%D8%A7%D9%86.jpg",
+      "file": "سبع إيفران.jpg",
+      "original": {
+        "width": 3439,
+        "height": 2281
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 849
+      }
+    },
+    {
+      "destination": {
+        "name": "Tétouan",
+        "city": "Tétouan"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/1_%D8%B3%D8%A7%D8%AD%D8%A9_%D8%A7%D9%84%D9%81%D8%AF%D8%A7%D9%86_%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9.jpg/1280px-1_%D8%B3%D8%A7%D8%AD%D8%A9_%D8%A7%D9%84%D9%81%D8%AF%D8%A7%D9%86_%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9.jpg",
+      "description": "La médina blanche de Tétouan sous les murs de la kasbah",
+      "author": "Bkajji",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:1_%D8%B3%D8%A7%D8%AD%D8%A9_%D8%A7%D9%84%D9%81%D8%AF%D8%A7%D9%86_%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9.jpg",
+      "file": "1 ساحة الفدان الجديدة.jpg",
+      "original": {
+        "width": 4128,
+        "height": 3096
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "destination": {
+        "name": "El Jadida",
+        "city": "El Jadida"
+      },
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/06/Mazagan2-CCBY.jpg",
+      "description": "Les remparts de la cité portugaise de Mazagan",
+      "author": "Rui Ornelas",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mazagan2-CCBY.jpg",
+      "file": "Mazagan2-CCBY.jpg",
+      "original": {
+        "width": 1280,
+        "height": 960
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "destination": {
+        "name": "Oujda",
+        "city": "Oujda"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Bab_Sidi_Aissa_Oujda_Brahim_FARAJI_2.jpg/1280px-Bab_Sidi_Aissa_Oujda_Brahim_FARAJI_2.jpg",
+      "description": "La porte Bab Sidi Aïssa dans les remparts d'Oujda",
+      "author": "Farajiibrahim",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bab_Sidi_Aissa_Oujda_Brahim_FARAJI_2.jpg",
+      "file": "Bab Sidi Aissa Oujda Brahim FARAJI 2.jpg",
+      "original": {
+        "width": 5361,
+        "height": 3574
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 853
+      }
+    }
+  ]
+}

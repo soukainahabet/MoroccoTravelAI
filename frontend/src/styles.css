@@ -1,0 +1,255 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+   MoroccoTravelAI design system – "Modern Moroccan"
+   Terracotta (primary), sand/beige (surfaces), cedar deep green (accent).
+   Tokens declared in @theme become Tailwind utilities (bg-terracotta-600,
+   font-display, shadow-card, rounded-card, max-w-page, h-header…) and CSS variables.
+   Text pairings used by the layout meet WCAG AA (≥ 4.5:1).
+   ========================================================================== */
+
+@theme {
+  /* Colors ---------------------------------------------------------------- */
+  --color-terracotta-50: #fbf3ef;
+  --color-terracotta-100: #f6e2d8;
+  --color-terracotta-200: #edc3b0;
+  --color-terracotta-300: #e19d80;
+  --color-terracotta-400: #d4774f;
+  --color-terracotta-500: #c45c33;
+  --color-terracotta-600: #a94a28; /* primary: white text 5.7:1 */
+  --color-terracotta-700: #8b3c22; /* hover, links on light surfaces */
+  --color-terracotta-800: #6f3220;
+  --color-terracotta-900: #5a2a1c;
+  --color-terracotta-950: #31140c;
+
+  --color-sand-50: #fbf8f3; /* page background */
+  --color-sand-100: #f5efe4;
+  --color-sand-200: #ebdfca;
+  --color-sand-300: #dec9a8;
+  --color-sand-400: #cdac80;
+  --color-sand-500: #bf9563;
+  --color-sand-600: #a87b4c;
+  --color-sand-700: #8a6240;
+  --color-sand-800: #715139;
+  --color-sand-900: #5d4431;
+  --color-sand-950: #322318;
+
+  --color-cedar-50: #eff6f3;
+  --color-cedar-100: #d8eae2;
+  --color-cedar-200: #b3d4c6;
+  --color-cedar-300: #84b7a3;
+  --color-cedar-400: #56957f;
+  --color-cedar-500: #3a7a64;
+  --color-cedar-600: #2b6150;
+  --color-cedar-700: #244e42;
+  --color-cedar-800: #1f4037;
+  --color-cedar-900: #1b352e; /* footer, dark sections */
+  --color-cedar-950: #0d1f1a;
+
+  --color-ink: #2b2420; /* body text: 14.4:1 on sand-50 */
+  --color-ink-muted: #6b5d52; /* secondary text: 6:1 on sand-50 */
+
+  /* Typography ------------------------------------------------------------ */
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', ui-serif, Georgia, 'Times New Roman', serif;
+
+  --text-display: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem);
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.02em;
+
+  /* Layout and spacing (Tailwind's 0.25rem spacing scale is kept) ---------- */
+  --spacing-header: 4.5rem;
+  --container-page: 80rem;
+
+  /* Radius ---------------------------------------------------------------- */
+  --radius-control: 0.75rem; /* buttons, inputs */
+  --radius-card: 1.25rem; /* cards, panels */
+
+  /* Shadows: warm-tinted, low contrast ------------------------------------ */
+  --shadow-soft: 0 1px 2px rgb(60 35 20 / 0.06), 0 4px 12px rgb(60 35 20 / 0.06);
+  --shadow-card: 0 2px 4px rgb(60 35 20 / 0.05), 0 12px 32px -8px rgb(60 35 20 / 0.16);
+  --shadow-elevated: 0 4px 8px rgb(60 35 20 / 0.06), 0 24px 48px -12px rgb(60 35 20 / 0.24);
+
+  /* Motion: light entrance animations (disabled by prefers-reduced-motion below) ---------- */
+  --animate-fade-up: fade-up 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-hero-zoom: hero-zoom 1800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes hero-zoom {
+    from {
+      transform: scale(1.06);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-padding-top: var(--spacing-header);
+  }
+
+  body {
+    background-color: var(--color-sand-50);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  /* Visible keyboard focus everywhere; dark sections override --focus-ring. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring, var(--color-terracotta-600));
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-terracotta-200);
+    color: var(--color-ink);
+  }
+
+  /* Photos loaded by the RetryImage directive (shared/images): hidden until loaded, so that neither a broken image
+     nor its alternative text shows during the waits between attempts (the container's background stays visible),
+     then faded in. Cards keep their own transform transition (hover zoom) and simply appear. */
+  img[data-image-state] {
+    transition: opacity 300ms ease-out;
+  }
+
+  img[data-image-state]:not([data-image-state='loaded']) {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem; /* 44px touch target */
+    padding-inline: 1.25rem;
+    border-radius: var(--radius-control);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .btn-primary {
+    background-color: var(--color-terracotta-600);
+    color: white;
+    box-shadow: var(--shadow-soft);
+  }
+  .btn-primary:hover {
+    background-color: var(--color-terracotta-700);
+  }
+
+  .btn-secondary {
+    background-color: var(--color-cedar-800);
+    color: var(--color-sand-50);
+  }
+  .btn-secondary:hover {
+    background-color: var(--color-cedar-900);
+  }
+
+  .btn-ghost {
+    color: var(--color-ink);
+  }
+  .btn-ghost:hover {
+    background-color: var(--color-sand-100);
+  }
+
+  /* Filter chip: a toggle button, its state carried by aria-pressed (or aria-selected for a tab). */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--color-sand-300);
+    border-radius: 9999px;
+    background-color: white;
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+  .chip:hover {
+    border-color: var(--color-terracotta-300);
+    background-color: var(--color-terracotta-50);
+  }
+  .chip[aria-pressed='true'],
+  .chip[aria-selected='true'] {
+    border-color: var(--color-cedar-800);
+    background-color: var(--color-cedar-800);
+    color: var(--color-sand-50);
+  }
+
+  /* Card that rises slightly on hover or keyboard focus. */
+  .card-lift {
+    transition:
+      transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 300ms ease,
+      background-color 300ms ease,
+      border-color 300ms ease;
+  }
+  .card-lift:hover,
+  .card-lift:focus-within {
+    transform: translateY(-0.25rem);
+  }
+}
+
+/* Centered page width with responsive gutters. */
+@utility container-page {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Zellige-inspired eight-point star (khatam) pattern, for dark surfaces. */
+@utility bg-zellige {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23f5efe4' stroke-opacity='0.07'%3E%3Cpath d='M14 14h20v20H14z'/%3E%3Cpath d='M24 10l14 14-14 14-14-14z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 48px 48px;
+}

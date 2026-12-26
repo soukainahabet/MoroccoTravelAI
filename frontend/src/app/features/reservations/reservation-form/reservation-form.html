@@ -1,0 +1,125 @@
+<section aria-labelledby="reservation-form-title" class="rounded-card bg-white p-6 shadow-card">
+  <h2 id="reservation-form-title" class="font-sans text-sm font-semibold tracking-[0.15em] text-terracotta-700 uppercase">
+    Demande de réservation
+  </h2>
+  <p class="mt-2 text-sm text-ink-muted">
+    Sans paiement : votre demande est étudiée puis confirmée ou refusée, et vous êtes notifié de la réponse.
+  </p>
+
+  @if (!auth.isAuthenticated()) {
+    <a routerLink="/auth/login" [queryParams]="loginParams()" class="btn btn-primary mt-4 w-full justify-center">
+      Se connecter pour réserver
+    </a>
+  } @else if (created(); as r) {
+    <div role="status" class="mt-4 rounded-control border border-cedar-200 bg-cedar-50 p-4 text-sm text-cedar-800">
+      <p class="font-semibold">Demande envoyée</p>
+      <p class="mt-1">
+        {{ listingName() }}, {{ period(r) }}, {{ guestsLabel(r.guests) }}. Elle est en attente de confirmation.
+      </p>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <a [routerLink]="['/reservations', r.id]" class="btn btn-secondary">Voir ma demande</a>
+        <button type="button" class="btn btn-ghost" (click)="restart()">Nouvelle demande</button>
+      </div>
+    </div>
+  } @else {
+    @if (serverError(); as message) {
+      <p role="alert" class="mt-4 rounded-control border border-terracotta-200 bg-terracotta-50 px-4 py-3 text-sm font-medium text-terracotta-900">
+        {{ message }}
+      </p>
+    }
+
+    <form class="mt-4 grid gap-4" novalidate [formGroup]="form" (ngSubmit)="submit()" aria-label="Demande de réservation">
+      @let datesMessage = datesError();
+      @let startMessage = startError();
+      <div [class]="isStay() ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2' : 'grid gap-4'">
+        <div>
+          <label for="reservation-start" class="text-sm font-semibold">{{ isStay() ? 'Arrivée' : 'Date' }}</label>
+          <input
+            id="reservation-start"
+            type="date"
+            formControlName="startDate"
+            [min]="today()"
+            [max]="lastDay()"
+            class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-3 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+            [attr.aria-invalid]="startMessage || (datesMessage && !isStay()) ? true : null"
+            [attr.aria-describedby]="startMessage ? 'reservation-start-error' : datesMessage ? 'reservation-dates-error' : null"
+          />
+          @if (startMessage) {
+            <p id="reservation-start-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ startMessage }}</p>
+          }
+        </div>
+        @if (isStay()) {
+          @let endMessage = endError();
+          <div>
+            <label for="reservation-end" class="text-sm font-semibold">Départ</label>
+            <input
+              id="reservation-end"
+              type="date"
+              formControlName="endDate"
+              [min]="form.controls.startDate.value || today()"
+              class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-3 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+              [attr.aria-invalid]="endMessage || datesMessage ? true : null"
+              [attr.aria-describedby]="endMessage ? 'reservation-end-error' : datesMessage ? 'reservation-dates-error' : null"
+            />
+            @if (endMessage) {
+              <p id="reservation-end-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ endMessage }}</p>
+            }
+          </div>
+        }
+      </div>
+      @if (datesMessage) {
+        <p id="reservation-dates-error" role="alert" class="-mt-2 text-sm font-medium text-terracotta-800">{{ datesMessage }}</p>
+      } @else if (nights(); as n) {
+        <p class="-mt-2 text-sm text-ink-muted">{{ n }} nuit{{ n > 1 ? 's' : '' }} ({{ limits.maxNights }} au maximum)</p>
+      }
+
+      @let guestsMessage = guestsError();
+      <div>
+        <label for="reservation-guests" class="text-sm font-semibold">Nombre de personnes</label>
+        <input
+          id="reservation-guests"
+          type="number"
+          inputmode="numeric"
+          formControlName="guests"
+          [min]="limits.minGuests"
+          [max]="limits.maxGuests"
+          step="1"
+          class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-3 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+          [attr.aria-invalid]="guestsMessage ? true : null"
+          [attr.aria-describedby]="guestsMessage ? 'reservation-guests-error' : 'reservation-guests-hint'"
+        />
+        @if (guestsMessage) {
+          <p id="reservation-guests-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ guestsMessage }}</p>
+        } @else {
+          <p id="reservation-guests-hint" class="mt-1.5 text-xs text-ink-muted">De {{ limits.minGuests }} à {{ limits.maxGuests }} personnes.</p>
+        }
+      </div>
+
+      @let messageMessage = messageError();
+      <div>
+        <label for="reservation-message" class="text-sm font-semibold">Message <span class="font-normal text-ink-muted">(facultatif)</span></label>
+        <textarea
+          id="reservation-message"
+          formControlName="message"
+          rows="3"
+          [attr.maxlength]="limits.maxMessageLength"
+          placeholder="Horaires d’arrivée, besoins particuliers…"
+          class="mt-1.5 w-full rounded-control border border-sand-300 bg-sand-50 px-3 py-2.5 text-base text-ink placeholder:text-ink-muted focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+          [attr.aria-invalid]="messageMessage ? true : null"
+          [attr.aria-describedby]="messageMessage ? 'reservation-message-error' : null"
+        ></textarea>
+        @if (messageMessage) {
+          <p id="reservation-message-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ messageMessage }}</p>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary w-full justify-center" [disabled]="submitting()">
+        {{ submitting() ? 'Envoi…' : 'Envoyer la demande' }}
+      </button>
+      <p class="text-xs text-ink-muted">
+        Au plus {{ limits.maxPendingPerUser }} demandes en attente à la fois.
+        <a routerLink="/reservations" class="font-semibold text-terracotta-700 hover:underline">Mes réservations</a>
+      </p>
+    </form>
+  }
+</section>

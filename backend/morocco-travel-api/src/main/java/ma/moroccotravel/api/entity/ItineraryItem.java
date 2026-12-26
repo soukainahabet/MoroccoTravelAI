@@ -2,6 +2,8 @@ package ma.moroccotravel.api.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -17,6 +19,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 /** Étape d'un itinéraire : une destination ou un service touristique, date et durée facultatives. */
 @Entity
@@ -48,8 +51,16 @@ public class ItineraryItem {
     @Column(name = "visit_date")
     private LocalDate visitDate;
 
+    @Column(name = "start_time")
+    private LocalTime startTime;
+
     @Column(name = "duration_minutes")
     private Integer durationMinutes;
+
+    /** Repas : seulement pour une étape qui vise un restaurant (règle du service). */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "meal_type", length = 20)
+    private MealType mealType;
 
     @Column(length = 1000)
     private String notes;

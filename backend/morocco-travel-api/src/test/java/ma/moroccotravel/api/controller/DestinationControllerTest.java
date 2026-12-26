@@ -369,6 +369,17 @@ class DestinationControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void delete_refusedBecauseOfAttachedServices_returns422WithTheMessage() throws Exception {
+        String message = "Impossible de supprimer cette destination : des services (hébergements, restaurants, activités ou événements) y sont encore rattachés. Supprimez-les ou rattachez-les à une autre destination d'abord.";
+        doThrow(new ma.moroccotravel.api.exception.OperationNotAllowedException(message)).when(destinationService).delete(5L);
+
+        mockMvc.perform(delete("/api/destinations/5"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.message").value(message));
+    }
+
     // ---------- Règles de sécurité ----------
 
     @Test

@@ -1,0 +1,861 @@
+{
+  "format": "moroccotravel-hebergements/1",
+  "description": "Enrichissement additif des hébergements : 20 établissements réels répartis dans les 15 villes du catalogue, avec une photo sous licence libre pour chacun.",
+  "collectedOn": "2026-12-25",
+  "licenses": [
+    {
+      "source": "OpenStreetMap",
+      "license": "ODbL 1.0",
+      "url": "https://www.openstreetmap.org/copyright"
+    },
+    {
+      "source": "Wikidata",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/wiki/Wikidata:Licensing"
+    },
+    {
+      "source": "Wikimedia Commons",
+      "license": "licence propre à chaque photo (champ photo)",
+      "url": "https://commons.wikimedia.org/wiki/Commons:Licensing"
+    }
+  ],
+  "rules": {
+    "status": "ACTIVE",
+    "destinations": "existantes uniquement (aucune création) ; la destination est retrouvée par son nom",
+    "notProvided": "étoiles, prix et horaires laissés à null sauf source fiable citée (starSource, priceSource) ; adresse à null si les sources divergent",
+    "photos": "photo de l'établissement lui-même si une photo libre existe, sinon photo d'illustration de la ville marquée representative et annoncée « Photo d'illustration »"
+  },
+  "accommodations": [
+    {
+      "key": "n1833032047",
+      "destination": "Marrakech",
+      "name": "La Mamounia",
+      "accommodationType": "HOTEL",
+      "description": "Palace situé à l'ouest de la médina de Marrakech, entouré de jardins et faisant face aux montagnes de l'Atlas. Il est considéré comme l'un des lieux emblématiques de la ville, au même titre que le jardin Majorelle ou la place Jemaa el-Fna.",
+      "address": "Avenue Bab Jdid, 40040 Marrakech-Médina",
+      "latitude": 31.621933,
+      "longitude": -7.997705,
+      "starRating": 5,
+      "starSource": "Wikipédia (fr) : « hôtel cinq étoiles »",
+      "pricePerNight": null,
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": "https://mamounia.com/fr/",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n1833032047",
+          "url": "https://www.openstreetmap.org/node/1833032047"
+        },
+        {
+          "type": "wikidata",
+          "url": "https://www.wikidata.org/wiki/Q3210501"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/La_Mamounia"
+        },
+        {
+          "type": "officiel",
+          "url": "https://mamounia.com/fr/",
+          "note": "adresse"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n1833032047"
+      },
+      "photo": {
+        "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/41/Entr%C3%A9e_de_l%27h%C3%B4tel_La_Mamounia.jpg",
+        "description": "L'entrée de l'hôtel La Mamounia à Marrakech",
+        "author": "martinvarsavsky",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Entr%C3%A9e_de_l%27h%C3%B4tel_La_Mamounia.jpg"
+      }
+    },
+    {
+      "key": "n6855127685",
+      "destination": "Marrakech",
+      "name": "Agafay Luxury Camp",
+      "accommodationType": "DESERT_CAMP",
+      "description": "Camp de tentes installé dans le désert de pierres d'Agafay, à une trentaine de kilomètres au sud-ouest de Marrakech, avec vue sur les sommets du Haut Atlas.",
+      "address": "Désert d'Agafay, environs de Marrakech",
+      "latitude": 31.43167,
+      "longitude": -8.190663,
+      "starRating": null,
+      "pricePerNight": null,
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": null,
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n6855127685",
+          "url": "https://www.openstreetmap.org/node/6855127685"
+        },
+        {
+          "type": "annuaire",
+          "url": "https://www.booking.com/hotel/ma/agafay-luxury-camp.html",
+          "note": "existence et type (camp de tentes)"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n6855127685"
+      },
+      "photo": {
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Agafay_Desert%2C_Morocco%2C_20250125_1802_7284.jpg/1280px-Agafay_Desert%2C_Morocco%2C_20250125_1802_7284.jpg",
+        "description": "Photo d'illustration : le désert d'Agafay, avec le Haut Atlas à l'horizon",
+        "author": "Jakub Hałun",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Agafay_Desert,_Morocco,_20250125_1802_7284.jpg",
+        "representative": true
+      }
+    },
+    {
+      "key": "n2952695752",
+      "destination": "Fès",
+      "name": "Palais Faraj",
+      "accommodationType": "HOTEL",
+      "description": "Hôtel de suites avec spa aménagé dans un palais du quartier Ziat, en bordure de la médina de Fès. Il a ouvert en 2012.",
+      "address": "16-18 Quartier Ziat, Derb Bensouda, 30000 Fès",
+      "latitude": 34.057496,
+      "longitude": -4.97609,
+      "starRating": null,
+      "pricePerNight": null,
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": "https://www.palaisfaraj.com/",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n2952695752",
+          "url": "https://www.openstreetmap.org/node/2952695752"
+        },
+        {
+          "type": "officiel",
+          "url": "https://www.palaisfaraj.com/",
+          "note": "ouverture en 2012"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n2952695752"
+      },
+      "photo": {
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Panor%C3%A1mica_de_la_Medina_de_Fez_al-Bali_%28456315843%29.jpg/1280px-Panor%C3%A1mica_de_la_Medina_de_Fez_al-Bali_%28456315843%29.jpg",
+        "description": "Photo d'illustration : la médina de Fès el-Bali vue depuis un palais du sud-ouest de la ville",
+        "author": "Gabi from Alicante, Spain",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Panor%C3%A1mica_de_la_Medina_de_Fez_al-Bali_(456315843).jpg",
+        "representative": true
+      }
+    },
+    {
+      "key": "n14071242201",
+      "destination": "Fès",
+      "name": "Riad Fes Maya Suite & Spa",
+      "accommodationType": "RIAD",
+      "description": "Riad de la médina de Fès organisé autour d’un patio à fontaine : 9 chambres et suites, un restaurant marocain, un spa (hammam, massages) et une terrasse avec vue sur la forteresse du Borj Sud.",
+      "address": "N° 12 Derb Debbagh Bourjouaa, avenue Ben Mohamed El Alaoui, 30120 Fès",
+      "latitude": 34.058206,
+      "longitude": -4.973033,
+      "starRating": null,
+      "pricePerNight": null,
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": "https://riadfesmaya.com/",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n14071242201",
+          "url": "https://www.openstreetmap.org/node/14071242201"
+        },
+        {
+          "type": "officiel",
+          "url": "https://riadfesmaya.com/",
+          "note": "adresse, nombre de chambres, services"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n14071242201"
+      },
+      "photo": {
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/A_riad_in_Fes.jpg/1280px-A_riad_in_Fes.jpg",
+        "description": "Photo d'illustration : la cour intérieure d'un riad de Fès",
+        "author": "Yair Haklai",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_riad_in_Fes.jpg",
+        "representative": true
+      }
+    },
+    {
+      "key": "n527903393",
+      "destination": "Rabat",
+      "name": "Hôtel La Tour Hassan Palace",
+      "accommodationType": "HOTEL",
+      "description": "Hôtel construit en 1912 dans le style mauresque, avenue Chellah, au centre de Rabat.",
+      "address": "26, avenue Chellah, Rabat",
+      "latitude": 34.019635,
+      "longitude": -6.829844,
+      "starRating": null,
+      "pricePerNight": null,
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": "https://tourhassanpalace.com/",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n527903393",
+          "url": "https://www.openstreetmap.org/node/527903393"
+        },
+        {
+          "type": "officiel",
+          "url": "https://tourhassanpalace.com/",
+          "note": "adresse, construction en 1912"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n527903393"
+      },
+      "photo": {
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Avenue_Mohammed_V_Rabat_Marokko.jpg/1280px-Avenue_Mohammed_V_Rabat_Marokko.jpg",
+        "description": "Photo d'illustration : l'avenue Mohammed V dans la médina de Rabat",
+        "author": "Herbert wie",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Avenue_Mohammed_V_Rabat_Marokko.jpg",
+        "representative": true
+      }
+    },
+    {
+      "key": "r13446747",
+      "destination": "Rabat",
+      "name": "Riad Kalaa",
+      "accommodationType": "RIAD",
+      "description": "Riad de la médina de Rabat, à environ 450 mètres de la kasbah des Oudayas.",
+      "address": null,
+      "latitude": 34.027902,
+      "longitude": -6.83747,
+      "starRating": null,
+      "pricePerNight": null,
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": "https://rabatriads.com/Riads/Riad_Kalaa/Presentation",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "r13446747",
+          "url": "https://www.openstreetmap.org/relation/13446747"
+        },
+        {
+          "type": "wikidata",
+          "url": "https://www.wikidata.org/wiki/Q111409314"
+        },
+        {
+          "type": "officiel",
+          "url": "https://rabatriads.com/Riads/Riad_Kalaa/Presentation"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "r13446747"
+      },
+      "photo": {
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/A_street_in_the_old_Medina_of_Rabat_08112020.jpg/1280px-A_street_in_the_old_Medina_of_Rabat_08112020.jpg",
+        "description": "Photo d'illustration : une ruelle de la médina de Rabat",
+        "author": "Yamen",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_street_in_the_old_Medina_of_Rabat_08112020.jpg",
+        "representative": true
+      }
+    },
+    {
+      "key": "w445697090",
+      "destination": "Salé",
+      "name": "Dawliz Art & Spa",
+      "accommodationType": "HOTEL",
+      "description": "Hôtel ouvert en 1996 à Salé, sur la rive droite du Bouregreg, face à la tour Hassan et au mausolée Mohammed-V. Il a été entièrement rénové en 2017.",
+      "address": "Avenue du Prince Héritier, 11010 Salé",
+      "latitude": 34.028694,
+      "longitude": -6.815537,
+      "starRating": 5,
+      "starSource": "site officiel : « Hôtel de luxe 5 étoiles »",
+      "pricePerNight": null,
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": "https://www.hoteldawlizrabat.ma/",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "w445697090",
+          "url": "https://www.openstreetmap.org/way/445697090"
+        },
+        {
+          "type": "officiel",
+          "url": "https://www.hoteldawlizrabat.ma/",
+          "note": "adresse, étoiles, dates"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w445697090"
+      },
+      "photo": {
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Marina_Bouregreg_Sal%C3%A9_Sal%C3%A9_Marokko.jpg/1280px-Marina_Bouregreg_Sal%C3%A9_Sal%C3%A9_Marokko.jpg",
+        "description": "Photo d'illustration : la marina du Bouregreg à Salé",
+        "author": "Herbert wie",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Marina_Bouregreg_Sal%C3%A9_Sal%C3%A9_Marokko.jpg",
+        "representative": true
+      }
+    },
+    {
+      "key": "n13920019374",
+      "destination": "Casablanca",
+      "name": "Hyatt Regency Casablanca",
+      "accommodationType": "HOTEL",
+      "description": "Hôtel ouvert en 1973 sous le nom d'Hôtel Casablanca, place des Nations-Unies, en bordure de l'ancienne médina. Il a rejoint la chaîne Hyatt dans les années 1980.",
+      "address": "Place des Nations Unies, 20000 Casablanca",
+      "latitude": 33.596087,
+      "longitude": -7.618828,
+      "starRating": null,
+      "pricePerNight": null,
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": "https://www.hyatt.com/hyatt-regency/en-US/casab-hyatt-regency-casablanca",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n13920019374",
+          "url": "https://www.openstreetmap.org/node/13920019374"
+        },
+        {
+          "type": "wikidata",
+          "url": "https://www.wikidata.org/wiki/Q5952867"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Hyatt_Regency_Casablanca"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n13920019374"
+      },
+      "photo": {
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Hyatt_Regency_Casablanca.jpg/1280px-Hyatt_Regency_Casablanca.jpg",
+        "description": "La façade de l'hôtel Hyatt Regency à Casablanca",
+        "author": "UggBoy♥UggGirl",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hyatt_Regency_Casablanca.jpg"
+      }
+    },
+    {
+      "key": "n5549540121",
+      "destination": "Casablanca",
+      "name": "Melliber Appart Hotel",
+      "accommodationType": "APARTMENT",
+      "description": "Résidence hôtelière de 90 studios et suites, avec réception ouverte 24 h sur 24, boulevard Moulay Youssef, dans la ville nouvelle de Casablanca.",
+      "address": "138, boulevard Moulay Youssef, angle rue Tiznit, 20000 Casablanca",
+      "latitude": 33.604304,
+      "longitude": -7.632784,
+      "starRating": null,
+      "pricePerNight": null,
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": "https://www.melliber-apparthotel.com/",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n5549540121",
+          "url": "https://www.openstreetmap.org/node/5549540121"
+        },
+        {
+          "type": "officiel",
+          "url": "https://www.melliber-apparthotel.com/",
+          "note": "adresse, 90 studios et suites"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n5549540121"
+      },
+      "photo": {
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Art_deco_building_in_Casablanca.jpg/1280px-Art_deco_building_in_Casablanca.jpg",
+        "description": "Photo d'illustration : un immeuble Art déco de Casablanca",
+        "author": "Oumaima Loudini",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Art_deco_building_in_Casablanca.jpg",
+        "representative": true
+      }
+    },
+    {
+      "key": "w359101160",
+      "destination": "Tanger",
+      "name": "Hôtel Continental",
+      "accommodationType": "HOTEL",
+      "description": "L'un des plus anciens hôtels de Tanger, construit en 1870 dans la médina ; certaines chambres donnent sur le port. Son livre d'or cite de nombreuses personnalités, et une partie du film Un thé au Sahara y a été tournée.",
+      "address": "36, rue Dar Baroud, 90000 Tanger",
+      "latitude": 35.787508,
+      "longitude": -5.809512,
+      "starRating": null,
+      "pricePerNight": null,
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": "https://hcontinental-tanger.com/",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "w359101160",
+          "url": "https://www.openstreetmap.org/way/359101160"
+        },
+        {
+          "type": "wikidata",
+          "url": "https://www.wikidata.org/wiki/Q5911395"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Hotel_Continental_(Tangier)"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w359101160"
+      },
+      "photo": {
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Hotel_Continental%2C_T%C3%A1nger%2C_Marruecos%2C_2015-12-11%2C_DD_25.JPG/1280px-Hotel_Continental%2C_T%C3%A1nger%2C_Marruecos%2C_2015-12-11%2C_DD_25.JPG",
+        "description": "L'hôtel Continental au-dessus du port de Tanger",
+        "author": "Diego Delso",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hotel_Continental,_T%C3%A1nger,_Marruecos,_2015-12-11,_DD_25.JPG"
+      }
+    },
+    {
+      "key": "n3687866027",
+      "destination": "Tétouan",
+      "name": "Blanco Riad",
+      "accommodationType": "GUEST_HOUSE",
+      "description": "Maison d'hôtes et restaurant installés dans une demeure de la médina de Tétouan qui fut consulat d'Espagne en 1860, puis résidence du pacha sous le protectorat espagnol.",
+      "address": "25, rue Zawiya Kadiria, 93000 Tétouan",
+      "latitude": 35.570753,
+      "longitude": -5.370132,
+      "starRating": null,
+      "pricePerNight": null,
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": "https://www.blancoriad.com/",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n3687866027",
+          "url": "https://www.openstreetmap.org/node/3687866027"
+        },
+        {
+          "type": "officiel",
+          "url": "https://www.blancoriad.com/",
+          "note": "adresse, historique"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n3687866027"
+      },
+      "photo": {
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Hotel_Blanco_Riad.jpg/1280px-Hotel_Blanco_Riad.jpg",
+        "description": "L'enseigne du Blanco Riad, maison d'hôtes et restaurant à Tétouan",
+        "author": "Rachidourkia",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hotel_Blanco_Riad.jpg"
+      }
+    },
+    {
+      "key": "n3786039376",
+      "destination": "Chefchaouen",
+      "name": "Casa Hassan",
+      "accommodationType": "GUEST_HOUSE",
+      "description": "Maison d'hôtes avec restaurant dans la médina de Chefchaouen.",
+      "address": null,
+      "addressNote": "adresse non retenue : les annuaires divergent (22 rue Targui ou rue Tafghi n° 22)",
+      "latitude": 35.169499,
+      "longitude": -5.2619,
+      "starRating": null,
+      "pricePerNight": null,
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": "https://www.casahassan.com/",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n3786039376",
+          "url": "https://www.openstreetmap.org/node/3786039376"
+        },
+        {
+          "type": "officiel",
+          "url": "https://www.casahassan.com/"
+        },
+        {
+          "type": "guide",
+          "url": "https://fodors.fodors.com/world/africa-and-middle-east/morocco/tangier-and-the-mediterranean/hotels/reviews/dar-baibou-and-casa-hassan-586850"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n3786039376"
+      },
+      "photo": {
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Streets_in_Chefchaouen%2C_2015-11-30-3.jpg/1280px-Streets_in_Chefchaouen%2C_2015-11-30-3.jpg",
+        "description": "Photo d'illustration : une ruelle bleue de la médina de Chefchaouen",
+        "author": "Alexey Komarov",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Streets_in_Chefchaouen,_2015-11-30-3.jpg",
+        "representative": true
+      }
+    },
+    {
+      "key": "n4571643894",
+      "destination": "Essaouira",
+      "name": "Villa Maroc",
+      "accommodationType": "RIAD",
+      "description": "Hôtel formé de quatre riads restaurés au cœur de la médina d'Essaouira, à quelques minutes de la plage, avec terrasse panoramique, spa et restaurant marocain. Il se présente comme le premier riad-hôtel du Maroc.",
+      "address": "10, rue Abdellah Ben Yassine, 44000 Essaouira",
+      "latitude": 31.511869,
+      "longitude": -9.771237,
+      "starRating": null,
+      "pricePerNight": null,
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": "https://villa-maroc.com/",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n4571643894",
+          "url": "https://www.openstreetmap.org/node/4571643894"
+        },
+        {
+          "type": "officiel",
+          "url": "https://villa-maroc.com/",
+          "note": "adresse, description"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n4571643894"
+      },
+      "photo": {
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Villa_Maroc_-_panoramio.jpg/1280px-Villa_Maroc_-_panoramio.jpg",
+        "description": "La terrasse de la Villa Maroc, avec vue sur la baie d'Essaouira",
+        "author": "Patrick Nouhailler's…",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Villa_Maroc_-_panoramio.jpg"
+      }
+    },
+    {
+      "key": "n6914133288",
+      "destination": "Essaouira",
+      "name": "Atlantic Hostel",
+      "accommodationType": "HOSTEL",
+      "description": "Auberge de jeunesse de la médina d'Essaouira, près de Bab Doukkala, avec salon commun, terrasse, restaurant et bar.",
+      "address": "34, rue El Abbana, Essaouira",
+      "latitude": 31.514712,
+      "longitude": -9.766856,
+      "starRating": null,
+      "pricePerNight": null,
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": null,
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n6914133288",
+          "url": "https://www.openstreetmap.org/node/6914133288"
+        },
+        {
+          "type": "annuaire",
+          "url": "https://www.hostelworld.com/hostels/p/71160/atlantic-hostel/",
+          "note": "adresse, situation, services"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n6914133288"
+      },
+      "photo": {
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Essaouira_Medina_-_panoramio_%2822%29.jpg/1280px-Essaouira_Medina_-_panoramio_%2822%29.jpg",
+        "description": "Photo d'illustration : une ruelle de la médina d'Essaouira",
+        "author": "Patrick Nouhailler's…",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Essaouira_Medina_-_panoramio_(22).jpg",
+        "representative": true
+      }
+    },
+    {
+      "key": "n13342717475",
+      "destination": "Agadir",
+      "name": "Hotel Riu Tikida Dunas",
+      "accommodationType": "HOTEL",
+      "description": "Hôtel de la chaîne RIU en formule tout compris, face à l'océan Atlantique sur la baie d'Agadir.",
+      "address": "Chemin des Dunes, 80000 Agadir",
+      "latitude": 30.398953,
+      "longitude": -9.598629,
+      "starRating": 4,
+      "starSource": "site officiel RIU : « Hotel Riu Tikida Dunas 4* »",
+      "pricePerNight": null,
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": "https://www.riu.com/fr/hotel/maroc/agadir/hotel-riu-tikida-dunas/",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n13342717475",
+          "url": "https://www.openstreetmap.org/node/13342717475"
+        },
+        {
+          "type": "wikidata",
+          "url": "https://www.wikidata.org/wiki/Q111409380"
+        },
+        {
+          "type": "officiel",
+          "url": "https://www.riu.com/fr/hotel/maroc/agadir/hotel-riu-tikida-dunas/",
+          "note": "étoiles, formule"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n13342717475"
+      },
+      "photo": {
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/01-riu-tikida-dunas-agadir-morocco.JPG/1280px-01-riu-tikida-dunas-agadir-morocco.JPG",
+        "description": "L'hôtel Riu Tikida Dunas et ses jardins à Agadir",
+        "author": "Elmschrat",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:01-riu-tikida-dunas-agadir-morocco.JPG"
+      }
+    },
+    {
+      "key": "w528193161",
+      "destination": "El Jadida",
+      "name": "L'Iglesia",
+      "accommodationType": "HOTEL",
+      "description": "Hôtel-restaurant aménagé dans l'ancienne église Saint-Antoine-de-Padoue, derrière les remparts de la cité portugaise d'El Jadida.",
+      "address": "Cité portugaise, 24000 El Jadida",
+      "latitude": 33.256265,
+      "longitude": -8.501235,
+      "starRating": null,
+      "pricePerNight": 1500,
+      "priceSource": "site officiel : « Rooms from 1500dh / night » (prix de départ, consulté le 2026-12-25)",
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": "https://liglesia.com/",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "w528193161",
+          "url": "https://www.openstreetmap.org/way/528193161"
+        },
+        {
+          "type": "officiel",
+          "url": "https://liglesia.com/",
+          "note": "prix de départ par nuit"
+        },
+        {
+          "type": "guide",
+          "url": "https://guide.michelin.com/fr/fr/hotels-stays/el-jadida/liglesia-el-jadida-8393",
+          "note": "ancienne église, cité portugaise"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w528193161"
+      },
+      "photo": {
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/El_Jadida_DSCF8769.jpg/1280px-El_Jadida_DSCF8769.jpg",
+        "description": "Photo d'illustration : les remparts de la cité portugaise d'El Jadida, au bastion Saint-Antoine",
+        "author": "R Prazeres",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:El_Jadida_DSCF8769.jpg",
+        "representative": true
+      }
+    },
+    {
+      "key": "n3206571368",
+      "destination": "Ifrane",
+      "name": "Le Chamonix",
+      "accommodationType": "HOTEL",
+      "description": "Hôtel du centre d'Ifrane, avenue de la Marche-Verte, à quelques minutes de l'université Al Akhawayn.",
+      "address": "Avenue de la Marche Verte, Ifrane",
+      "latitude": 33.52853,
+      "longitude": -5.106703,
+      "starRating": null,
+      "pricePerNight": null,
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": null,
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n3206571368",
+          "url": "https://www.openstreetmap.org/node/3206571368"
+        },
+        {
+          "type": "annuaire",
+          "url": "https://www.expedia.com/Ifrane-Hotels-Le-Chamonix.h20586153.Hotel-Information",
+          "note": "adresse, situation"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n3206571368"
+      },
+      "photo": {
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Chamonix_hotel.jpg/1280px-Chamonix_hotel.jpg",
+        "description": "La façade de l'hôtel Le Chamonix à Ifrane, de nuit",
+        "author": "Marokistorique",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chamonix_hotel.jpg"
+      }
+    },
+    {
+      "key": "w692214370",
+      "destination": "Meknès",
+      "name": "Hôtel Transatlantique",
+      "accommodationType": "HOTEL",
+      "description": "Hôtel ouvert en 1927 au nord de la ville de Meknès, dans un parc avec vue sur la médina.",
+      "address": "Rue Oqba Ibn Nafea, Meknès",
+      "latitude": 33.903421,
+      "longitude": -5.5601,
+      "starRating": null,
+      "pricePerNight": null,
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": null,
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "w692214370",
+          "url": "https://www.openstreetmap.org/way/692214370"
+        },
+        {
+          "type": "annuaire",
+          "url": "https://www.travelweekly-asia.com/Hotels/Meknes-Morocco/Hotel-Le-Transatlantique-p55285973",
+          "note": "adresse, ouverture en 1927"
+        },
+        {
+          "type": "annuaire",
+          "url": "https://www.booking.com/hotel/ma/transatlantique.html",
+          "note": "vue sur la médina et le parc"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w692214370"
+      },
+      "photo": {
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Medina%2C_Meknes%2C_Morocco_-_panoramio_%2814%29.jpg/1280px-Medina%2C_Meknes%2C_Morocco_-_panoramio_%2814%29.jpg",
+        "description": "Photo d'illustration : la cour d'une demeure traditionnelle de la médina de Meknès",
+        "author": "Ben Bender",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Medina,_Meknes,_Morocco_-_panoramio_(14).jpg",
+        "representative": true
+      }
+    },
+    {
+      "key": "n954684017",
+      "destination": "Ouarzazate",
+      "name": "Dar Daïf",
+      "accommodationType": "HOTEL",
+      "description": "Hôtel aménagé dans une ancienne kasbah, dans la palmeraie de Ouarzazate, à 6 km du centre par la route de Zagora.",
+      "address": "Route de Zagora, BP 93, 45000 Ouarzazate",
+      "latitude": 30.905816,
+      "longitude": -6.879801,
+      "starRating": null,
+      "pricePerNight": null,
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": "https://dardaif.ma/",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n954684017",
+          "url": "https://www.openstreetmap.org/node/954684017"
+        },
+        {
+          "type": "officiel",
+          "url": "https://dardaif.ma/",
+          "note": "adresse, kasbah, situation"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n954684017"
+      },
+      "photo": {
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/L%27entr%C3%A9e_du_Dar_Daif_-_panoramio.jpg/1280px-L%27entr%C3%A9e_du_Dar_Daif_-_panoramio.jpg",
+        "description": "L'entrée de la kasbah Dar Daïf à Ouarzazate",
+        "author": "mcfr",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:L%27entr%C3%A9e_du_Dar_Daif_-_panoramio.jpg"
+      }
+    },
+    {
+      "key": "w305775857",
+      "destination": "Oujda",
+      "name": "Hôtel Atlas Terminus & Spa",
+      "accommodationType": "HOTEL",
+      "description": "Hôtel du centre d'Oujda, place de la Gare, à une minute à pied de la gare ferroviaire, avec spa et piscine extérieure.",
+      "address": "Boulevard Zerktouni, place de la Gare, 60000 Oujda",
+      "latitude": 34.680708,
+      "longitude": -1.923206,
+      "starRating": null,
+      "pricePerNight": null,
+      "checkInTime": null,
+      "checkOutTime": null,
+      "officialUrl": null,
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "w305775857",
+          "url": "https://www.openstreetmap.org/way/305775857"
+        },
+        {
+          "type": "annuaire",
+          "url": "https://www.priceline.com/hotel-deals/h19026005/MA/Oujda/Oujda/Atlas-Terminus-Spa.html",
+          "note": "adresse, services"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w305775857"
+      },
+      "photo": {
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Oujda_gare_002.JPG/1280px-Oujda_gare_002.JPG",
+        "description": "Photo d'illustration : la gare d'Oujda, sur la place où se trouve l'hôtel",
+        "author": "Moonik",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Oujda_gare_002.JPG",
+        "representative": true
+      }
+    }
+  ]
+}

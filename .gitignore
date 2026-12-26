@@ -46,8 +46,19 @@ application-local.properties
 application-secret.properties
 
 # ==========================================
+# Claude Code - local settings (not shared)
+# ==========================================
+.claude/settings.local.json
+
+# ==========================================
 # Operating system
 # ==========================================
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ==========================================
+# Backend - scripts et sauvegardes locales (non versionnes)
+# ==========================================
+backend/morocco-travel-api/migration-backups/
+backend/morocco-travel-api/run_tests.ps1

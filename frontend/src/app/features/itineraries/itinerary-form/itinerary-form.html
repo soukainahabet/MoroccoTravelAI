@@ -1,0 +1,101 @@
+<div class="container-page max-w-3xl py-10 sm:py-14">
+  <nav aria-label="Fil d'Ariane" class="text-sm text-ink-muted">
+    <a routerLink="/itineraries" class="hover:text-terracotta-700 hover:underline">Mes itinéraires</a>
+    @if (editing() && itineraryId(); as id) {
+      <span aria-hidden="true"> / </span><a [routerLink]="['/itineraries', id]" class="hover:text-terracotta-700 hover:underline">Itinéraire</a>
+    }
+  </nav>
+
+  @switch (loadState()) {
+    @case ('loading') {
+      <div aria-busy="true" class="mt-6 h-96 animate-pulse rounded-card bg-sand-100"><span class="sr-only" role="status">Chargement de l’itinéraire…</span></div>
+    }
+    @case ('not-found') {
+      <div class="mt-6 rounded-card bg-white p-10 text-center shadow-card">
+        <h1 class="text-3xl font-semibold">Itinéraire introuvable</h1>
+        <p class="mt-2 text-ink-muted">Cet itinéraire n’existe pas ou ne vous appartient pas.</p>
+        <a routerLink="/itineraries" class="btn btn-primary mt-6">Mes itinéraires</a>
+      </div>
+    }
+    @case ('error') {
+      <div role="alert" class="mt-6 rounded-card border border-terracotta-200 bg-terracotta-50 p-10 text-center">
+        <h1 class="text-3xl font-semibold text-terracotta-900">Itinéraire indisponible</h1>
+        <p class="mt-2 text-terracotta-900">{{ loadError() }}</p>
+        <button type="button" class="btn btn-primary mt-6" (click)="load()">Réessayer</button>
+      </div>
+    }
+    @case ('ready') {
+      <h1 class="mt-4 text-4xl font-semibold">{{ editing() ? 'Modifier l’itinéraire' : 'Nouvel itinéraire' }}</h1>
+      <p class="mt-2 text-ink-muted">Les dates sont facultatives ; si vous les indiquez, les dates des étapes devront y être comprises.</p>
+
+      @if (serverError(); as message) {
+        <p role="alert" class="mt-6 rounded-control border border-terracotta-200 bg-terracotta-50 px-4 py-3 text-sm font-medium text-terracotta-900">{{ message }}</p>
+      }
+
+      <form class="mt-8 grid gap-5 rounded-card bg-white p-6 shadow-card sm:grid-cols-2 sm:p-8" novalidate [formGroup]="form" (ngSubmit)="submit()">
+        @let titleError = error(form.controls.title, 'Le titre');
+        <div class="sm:col-span-2">
+          <label for="itinerary-title" class="text-sm font-semibold">Titre</label>
+          <input
+            id="itinerary-title"
+            type="text"
+            formControlName="title"
+            maxlength="150"
+            placeholder="Ex. : Une semaine dans le Sud"
+            class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700 placeholder:text-ink-muted"
+            [attr.aria-invalid]="titleError ? true : null"
+            [attr.aria-describedby]="titleError ? 'itinerary-title-error' : null"
+          />
+          @if (titleError) {
+            <p id="itinerary-title-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ titleError }}</p>
+          }
+        </div>
+
+        @let descriptionError = error(form.controls.description, 'La description');
+        <div class="sm:col-span-2">
+          <label for="itinerary-description" class="text-sm font-semibold">Description <span class="font-normal text-ink-muted">(facultatif)</span></label>
+          <textarea
+            id="itinerary-description"
+            formControlName="description"
+            rows="4"
+            maxlength="2000"
+            class="mt-1.5  w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700 py-3"
+            [attr.aria-invalid]="descriptionError ? true : null"
+            [attr.aria-describedby]="descriptionError ? 'itinerary-description-error' : null"
+          ></textarea>
+          @if (descriptionError) {
+            <p id="itinerary-description-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ descriptionError }}</p>
+          }
+        </div>
+
+        @let dateError = form.hasError('dateOrder') ? 'La date de fin doit être postérieure ou égale à la date de début.' : null;
+        <div>
+          <label for="itinerary-start" class="text-sm font-semibold">Date de début</label>
+          <input id="itinerary-start" type="date" formControlName="startDate" class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700" />
+        </div>
+        <div>
+          <label for="itinerary-end" class="text-sm font-semibold">Date de fin</label>
+          <input
+            id="itinerary-end"
+            type="date"
+            formControlName="endDate"
+            [min]="form.controls.startDate.value || null"
+            class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+            [attr.aria-invalid]="dateError ? true : null"
+            [attr.aria-describedby]="dateError ? 'itinerary-date-error' : null"
+          />
+        </div>
+        @if (dateError) {
+          <p id="itinerary-date-error" role="alert" class="text-sm font-medium text-terracotta-800 sm:col-span-2">{{ dateError }}</p>
+        }
+
+        <div class="flex flex-wrap gap-3 sm:col-span-2">
+          <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+            {{ submitting() ? 'Enregistrement…' : editing() ? 'Enregistrer' : 'Créer l’itinéraire' }}
+          </button>
+          <a [routerLink]="editing() && itineraryId() ? ['/itineraries', itineraryId()] : ['/itineraries']" class="btn btn-ghost">Annuler</a>
+        </div>
+      </form>
+    }
+  }
+</div>

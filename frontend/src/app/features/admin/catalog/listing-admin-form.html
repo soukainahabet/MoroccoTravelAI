@@ -1,0 +1,355 @@
+<nav aria-label="Fil d'Ariane" class="text-sm text-ink-muted">
+  <a routerLink="/admin/catalog" class="hover:text-terracotta-700 hover:underline">Catalogue</a>
+  <span aria-hidden="true"> / </span><span>{{ editing() ? 'Modifier' : 'Nouveau' }}</span>
+</nav>
+
+@let t = type();
+@if (!t) {
+  <div class="mt-6 rounded-card bg-white p-10 text-center shadow-card">
+    <h1 class="text-3xl font-semibold">Type de service inconnu</h1>
+    <a routerLink="/admin/catalog" class="btn btn-primary mt-6">Retour au catalogue</a>
+  </div>
+} @else {
+  @switch (loadState()) {
+    @case ('loading') {
+      <div aria-busy="true" class="mt-6 h-96 animate-pulse rounded-card bg-sand-100"><span class="sr-only" role="status">Chargement du service…</span></div>
+    }
+    @case ('not-found') {
+      <div class="mt-6 rounded-card bg-white p-10 text-center shadow-card">
+        <h1 class="text-3xl font-semibold">Service introuvable</h1>
+        <p class="mt-2 text-ink-muted">Ce service n’existe pas ou a été supprimé.</p>
+        <a routerLink="/admin/catalog" class="btn btn-primary mt-6">Retour au catalogue</a>
+      </div>
+    }
+    @case ('error') {
+      <div role="alert" class="mt-6 rounded-card border border-terracotta-200 bg-terracotta-50 p-10 text-center">
+        <h1 class="text-3xl font-semibold text-terracotta-900">Service indisponible</h1>
+        <p class="mt-2 text-terracotta-900">{{ loadError() }}</p>
+        <button type="button" class="btn btn-primary mt-6" (click)="load()">Réessayer</button>
+      </div>
+    }
+    @case ('ready') {
+      <p class="mt-4 text-xs font-semibold tracking-[0.2em] text-terracotta-700 uppercase">{{ typeLabels[t] }}</p>
+      <h1 class="mt-1 text-3xl font-semibold sm:text-4xl">{{ editing() ? 'Modifier « ' + loadedName() + ' »' : 'Nouveau service' }}</h1>
+
+      <mt-admin-alert class="mt-6 block" [notice]="notice()" (dismissed)="notice.set(null)" />
+
+      <form class="mt-6 space-y-8" novalidate [formGroup]="form" (ngSubmit)="submit()">
+        <fieldset class="grid gap-5 rounded-card bg-white p-6 shadow-card sm:grid-cols-2 sm:p-8">
+          <legend class="float-left mb-1 text-xl font-semibold sm:col-span-2">Informations générales</legend>
+
+          @let destinationError = error(form.controls.destinationId, 'La destination');
+          <div>
+            <label for="listing-destination" class="text-sm font-semibold">Destination</label>
+            @if (destinationOptions() === null) {
+              <p role="alert" class="mt-1.5 text-sm font-medium text-terracotta-800">Impossible de charger les destinations. Rechargez la page.</p>
+            }
+            <select id="listing-destination" formControlName="destinationId" [class]="fieldClass"
+              [attr.aria-invalid]="destinationError ? true : null" [attr.aria-describedby]="destinationError ? 'listing-destination-error' : null">
+              <option [ngValue]="null" disabled>{{ destinationOptions() === undefined ? 'Chargement…' : 'Choisir…' }}</option>
+              @for (d of destinationOptions() ?? []; track d.id) {
+                <option [ngValue]="d.id">{{ d.name }} ({{ d.city }})</option>
+              }
+            </select>
+            @if (destinationError) {
+              <p id="listing-destination-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ destinationError }}</p>
+            }
+          </div>
+
+          <div>
+            <label for="listing-status" class="text-sm font-semibold">Statut</label>
+            <select id="listing-status" formControlName="status" [class]="fieldClass" aria-describedby="listing-status-hint">
+              <option value="ACTIVE">Publié</option>
+              <option value="INACTIVE">Désactivé</option>
+            </select>
+            <p id="listing-status-hint" class="mt-1.5 text-xs text-ink-muted">Un service désactivé n’est plus visible des voyageurs.</p>
+          </div>
+
+          @let nameError = error(form.controls.name, 'Le nom');
+          <div class="sm:col-span-2">
+            <label for="listing-name" class="text-sm font-semibold">Nom</label>
+            <input id="listing-name" type="text" formControlName="name" maxlength="150" [class]="fieldClass"
+              [attr.aria-invalid]="nameError ? true : null" [attr.aria-describedby]="nameError ? 'listing-name-error' : null" />
+            @if (nameError) {
+              <p id="listing-name-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ nameError }}</p>
+            }
+          </div>
+
+          @let descriptionError = error(form.controls.description, 'La description');
+          <div class="sm:col-span-2">
+            <label for="listing-description" class="text-sm font-semibold">Description</label>
+            <textarea id="listing-description" formControlName="description" rows="5" maxlength="5000" [class]="fieldClass + ' py-3'"
+              [attr.aria-invalid]="descriptionError ? true : null" [attr.aria-describedby]="descriptionError ? 'listing-description-error' : null"></textarea>
+            @if (descriptionError) {
+              <p id="listing-description-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ descriptionError }}</p>
+            }
+          </div>
+
+          @let addressError = error(form.controls.address, 'L’adresse');
+          <div>
+            <label for="listing-address" class="text-sm font-semibold">Adresse <span class="font-normal text-ink-muted">(facultatif)</span></label>
+            <input id="listing-address" type="text" formControlName="address" maxlength="255" [class]="fieldClass"
+              [attr.aria-invalid]="addressError ? true : null" [attr.aria-describedby]="addressError ? 'listing-address-error' : null" />
+            @if (addressError) {
+              <p id="listing-address-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ addressError }}</p>
+            }
+          </div>
+
+          @let imageError = error(form.controls.imageUrl, 'L’image');
+          <div>
+            <label for="listing-image" class="text-sm font-semibold">Image principale (URL) <span class="font-normal text-ink-muted">(facultatif)</span></label>
+            <input id="listing-image" type="url" formControlName="imageUrl" maxlength="500" placeholder="https://…" [class]="fieldClass"
+              [attr.aria-invalid]="imageError ? true : null" [attr.aria-describedby]="imageError ? 'listing-image-error' : null" />
+            @if (imageError) {
+              <p id="listing-image-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ imageError }}</p>
+            }
+          </div>
+
+          @let latitudeError = error(form.controls.latitude, 'La latitude');
+          <div>
+            <label for="listing-latitude" class="text-sm font-semibold">Latitude <span class="font-normal text-ink-muted">(facultatif)</span></label>
+            <input id="listing-latitude" type="number" step="any" min="-90" max="90" formControlName="latitude" [class]="fieldClass"
+              [attr.aria-invalid]="latitudeError ? true : null" [attr.aria-describedby]="latitudeError ? 'listing-latitude-error' : null" />
+            @if (latitudeError) {
+              <p id="listing-latitude-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ latitudeError }}</p>
+            }
+          </div>
+
+          @let longitudeError = error(form.controls.longitude, 'La longitude');
+          <div>
+            <label for="listing-longitude" class="text-sm font-semibold">Longitude <span class="font-normal text-ink-muted">(facultatif)</span></label>
+            <input id="listing-longitude" type="number" step="any" min="-180" max="180" formControlName="longitude" [class]="fieldClass"
+              [attr.aria-invalid]="longitudeError ? true : null" [attr.aria-describedby]="longitudeError ? 'listing-longitude-error' : null" />
+            @if (longitudeError) {
+              <p id="listing-longitude-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ longitudeError }}</p>
+            }
+          </div>
+        </fieldset>
+
+        <fieldset class="grid gap-5 rounded-card bg-white p-6 shadow-card sm:grid-cols-2 sm:p-8">
+          <legend class="float-left mb-1 text-xl font-semibold sm:col-span-2">Détails : {{ typeLabels[t].toLowerCase() }}</legend>
+          @switch (t) {
+            @case ('ACCOMMODATION') {
+              @let accTypeError = error(form.controls.accommodationType, 'Le type d’hébergement');
+              <div>
+                <label for="listing-accommodation-type" class="text-sm font-semibold">Type d’hébergement</label>
+                <select id="listing-accommodation-type" formControlName="accommodationType" [class]="fieldClass"
+                  [attr.aria-invalid]="accTypeError ? true : null" [attr.aria-describedby]="accTypeError ? 'listing-accommodation-type-error' : null">
+                  <option value="" disabled>Choisir…</option>
+                  @for (k of keys(accommodationTypes); track k) {
+                    <option [value]="k">{{ accommodationTypes[k] }}</option>
+                  }
+                </select>
+                @if (accTypeError) {
+                  <p id="listing-accommodation-type-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ accTypeError }}</p>
+                }
+              </div>
+              @let starsError = error(form.controls.starRating, 'Le nombre d’étoiles');
+              <div>
+                <label for="listing-stars" class="text-sm font-semibold">Étoiles (1 à 5) <span class="font-normal text-ink-muted">(facultatif)</span></label>
+                <input id="listing-stars" type="number" min="1" max="5" step="1" formControlName="starRating" [class]="fieldClass"
+                  [attr.aria-invalid]="starsError ? true : null" [attr.aria-describedby]="starsError ? 'listing-stars-error' : null" />
+                @if (starsError) {
+                  <p id="listing-stars-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ starsError }}</p>
+                }
+              </div>
+              @let nightError = error(form.controls.pricePerNight, 'Le prix');
+              <div>
+                <label for="listing-price-night" class="text-sm font-semibold">Prix par nuit (MAD) <span class="font-normal text-ink-muted">(facultatif)</span></label>
+                <input id="listing-price-night" type="number" min="0" step="0.01" formControlName="pricePerNight" [class]="fieldClass"
+                  [attr.aria-invalid]="nightError ? true : null" [attr.aria-describedby]="nightError ? 'listing-price-night-error' : null" />
+                @if (nightError) {
+                  <p id="listing-price-night-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ nightError }}</p>
+                }
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                @let checkInError = error(form.controls.checkInTime, 'L’heure d’arrivée');
+                <div>
+                  <label for="listing-check-in" class="text-sm font-semibold">Arrivée dès</label>
+                  <input id="listing-check-in" type="time" formControlName="checkInTime" [class]="fieldClass"
+                    [attr.aria-invalid]="checkInError ? true : null" [attr.aria-describedby]="checkInError ? 'listing-check-in-error' : null" />
+                  @if (checkInError) {
+                    <p id="listing-check-in-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ checkInError }}</p>
+                  }
+                </div>
+                @let checkOutError = error(form.controls.checkOutTime, 'L’heure de départ');
+                <div>
+                  <label for="listing-check-out" class="text-sm font-semibold">Départ avant</label>
+                  <input id="listing-check-out" type="time" formControlName="checkOutTime" [class]="fieldClass"
+                    [attr.aria-invalid]="checkOutError ? true : null" [attr.aria-describedby]="checkOutError ? 'listing-check-out-error' : null" />
+                  @if (checkOutError) {
+                    <p id="listing-check-out-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ checkOutError }}</p>
+                  }
+                </div>
+              </div>
+            }
+            @case ('RESTAURANT') {
+              @let cuisineError = error(form.controls.cuisine, 'La cuisine');
+              <div>
+                <label for="listing-cuisine" class="text-sm font-semibold">Cuisine <span class="font-normal text-ink-muted">(facultatif)</span></label>
+                <input id="listing-cuisine" type="text" formControlName="cuisine" maxlength="100" placeholder="Ex. : Marocaine" [class]="fieldClass"
+                  [attr.aria-invalid]="cuisineError ? true : null" [attr.aria-describedby]="cuisineError ? 'listing-cuisine-error' : null" />
+                @if (cuisineError) {
+                  <p id="listing-cuisine-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ cuisineError }}</p>
+                }
+              </div>
+              <div>
+                <label for="listing-price-range" class="text-sm font-semibold">Gamme de prix <span class="font-normal text-ink-muted">(facultatif)</span></label>
+                <select id="listing-price-range" formControlName="priceRange" [class]="fieldClass">
+                  <option value="">Non précisée</option>
+                  @for (k of keys(priceRanges); track k) {
+                    <option [value]="k">{{ priceRanges[k] }}</option>
+                  }
+                </select>
+              </div>
+              @let averageError = error(form.controls.averagePrice, 'Le prix moyen');
+              <div>
+                <label for="listing-average-price" class="text-sm font-semibold">Prix moyen par personne (MAD) <span class="font-normal text-ink-muted">(facultatif)</span></label>
+                <input id="listing-average-price" type="number" min="0" step="0.01" formControlName="averagePrice" [class]="fieldClass"
+                  [attr.aria-invalid]="averageError ? true : null" [attr.aria-describedby]="averageError ? 'listing-average-price-error' : null" />
+                @if (averageError) {
+                  <p id="listing-average-price-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ averageError }}</p>
+                }
+              </div>
+
+              <div class="sm:col-span-2" formArrayName="openingHours">
+                <h3 id="opening-hours-title" class="text-lg font-semibold">Horaires d’ouverture</h3>
+                <p class="mt-1 text-sm text-ink-muted">Une fermeture plus tôt que l’ouverture signifie après minuit. Aucune plage : horaires inconnus.</p>
+                @if (slots.hasError('duplicateSlot')) {
+                  <p role="alert" class="mt-2 text-sm font-medium text-terracotta-800">Deux plages du même jour ne peuvent pas commencer à la même heure.</p>
+                }
+                <ul class="mt-3 space-y-3" aria-labelledby="opening-hours-title">
+                  @for (slot of slots.controls; track slot; let i = $index) {
+                    @let slotMessage = slotError(slot);
+                    <li [formGroupName]="i" class="grid grid-cols-2 gap-3 rounded-control border border-sand-200 p-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
+                      <div class="col-span-2 sm:col-span-1">
+                        <label [for]="'slot-day-' + i" class="text-sm font-semibold">Jour</label>
+                        <select [id]="'slot-day-' + i" formControlName="dayOfWeek" [class]="fieldClass">
+                          @for (d of days; track d) {
+                            <option [value]="d">{{ dayLabels[d] }}</option>
+                          }
+                        </select>
+                      </div>
+                      <div>
+                        <label [for]="'slot-opens-' + i" class="text-sm font-semibold">Ouverture</label>
+                        <input [id]="'slot-opens-' + i" type="time" formControlName="opensAt" [class]="fieldClass"
+                          [attr.aria-invalid]="slotMessage ? true : null" [attr.aria-describedby]="slotMessage ? 'slot-error-' + i : null" />
+                      </div>
+                      <div>
+                        <label [for]="'slot-closes-' + i" class="text-sm font-semibold">Fermeture</label>
+                        <input [id]="'slot-closes-' + i" type="time" formControlName="closesAt" [class]="fieldClass"
+                          [attr.aria-invalid]="slotMessage ? true : null" [attr.aria-describedby]="slotMessage ? 'slot-error-' + i : null" />
+                      </div>
+                      <button type="button" class="btn btn-ghost col-span-2 border border-sand-300 sm:col-span-1" (click)="removeSlot(i)">Retirer<span class="sr-only"> la plage {{ i + 1 }}</span></button>
+                      @if (slotMessage) {
+                        <p [id]="'slot-error-' + i" class="col-span-2 text-sm font-medium text-terracotta-800 sm:col-span-4">{{ slotMessage }}</p>
+                      }
+                    </li>
+                  }
+                </ul>
+                <button type="button" class="btn btn-ghost mt-3 border border-sand-300" [disabled]="slots.length >= maxSlots" (click)="addSlot()">Ajouter une plage horaire</button>
+              </div>
+            }
+            @case ('ACTIVITY') {
+              @let categoryError = error(form.controls.activityCategory, 'La catégorie');
+              <div>
+                <label for="listing-activity-category" class="text-sm font-semibold">Catégorie</label>
+                <select id="listing-activity-category" formControlName="activityCategory" [class]="fieldClass"
+                  [attr.aria-invalid]="categoryError ? true : null" [attr.aria-describedby]="categoryError ? 'listing-activity-category-error' : null">
+                  <option value="" disabled>Choisir…</option>
+                  @for (k of keys(activityCategories); track k) {
+                    <option [value]="k">{{ activityCategories[k] }}</option>
+                  }
+                </select>
+                @if (categoryError) {
+                  <p id="listing-activity-category-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ categoryError }}</p>
+                }
+              </div>
+              @let durationError = error(form.controls.durationMinutes, 'La durée');
+              <div>
+                <label for="listing-duration" class="text-sm font-semibold">Durée en minutes <span class="font-normal text-ink-muted">(facultatif)</span></label>
+                <input id="listing-duration" type="number" min="1" max="10080" step="1" formControlName="durationMinutes" [class]="fieldClass"
+                  [attr.aria-invalid]="durationError ? true : null" [attr.aria-describedby]="durationError ? 'listing-duration-error' : null" />
+                @if (durationError) {
+                  <p id="listing-duration-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ durationError }}</p>
+                }
+              </div>
+              @let activityPriceError = error(form.controls.price, 'Le prix');
+              <div>
+                <label for="listing-price" class="text-sm font-semibold">Prix par personne (MAD) <span class="font-normal text-ink-muted">(facultatif)</span></label>
+                <input id="listing-price" type="number" min="0" step="0.01" formControlName="price" [class]="fieldClass"
+                  [attr.aria-invalid]="activityPriceError ? true : null" [attr.aria-describedby]="activityPriceError ? 'listing-price-error' : null" />
+                @if (activityPriceError) {
+                  <p id="listing-price-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ activityPriceError }}</p>
+                }
+              </div>
+            }
+            @case ('EVENT') {
+              @let eventCategoryError = error(form.controls.eventCategory, 'La catégorie');
+              <div>
+                <label for="listing-event-category" class="text-sm font-semibold">Catégorie</label>
+                <select id="listing-event-category" formControlName="eventCategory" [class]="fieldClass"
+                  [attr.aria-invalid]="eventCategoryError ? true : null" [attr.aria-describedby]="eventCategoryError ? 'listing-event-category-error' : null">
+                  <option value="" disabled>Choisir…</option>
+                  @for (k of keys(eventCategories); track k) {
+                    <option [value]="k">{{ eventCategories[k] }}</option>
+                  }
+                </select>
+                @if (eventCategoryError) {
+                  <p id="listing-event-category-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ eventCategoryError }}</p>
+                }
+              </div>
+              @let eventPriceError = error(form.controls.price, 'Le prix');
+              <div>
+                <label for="listing-price" class="text-sm font-semibold">Prix (MAD) <span class="font-normal text-ink-muted">(facultatif)</span></label>
+                <input id="listing-price" type="number" min="0" step="0.01" formControlName="price" [class]="fieldClass"
+                  [attr.aria-invalid]="eventPriceError ? true : null" [attr.aria-describedby]="eventPriceError ? 'listing-price-error' : null" />
+                @if (eventPriceError) {
+                  <p id="listing-price-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ eventPriceError }}</p>
+                }
+              </div>
+              @let startError = error(form.controls.startDate, 'La date de début');
+              <div>
+                <label for="listing-start-date" class="text-sm font-semibold">Date de début</label>
+                <input id="listing-start-date" type="date" formControlName="startDate" [class]="fieldClass"
+                  [attr.aria-invalid]="startError ? true : null" [attr.aria-describedby]="startError ? 'listing-start-date-error' : null" />
+                @if (startError) {
+                  <p id="listing-start-date-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ startError }}</p>
+                }
+              </div>
+              @let endError = error(form.controls.endDate, 'La date de fin') ?? (form.hasError('dateOrder') ? 'La date de fin doit être postérieure ou égale à la date de début.' : null);
+              <div>
+                <label for="listing-end-date" class="text-sm font-semibold">Date de fin</label>
+                <input id="listing-end-date" type="date" formControlName="endDate" [min]="form.controls.startDate.value || null" [class]="fieldClass"
+                  [attr.aria-invalid]="endError ? true : null" [attr.aria-describedby]="endError ? 'listing-end-date-error' : null" />
+                @if (endError) {
+                  <p id="listing-end-date-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ endError }}</p>
+                }
+              </div>
+              @let startTimeError = error(form.controls.startTime, 'L’heure');
+              <div>
+                <label for="listing-start-time" class="text-sm font-semibold">Heure de début <span class="font-normal text-ink-muted">(facultatif)</span></label>
+                <input id="listing-start-time" type="time" formControlName="startTime" [class]="fieldClass"
+                  [attr.aria-invalid]="startTimeError ? true : null" [attr.aria-describedby]="startTimeError ? 'listing-start-time-error' : null" />
+                @if (startTimeError) {
+                  <p id="listing-start-time-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ startTimeError }}</p>
+                }
+              </div>
+            }
+          }
+        </fieldset>
+
+        <div class="flex flex-wrap gap-3">
+          <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+            {{ submitting() ? 'Enregistrement…' : editing() ? 'Enregistrer' : 'Créer le service' }}
+          </button>
+          <a routerLink="/admin/catalog" class="btn btn-ghost border border-sand-300">{{ editing() ? 'Retour au catalogue' : 'Annuler' }}</a>
+        </div>
+      </form>
+
+      @if (mediaTarget(); as target) {
+        <mt-media-manager class="mt-8 block" [target]="target" />
+      }
+    }
+  }
+}

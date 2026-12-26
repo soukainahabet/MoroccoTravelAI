@@ -5,6 +5,8 @@ import ma.moroccotravel.api.entity.Destination;
 import ma.moroccotravel.api.exception.ExternalServiceException;
 import ma.moroccotravel.api.exception.OperationNotAllowedException;
 import ma.moroccotravel.api.exception.ResourceNotFoundException;
+import ma.moroccotravel.api.geo.GeoPoint;
+import ma.moroccotravel.api.geo.GeoPositions;
 import ma.moroccotravel.api.repository.DestinationRepository;
 import ma.moroccotravel.api.weather.OpenMeteoClient;
 import ma.moroccotravel.api.weather.OpenMeteoForecast;
@@ -22,7 +24,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Météo d'une destination à partir de ses coordonnées GPS. Les prévisions sont gardées en mémoire
+ * Météo d'une destination, ou d'une position au Maroc, à partir de coordonnées GPS. Les prévisions sont gardées en mémoire
  * ({@code app.weather.cache-ttl}) : rien n'est écrit en base, et le fournisseur n'est pas sollicité à chaque requête.
  * Pas de transaction : la destination est lue seule, avant l'appel HTTP (aucune connexion retenue pendant l'appel).
  */
@@ -30,6 +32,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class WeatherService {
 
     static final String SOURCE = "Open-Meteo";
+    /** Météo par position : 0,01° (~1 km), précision suffisante et partagée avec la clé du cache. */
+    static final int POSITION_DECIMALS = 2;
 
     private final DestinationRepository destinationRepository;
     private final OpenMeteoClient client;
@@ -58,7 +62,26 @@ public class WeatherService {
         double latitude = destination.getLatitude();
         double longitude = destination.getLongitude();
         CachedForecast cached = cachedForecast(latitude, longitude);
-        return toResponse(destination, latitude, longitude, cached);
+        return toResponse(destination.getId(), destination.getName(), latitude, longitude, cached);
+    }
+
+    /**
+     * Météo autour d'une position (accueil) : coordonnées finies, dans {@link ma.moroccotravel.api.geo.MoroccoBounds}, sinon 400. Elles sont
+     * arrondies au centième de degré (~1 km) avant tout usage : seule cette valeur est transmise au fournisseur,
+     * servie comme clé du cache et renvoyée. Elles ne sont ni stockées en base ni journalisées.
+     */
+    public WeatherResponse forPosition(Double latitude, Double longitude) {
+        GeoPoint position = GeoPositions.inMorocco(latitude, longitude, POSITION_DECIMALS,
+                "Météo locale disponible uniquement pour une position au Maroc");
+        if (!properties.enabled()) {
+            throw new ExternalServiceException("Service météo désactivé");
+        }
+        CachedForecast cached = cachedForecast(position.latitude(), position.longitude());
+        return toResponse(null, null, position.latitude(), position.longitude(), cached);
+    }
+
+    static double roundToHundredth(double coordinate) {
+        return GeoPositions.round(coordinate, POSITION_DECIMALS);
     }
 
     /** Clé arrondie au centième de degré (~1 km) : des destinations voisines partagent la même prévision. */
@@ -91,13 +114,13 @@ public class WeatherService {
         return cache.size();
     }
 
-    private static WeatherResponse toResponse(Destination destination, double latitude, double longitude,
-                                              CachedForecast cached) {
+    private static WeatherResponse toResponse(Long destinationId, String destinationName, double latitude,
+                                              double longitude, CachedForecast cached) {
         OpenMeteoForecast forecast = cached.forecast();
         WeatherResponse.Current current = forecast.current() == null ? null : new WeatherResponse.Current(
                 forecast.current().time(), forecast.current().temperature(), forecast.current().windSpeed(),
                 forecast.current().weatherCode());
-        return new WeatherResponse(destination.getId(), destination.getName(), latitude, longitude,
+        return new WeatherResponse(destinationId, destinationName, latitude, longitude,
                 forecast.timezone(), current, daily(forecast.daily()), SOURCE, cached.fetchedAt());
     }
 

@@ -1,0 +1,111 @@
+<section aria-labelledby="media-title" class="rounded-card bg-white p-6 shadow-card sm:p-8">
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <h2 id="media-title" class="text-2xl font-semibold">Photos et vidéos</h2>
+    @if (loadState() === 'ready') {
+      <p class="text-sm text-ink-muted">{{ items().length }} / {{ max }} médias</p>
+    }
+  </div>
+  <p class="mt-1 text-sm text-ink-muted">Médias hébergés ailleurs, ajoutés par leur adresse web. Ils s’affichent par position croissante.</p>
+
+  <mt-admin-alert class="mt-4 block" [notice]="notice()" (dismissed)="notice.set(null)" />
+
+  @switch (loadState()) {
+    @case ('loading') {
+      <div aria-busy="true" class="mt-4 h-24 animate-pulse rounded-control bg-sand-100"><span class="sr-only" role="status">Chargement des médias…</span></div>
+    }
+    @case ('error') {
+      <div role="alert" class="mt-4 rounded-control border border-terracotta-200 bg-terracotta-50 p-4 text-sm text-terracotta-900">
+        <p>Impossible de charger les médias : {{ loadError() }}</p>
+        <button type="button" class="btn btn-ghost mt-2 min-h-9 border border-terracotta-200 bg-white" (click)="load()">Réessayer</button>
+      </div>
+    }
+    @case ('ready') {
+      @if (items().length === 0) {
+        <p class="mt-4 rounded-control border border-dashed border-sand-300 p-4 text-center text-ink-muted">Aucun média pour le moment.</p>
+      } @else {
+        <ul class="mt-4 divide-y divide-sand-200 rounded-control border border-sand-200">
+          @for (m of items(); track m.id) {
+            <li class="flex flex-wrap items-center gap-3 p-3" [class.bg-sand-50]="editing()?.id === m.id">
+              @if (m.mediaType === 'IMAGE') {
+                <img [src]="m.url" alt="" loading="lazy" class="size-16 shrink-0 rounded-control bg-sand-100 object-cover" />
+              } @else {
+                <span aria-hidden="true" class="inline-flex size-16 shrink-0 items-center justify-center rounded-control bg-cedar-800 text-xs font-semibold text-sand-50">Vidéo</span>
+              }
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-semibold">{{ m.mediaType === 'IMAGE' ? 'Image' : 'Vidéo' }} · position {{ m.position }}</p>
+                <p class="truncate text-sm text-ink-muted" [title]="m.url">{{ m.url }}</p>
+                @if (m.caption) {
+                  <p class="text-sm break-words">{{ m.caption }}</p>
+                }
+              </div>
+              <div class="flex gap-2">
+                <button type="button" class="btn btn-ghost min-h-9 border border-sand-300 px-3" (click)="edit(m)">Modifier<span class="sr-only"> le média {{ m.position }}</span></button>
+                <button type="button" class="btn btn-ghost min-h-9 border border-terracotta-200 px-3 text-terracotta-800 hover:bg-terracotta-50" (click)="askDelete(m)">Supprimer<span class="sr-only"> le média {{ m.position }}</span></button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+
+      <form class="mt-6 grid gap-4 rounded-control border border-sand-200 p-4 sm:grid-cols-[10rem_minmax(0,1fr)]" novalidate [formGroup]="form" (ngSubmit)="submit()" aria-labelledby="media-form-title">
+        <h3 id="media-form-title" class="text-lg font-semibold sm:col-span-2">{{ editing() ? 'Modifier le média' : 'Ajouter un média' }}</h3>
+        <div>
+          <label for="media-type" class="text-sm font-semibold">Type</label>
+          <select id="media-type" formControlName="mediaType" [class]="fieldClass">
+            <option value="IMAGE">Image</option>
+            <option value="VIDEO">Vidéo</option>
+          </select>
+        </div>
+        @let urlError = error(form.controls.url, 'L’adresse');
+        <div>
+          <label for="media-url" class="text-sm font-semibold">Adresse web (URL)</label>
+          <input id="media-url" type="url" formControlName="url" maxlength="500" placeholder="https://…" [class]="fieldClass"
+            [attr.aria-invalid]="urlError ? true : null" [attr.aria-describedby]="urlError ? 'media-url-error' : null" />
+          @if (urlError) {
+            <p id="media-url-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ urlError }}</p>
+          }
+        </div>
+        @let positionError = error(form.controls.position, 'La position');
+        <div>
+          <label for="media-position" class="text-sm font-semibold">Position <span class="font-normal text-ink-muted">(facultatif)</span></label>
+          <input id="media-position" type="number" min="0" max="999" step="1" formControlName="position" [class]="fieldClass"
+            [attr.aria-invalid]="positionError ? true : null" [attr.aria-describedby]="positionError ? 'media-position-error' : 'media-position-hint'" />
+          @if (positionError) {
+            <p id="media-position-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ positionError }}</p>
+          } @else {
+            <p id="media-position-hint" class="mt-1.5 text-xs text-ink-muted">Vide : en dernier.</p>
+          }
+        </div>
+        @let captionError = error(form.controls.caption, 'La légende');
+        <div>
+          <label for="media-caption" class="text-sm font-semibold">Légende <span class="font-normal text-ink-muted">(facultatif)</span></label>
+          <input id="media-caption" type="text" formControlName="caption" maxlength="255" [class]="fieldClass"
+            [attr.aria-invalid]="captionError ? true : null" [attr.aria-describedby]="captionError ? 'media-caption-error' : null" />
+          @if (captionError) {
+            <p id="media-caption-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ captionError }}</p>
+          }
+        </div>
+        <div class="flex flex-wrap gap-3 sm:col-span-2">
+          <button type="submit" class="btn btn-primary" [disabled]="submitting() || (!editing() && items().length >= max)">
+            {{ submitting() ? 'Enregistrement…' : editing() ? 'Enregistrer le média' : 'Ajouter le média' }}
+          </button>
+          @if (editing()) {
+            <button type="button" class="btn btn-ghost border border-sand-300" [disabled]="submitting()" (click)="cancelEdit()">Annuler la modification</button>
+          }
+        </div>
+      </form>
+    }
+  }
+</section>
+
+@if (pendingDelete(); as m) {
+  <mt-confirm-dialog
+    title="Supprimer ce média ?"
+    [message]="'Le média « ' + (m.caption || m.url) + ' » sera retiré définitivement.'"
+    confirmLabel="Supprimer"
+    [busy]="deleting()"
+    [error]="deleteError()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="pendingDelete.set(null)"
+  />
+}

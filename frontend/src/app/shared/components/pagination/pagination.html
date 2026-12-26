@@ -1,0 +1,73 @@
+<nav [attr.aria-label]="label()" class="flex items-center justify-between gap-3 sm:justify-center">
+  @if (hasPrevious()) {
+    <a
+      [routerLink]="[]"
+      [queryParams]="pageParams(page() - 1)"
+      queryParamsHandling="merge"
+      rel="prev"
+      class="btn btn-ghost border border-sand-300"
+    >
+      <svg aria-hidden="true" viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M16 10H4M9 5l-5 5 5 5" />
+      </svg>
+      Précédent
+    </a>
+  } @else {
+    <span aria-disabled="true" class="btn border border-sand-200 text-ink-muted/60">
+      <svg aria-hidden="true" viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M16 10H4M9 5l-5 5 5 5" />
+      </svg>
+      Précédent
+    </span>
+  }
+
+  <!-- Compact indicator on small screens, page numbers from sm upwards -->
+  <p class="text-sm text-ink-muted sm:hidden">Page {{ page() }} sur {{ totalPages() }}</p>
+  <ul class="hidden items-center gap-1 sm:flex">
+    @for (item of items(); track $index) {
+      <li>
+        @if (item === 'gap') {
+          <span aria-hidden="true" class="inline-flex size-11 items-center justify-center text-ink-muted">…</span>
+        } @else if (item === page()) {
+          <span
+            aria-current="page"
+            class="inline-flex size-11 items-center justify-center rounded-control bg-terracotta-600 font-semibold text-white"
+          >
+            <span class="sr-only">Page </span>{{ item }}
+          </span>
+        } @else {
+          <a
+            [routerLink]="[]"
+            [queryParams]="pageParams(item)"
+            queryParamsHandling="merge"
+            class="inline-flex size-11 items-center justify-center rounded-control font-medium text-ink hover:bg-sand-100"
+          >
+            <span class="sr-only">Page </span>{{ item }}
+          </a>
+        }
+      </li>
+    }
+  </ul>
+
+  @if (hasNext()) {
+    <a
+      [routerLink]="[]"
+      [queryParams]="pageParams(page() + 1)"
+      queryParamsHandling="merge"
+      rel="next"
+      class="btn btn-ghost border border-sand-300"
+    >
+      Suivant
+      <svg aria-hidden="true" viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M4 10h12M11 5l5 5-5 5" />
+      </svg>
+    </a>
+  } @else {
+    <span aria-disabled="true" class="btn border border-sand-200 text-ink-muted/60">
+      Suivant
+      <svg aria-hidden="true" viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M4 10h12M11 5l5 5-5 5" />
+      </svg>
+    </span>
+  }
+</nav>

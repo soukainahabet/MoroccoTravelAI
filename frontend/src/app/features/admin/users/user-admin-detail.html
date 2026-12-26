@@ -1,0 +1,96 @@
+<nav aria-label="Fil d'Ariane" class="text-sm text-ink-muted">
+  <a routerLink="/admin/users" class="hover:text-terracotta-700 hover:underline">Utilisateurs</a>
+  <span aria-hidden="true"> / </span><span>Compte</span>
+</nav>
+
+@switch (loadState()) {
+  @case ('loading') {
+    <div aria-busy="true" class="mt-6 h-72 animate-pulse rounded-card bg-sand-100"><span class="sr-only" role="status">Chargement du compte…</span></div>
+  }
+  @case ('not-found') {
+    <div class="mt-6 rounded-card bg-white p-10 text-center shadow-card">
+      <h1 class="text-3xl font-semibold">Compte introuvable</h1>
+      <a routerLink="/admin/users" class="btn btn-primary mt-6">Retour aux utilisateurs</a>
+    </div>
+  }
+  @case ('error') {
+    <div role="alert" class="mt-6 rounded-card border border-terracotta-200 bg-terracotta-50 p-10 text-center">
+      <h1 class="text-3xl font-semibold text-terracotta-900">Compte indisponible</h1>
+      <p class="mt-2 text-terracotta-900">{{ loadError() }}</p>
+      <button type="button" class="btn btn-primary mt-6" (click)="load()">Réessayer</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (user(); as u) {
+      <h1 class="mt-4 text-3xl font-semibold break-words sm:text-4xl">{{ u.firstName }} {{ u.lastName }}</h1>
+      <p class="mt-1 break-all text-ink-muted">{{ u.email }}</p>
+
+      <mt-admin-alert class="mt-6 block" [notice]="notice()" (dismissed)="notice.set(null)" />
+
+      @if (self()) {
+        <p class="mt-6 rounded-control border border-sand-300 bg-sand-100 px-4 py-3 text-sm">
+          C’est votre propre compte : vous ne pouvez ni retirer votre rôle administrateur, ni le désactiver.
+        </p>
+      }
+
+      <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        <section aria-labelledby="account-info-title" class="rounded-card bg-white p-6 shadow-card">
+          <h2 id="account-info-title" class="text-xl font-semibold">Informations</h2>
+          <dl class="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+            <dt class="text-ink-muted">Identifiant</dt><dd>{{ u.id }}</dd>
+            <dt class="text-ink-muted">Inscription</dt><dd>{{ date(u.createdAt) }}</dd>
+            <dt class="text-ink-muted">Mise à jour</dt><dd>{{ dateTime(u.updatedAt) }}</dd>
+            <dt class="text-ink-muted">Compte</dt>
+            <dd>
+              <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold" [class]="u.enabled ? 'bg-cedar-100 text-cedar-800' : 'bg-terracotta-100 text-terracotta-900'">{{ u.enabled ? 'Actif' : 'Désactivé' }}</span>
+            </dd>
+          </dl>
+          <div class="mt-6 border-t border-sand-200 pt-4">
+            <p class="text-sm text-ink-muted">{{ u.enabled ? 'Un compte désactivé ne peut plus se connecter ; ses sessions sont refusées.' : 'Le compte pourra de nouveau se connecter.' }}</p>
+            <button type="button" class="btn mt-3" [class]="u.enabled ? 'btn-ghost border border-terracotta-200 text-terracotta-800 hover:bg-terracotta-50' : 'btn-secondary'" [disabled]="savingStatus()" (click)="changeStatus()">
+              {{ savingStatus() && !confirmingDisable() ? 'Patientez…' : u.enabled ? 'Désactiver le compte' : 'Réactiver le compte' }}
+            </button>
+          </div>
+        </section>
+
+        <section aria-labelledby="roles-title" class="rounded-card bg-white p-6 shadow-card">
+          <h2 id="roles-title" class="text-xl font-semibold">Rôles</h2>
+          <fieldset class="mt-4">
+            <legend class="sr-only">Rôles du compte</legend>
+            <div class="space-y-3">
+              @for (r of roleNames; track r) {
+                <label class="flex min-h-11 items-center gap-3 rounded-control border border-sand-300 px-4">
+                  <input type="checkbox" class="size-5 accent-terracotta-600" [checked]="roles().includes(r)" (change)="toggleRole(r, $any($event.target).checked)" [attr.data-role]="r" />
+                  <span class="font-medium">{{ roleLabels[r] }}</span>
+                </label>
+              }
+            </div>
+          </fieldset>
+          @if (roles().length === 0) {
+            <p role="alert" class="mt-2 text-sm font-medium text-terracotta-800">Au moins un rôle est obligatoire.</p>
+          }
+          <div class="mt-4 flex flex-wrap gap-3">
+            <button type="button" class="btn btn-primary" [disabled]="savingRoles() || !rolesChanged() || roles().length === 0" (click)="saveRoles()">
+              {{ savingRoles() ? 'Enregistrement…' : 'Enregistrer les rôles' }}
+            </button>
+            @if (rolesChanged()) {
+              <button type="button" class="btn btn-ghost border border-sand-300" [disabled]="savingRoles()" (click)="resetRoles()">Annuler</button>
+            }
+          </div>
+        </section>
+      </div>
+
+      @if (confirmingDisable()) {
+        <mt-confirm-dialog
+          title="Désactiver ce compte ?"
+          [message]="u.firstName + ' ' + u.lastName + ' ne pourra plus se connecter tant que le compte n’est pas réactivé.'"
+          confirmLabel="Désactiver"
+          [busy]="savingStatus()"
+          [error]="statusError()"
+          (confirmed)="applyStatus(false)"
+          (cancelled)="confirmingDisable.set(false)"
+        />
+      }
+    }
+  }
+}

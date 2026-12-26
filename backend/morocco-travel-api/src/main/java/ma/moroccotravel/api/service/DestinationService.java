@@ -7,8 +7,10 @@ import ma.moroccotravel.api.dto.UpdateDestinationRequest;
 import ma.moroccotravel.api.entity.Destination;
 import ma.moroccotravel.api.entity.DestinationCategory;
 import ma.moroccotravel.api.exception.DuplicateResourceException;
+import ma.moroccotravel.api.exception.OperationNotAllowedException;
 import ma.moroccotravel.api.exception.ResourceNotFoundException;
 import ma.moroccotravel.api.repository.DestinationRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -89,6 +91,17 @@ public class DestinationService {
     @Transactional
     public void delete(Long id) {
         repository.delete(getExisting(id));
+        try {
+            // Écriture immédiate : le seul refus possible de la base, la FK `fk_listing_destination` (V4, sans
+            // ON DELETE) des services rattachés, est traduit ici en message clair plutôt qu'au commit. Médias, avis,
+            // favoris, étapes de programme et destinations secondaires partent en cascade ; la destination principale
+            // des itinéraires passe à NULL (V5, V6, V7, V11, V12).
+            repository.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw new OperationNotAllowedException("Impossible de supprimer cette destination : des services "
+                    + "(hébergements, restaurants, activités ou événements) y sont encore rattachés. Supprimez-les ou "
+                    + "rattachez-les à une autre destination d'abord.");
+        }
     }
 
     private Destination getExisting(Long id) {

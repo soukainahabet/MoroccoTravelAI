@@ -1,0 +1,127 @@
+<header>
+  <h1 class="text-3xl font-semibold sm:text-4xl">Tableau de bord</h1>
+  <p class="mt-2 text-ink-muted">Vue d’ensemble du contenu, des comptes et des demandes à traiter.</p>
+</header>
+
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <div aria-busy="true" class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <p class="sr-only" role="status">Chargement des statistiques…</p>
+      @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
+        <div class="h-28 animate-pulse rounded-card bg-sand-100"></div>
+      }
+    </div>
+  }
+  @case ('error') {
+    <div role="alert" class="mt-8 rounded-card border border-terracotta-200 bg-terracotta-50 p-8 text-center">
+      <h2 class="text-2xl font-semibold text-terracotta-900">Statistiques indisponibles</h2>
+      <p class="mt-2 text-terracotta-900">{{ s.message }}</p>
+      <button type="button" class="btn btn-primary mt-6" (click)="retry()">Réessayer</button>
+    </div>
+  }
+  @case ('success') {
+    @let st = s.value;
+    @if (st.failures > 0) {
+      <div role="alert" class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-control border border-terracotta-200 bg-terracotta-50 px-4 py-3 text-sm font-medium text-terracotta-900">
+        <p>Certains chiffres n’ont pas pu être chargés (affichés « — »).</p>
+        <button type="button" class="btn btn-ghost min-h-9 border border-terracotta-200 bg-white" (click)="retry()">Réessayer</button>
+      </div>
+    }
+
+    <!-- Pending requests: the only figure that calls for an action -->
+    <section aria-labelledby="pending-title" class="mt-8 rounded-card border-2 border-terracotta-300 bg-terracotta-50 p-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 id="pending-title" class="text-xl font-semibold text-terracotta-900">Demandes de réservation en attente</h2>
+          <p class="mt-1 text-4xl font-semibold text-terracotta-800" data-stat="reservations-PENDING">{{ figure(st.reservations.PENDING) }}</p>
+        </div>
+        <a routerLink="/admin/reservations" [queryParams]="{ status: 'PENDING' }" class="btn btn-primary">Traiter les demandes</a>
+      </div>
+      @if (st.latestPending.length > 0) {
+        <ul class="mt-5 divide-y divide-terracotta-200 border-t border-terracotta-200">
+          @for (r of st.latestPending; track r.id) {
+            <li class="flex flex-wrap items-center justify-between gap-2 py-3">
+              <div class="min-w-0">
+                <p class="font-semibold break-words">{{ r.listing.name }}</p>
+                <p class="text-sm text-ink-muted">{{ r.requester.firstName }} {{ r.requester.lastName }} · {{ period(r.startDate, r.endDate) }} · {{ r.guests }} pers.</p>
+              </div>
+              <a [routerLink]="['/admin/reservations', r.id]" class="text-sm font-semibold text-terracotta-700 hover:underline">Examiner<span class="sr-only"> la demande n°{{ r.id }}</span></a>
+            </li>
+          }
+        </ul>
+      } @else if (st.reservations.PENDING === 0) {
+        <p class="mt-3 text-terracotta-900">Aucune demande à traiter pour le moment.</p>
+      }
+    </section>
+
+    <section aria-labelledby="content-title" class="mt-10">
+      <h2 id="content-title" class="text-2xl font-semibold">Contenu</h2>
+      <ul class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <li>
+          <a routerLink="/admin/destinations" class="block rounded-card bg-white p-5 shadow-card hover:shadow-elevated">
+            <span class="text-sm font-semibold text-ink-muted">Destinations</span>
+            <span class="mt-1 block text-3xl font-semibold" data-stat="destinations">{{ figure(st.destinations) }}</span>
+          </a>
+        </li>
+        @for (type of listingTypes; track type) {
+          <li>
+            <a routerLink="/admin/catalog" [queryParams]="{ type }" class="block rounded-card bg-white p-5 shadow-card hover:shadow-elevated">
+              <span class="text-sm font-semibold text-ink-muted">{{ listingLabels[type] }}</span>
+              <span class="mt-1 block text-3xl font-semibold" [attr.data-stat]="'listings-' + type">{{ figure(st.listings[type]) }}</span>
+            </a>
+          </li>
+        }
+        <li>
+          <a routerLink="/admin/catalog" [queryParams]="{ status: 'INACTIVE' }" class="block rounded-card bg-white p-5 shadow-card hover:shadow-elevated">
+            <span class="text-sm font-semibold text-ink-muted">Services désactivés</span>
+            <span class="mt-1 block text-3xl font-semibold" data-stat="inactive-listings">{{ figure(st.inactiveListings) }}</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="community-title" class="mt-10">
+      <h2 id="community-title" class="text-2xl font-semibold">Communauté</h2>
+      <ul class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <li>
+          <a routerLink="/admin/users" class="block rounded-card bg-white p-5 shadow-card hover:shadow-elevated">
+            <span class="text-sm font-semibold text-ink-muted">Comptes utilisateurs</span>
+            <span class="mt-1 block text-3xl font-semibold" data-stat="users">{{ figure(st.users) }}</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/admin/reviews" [queryParams]="{ status: 'VISIBLE' }" class="block rounded-card bg-white p-5 shadow-card hover:shadow-elevated">
+            <span class="text-sm font-semibold text-ink-muted">Avis visibles</span>
+            <span class="mt-1 block text-3xl font-semibold" data-stat="reviews-VISIBLE">{{ figure(st.reviews.VISIBLE) }}</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/admin/reviews" [queryParams]="{ status: 'HIDDEN' }" class="block rounded-card bg-white p-5 shadow-card hover:shadow-elevated">
+            <span class="text-sm font-semibold text-ink-muted">Avis masqués</span>
+            <span class="mt-1 block text-3xl font-semibold" data-stat="reviews-HIDDEN">{{ figure(st.reviews.HIDDEN) }}</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="reservations-title" class="mt-10">
+      <h2 id="reservations-title" class="text-2xl font-semibold">Réservations par statut</h2>
+      <ul class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        @for (status of reservationStatuses; track status) {
+          <li>
+            <a
+              routerLink="/admin/reservations"
+              [queryParams]="{ status }"
+              class="block rounded-card p-5 shadow-card hover:shadow-elevated"
+              [class]="status === 'PENDING' ? 'bg-terracotta-600 text-white' : 'bg-white'"
+            >
+              <span class="text-sm font-semibold" [class.text-ink-muted]="status !== 'PENDING'">{{ reservationLabels[status] }}</span>
+              <span class="mt-1 block text-3xl font-semibold" [attr.data-stat]="'reservations-list-' + status">{{ figure(st.reservations[status]) }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}

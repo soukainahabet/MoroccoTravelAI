@@ -33,7 +33,7 @@ DB_PASSWORD=<...> ADMIN_EMAIL=<...> ADMIN_PASSWORD=<...> ./mvnw spring-boot:run
     `AuthRefreshReuseIntegrationTest`, `CatalogIntegrationTest`, `MoroccoTravelApiApplicationTests`) : profil `test`,
     base `morocco_travel_db_test`, `TestDatabaseGuard`. Uniquement via le script `run_tests.ps1` de l'utilisateur
     (mot de passe saisi masqué, contrôles d'isolation, nombre attendu de classes et de tests à mettre à jour quand on
-    en ajoute ; depuis V10, vérifié le 2026-12-11 : 29 classes, 301 tests dont 258 sans base et 43 MySQL). Ne pas
+    en ajoute ; au 2026-12-20, avec la météo par position : 32 classes, 372 tests dont 325 sans base et 47 MySQL). Ne pas
     lancer directement `./mvnw test` sans sélection : la suite complète inclut ces tests MySQL.
 - `run_tests.ps1` et `run_backend.ps1` sont des scripts **locaux et temporaires** de l'utilisateur, **non versionnés** :
   ils ne font pas partie du dépôt et leur présence n'est pas garantie.
@@ -72,7 +72,7 @@ jamais d'entité JPA exposée (DTO records + `…Mapper`). Pagination : `Pageabl
 - `security` – `JwtTokenService` (émission), `JwtProperties`, `RefreshTokenCodec`, `RestSecurityErrorHandler`
   (401/403 en JSON `ApiError`, sans `WWW-Authenticate`).
 
-Règles d'accès : `POST /api/auth/**` public ; `GET` public sur `/api/destinations/**` (dont médias et météo), le catalogue
+Règles d'accès : `POST /api/auth/**` public ; `GET` public sur `/api/destinations/**` (dont médias et météo), sur `/api/weather` (chemin exact, météo par position au Maroc), le catalogue
 (`/api/accommodations|restaurants|activities|events/**`, `/api/listings/**`, `/api/media/**` ; `HEAD` aussi public sur ces
 chemins du catalogue uniquement) et `/api/reviews/**` ; CORS (`CorsConfig`) : origines explicites, méthodes
 `GET, HEAD, POST, PUT, DELETE, OPTIONS` (n'accorde aucun droit) ; un token invalide, expiré ou d'un compte désactivé → 401
@@ -116,5 +116,8 @@ Les notifications sont créées dans la transaction de l'événement (`Propagati
 - Ne pas modifier `pom.xml` ni ajouter de dépendance sans accord explicite.
 - Ne pas modifier la sécurité, créer de commit ou pousser sans autorisation explicite.
 - Ne pas démarrer un nouveau module sans demande ; analyser `docs/` et demander les règles métier manquantes.
-  En attente de décision (non implémentés) : assistant IA / recommandations, paiement, transport, statistiques admin.
+  En attente de décision (non implémentés) : paiement, transport, statistiques admin (côté serveur).
+- Assistant IA (`ai` + `AssistantService`) : SDK `com.anthropic:anthropic-java` (ajout validé le 2026-12-19),
+  clé `ANTHROPIC_API_KEY` lue côté serveur uniquement (`app.ai.*`, `AI_ENABLED`, `AI_MODEL`) ; sans clé → 503 explicite.
+  Tests sans réseau : `AssistantServiceTest`, `AssistantControllerTest`, `ClaudeTravelPlanGeneratorTest`.
 - Ne pas arrêter l'instance de l'utilisateur lancée depuis IntelliJ.

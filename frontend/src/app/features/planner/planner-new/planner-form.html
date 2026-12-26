@@ -1,0 +1,250 @@
+<section class="border-b border-sand-200 bg-sand-100">
+  <div class="container-page py-10 sm:py-12">
+    <nav aria-label="Fil d'Ariane" class="text-sm text-ink-muted">
+      <a routerLink="/itineraries" class="hover:text-terracotta-700 hover:underline">Mes itinéraires</a>
+      @if (tripId(); as id) {
+        <span aria-hidden="true"> / </span><a [routerLink]="['/planner', id]" class="hover:text-terracotta-700 hover:underline">Programme</a>
+      }
+    </nav>
+    <p class="mt-4 text-xs font-semibold tracking-[0.2em] text-terracotta-700 uppercase">Planificateur de voyage</p>
+    <h1 class="mt-2 text-4xl font-semibold sm:text-5xl">{{ editing() ? 'Modifier le voyage' : 'Planifier un séjour' }}</h1>
+    <p class="mt-3 max-w-2xl text-lg text-ink-muted">
+      Décrivez votre voyage : vous l’organiserez ensuite jour par jour avec les adresses réelles du catalogue, et le budget se calculera à partir des prix publiés.
+    </p>
+  </div>
+</section>
+
+<div class="container-page max-w-4xl py-10">
+  @switch (loadState()) {
+    @case ('loading') {
+      <div aria-busy="true" class="h-96 animate-pulse rounded-card bg-sand-100"><span class="sr-only" role="status">Chargement du voyage…</span></div>
+    }
+    @case ('not-found') {
+      <div class="rounded-card bg-white p-10 text-center shadow-card">
+        <h2 class="text-3xl font-semibold">Voyage introuvable</h2>
+        <p class="mt-2 text-ink-muted">Ce voyage n’existe pas ou ne vous appartient pas.</p>
+        <a routerLink="/itineraries" class="btn btn-primary mt-6">Mes itinéraires</a>
+      </div>
+    }
+    @case ('error') {
+      <div role="alert" class="rounded-card border border-terracotta-200 bg-terracotta-50 p-10 text-center">
+        <h2 class="text-3xl font-semibold text-terracotta-900">Voyage indisponible</h2>
+        <p class="mt-2 text-terracotta-900">{{ loadError() }}</p>
+        <button type="button" class="btn btn-primary mt-6" (click)="load()">Réessayer</button>
+      </div>
+    }
+    @case ('ready') {
+      @if (serverError(); as message) {
+        <p role="alert" class="mb-6 rounded-control border border-terracotta-200 bg-terracotta-50 px-4 py-3 text-sm font-medium text-terracotta-900">{{ message }}</p>
+      }
+      <form class="space-y-8" novalidate [formGroup]="form" (ngSubmit)="submit()">
+        <section aria-labelledby="planner-who" class="rounded-card bg-white p-6 shadow-card sm:p-8">
+          <h2 id="planner-who" class="text-2xl font-semibold">Qui voyage ?</h2>
+          <fieldset class="mt-5">
+            <legend class="text-sm font-semibold">Profil</legend>
+            <div class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              @for (p of profiles; track p[0]) {
+                <label class="flex min-h-11 cursor-pointer items-center justify-center rounded-control border border-sand-300 px-3 text-center font-medium has-checked:border-terracotta-700 has-checked:bg-terracotta-50 has-checked:text-terracotta-800 has-focus-visible:outline-2 has-focus-visible:outline-terracotta-500">
+                  <input type="radio" class="sr-only" formControlName="profile" [value]="p[0]" />{{ p[1] }}
+                </label>
+              }
+            </div>
+          </fieldset>
+          @if (needsCount()) {
+            @let countError = form.hasError('travellers') && (form.controls.travellers.touched || form.controls.travellers.dirty) ? 'Indiquez entre 2 et 20 voyageurs.' : null;
+            <div class="mt-5 max-w-xs">
+              <label for="planner-travellers" class="text-sm font-semibold">Nombre de voyageurs</label>
+              <input id="planner-travellers" type="number" min="2" max="20" formControlName="travellers" class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+                [attr.aria-invalid]="countError ? true : null" [attr.aria-describedby]="countError ? 'planner-travellers-error' : null" />
+              @if (countError) {
+                <p id="planner-travellers-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ countError }}</p>
+              }
+            </div>
+          }
+        </section>
+
+        <section aria-labelledby="planner-where" class="rounded-card bg-white p-6 shadow-card sm:p-8">
+          <h2 id="planner-where" class="text-2xl font-semibold">Où et quand ?</h2>
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            @let destinationError = error(form.controls.destinationId, 'La destination');
+            <div class="sm:col-span-2">
+              <label for="planner-destination" class="text-sm font-semibold">Destination</label>
+              @let ds = destinations();
+              @switch (ds.status) {
+                @case ('loading') {
+                  <p class="mt-1.5 text-sm text-ink-muted" role="status">Chargement des destinations…</p>
+                }
+                @case ('error') {
+                  <p class="mt-1.5 text-sm font-medium text-terracotta-800" role="alert">Les destinations n’ont pas pu être chargées : {{ ds.message }}</p>
+                }
+                @case ('ready') {
+                  @if (ds.list.length === 0) {
+                    <p class="mt-1.5 text-sm text-ink-muted" role="status">Aucune destination n’est disponible pour le moment : impossible de planifier un séjour.</p>
+                  } @else {
+                    <select id="planner-destination" formControlName="destinationId" class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700" (change)="onDestinationChange($event)"
+                      [attr.aria-invalid]="destinationError ? true : null" [attr.aria-describedby]="destinationError ? 'planner-destination-error' : null">
+                      <option [ngValue]="null" disabled>Choisissez une destination</option>
+                      @for (d of ds.list; track d.id) {
+                        <option [ngValue]="d.id" [attr.data-name]="d.name">{{ d.name }} · {{ d.region }}</option>
+                      }
+                    </select>
+                  }
+                }
+              }
+              @if (destinationError) {
+                <p id="planner-destination-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ destinationError }}</p>
+              }
+            </div>
+            @let catalog = destinations();
+            @if (catalog.status === 'ready' && catalog.truncated) {
+              <p class="text-sm text-ink-muted sm:col-span-2" role="status" data-testid="destinations-truncated">Seules les {{ catalog.list.length }} premières destinations (par ordre alphabétique) sont proposées.</p>
+            }
+            <fieldset class="sm:col-span-2" aria-describedby="planner-stops-hint" data-testid="planner-stops">
+              <legend class="text-sm font-semibold">Destinations secondaires <span class="font-normal text-ink-muted">(facultatif)</span></legend>
+              <p id="planner-stops-hint" class="mt-1 text-sm text-ink-muted">
+                Les autres villes de votre circuit, dans l’ordre de visite. <span data-testid="stops-count">{{ stops().length }} / {{ maxStops }} étapes</span>
+              </p>
+              @if (stops().length === 0) {
+                <p class="mt-3 rounded-control border border-dashed border-sand-300 px-4 py-3 text-sm text-ink-muted" data-testid="stops-empty">
+                  Aucune destination secondaire : le séjour se déroule autour de la destination principale. Ajoutez des villes pour un circuit.
+                </p>
+              } @else {
+                <ol class="mt-3 space-y-2" aria-label="Destinations secondaires, dans l’ordre de visite" data-testid="stops-list">
+                  @for (stop of stops(); track stop.id; let i = $index, first = $first, last = $last) {
+                    <li class="flex flex-wrap items-center gap-2 rounded-control border border-sand-300 bg-sand-50 px-3 py-2" data-testid="stop-item">
+                      <span class="min-w-0 flex-1"><span class="font-semibold">{{ i + 1 }}. <span data-testid="stop-name">{{ stop.name }}</span></span> <span class="text-sm text-ink-muted">· {{ stop.region }}</span></span>
+                      <button type="button" class="min-h-11 min-w-11 rounded-control border border-sand-300 bg-white px-3 disabled:opacity-40" [disabled]="first" (click)="moveStop(i, -1)" [attr.aria-label]="'Monter ' + stop.name" data-testid="stop-up">↑</button>
+                      <button type="button" class="min-h-11 min-w-11 rounded-control border border-sand-300 bg-white px-3 disabled:opacity-40" [disabled]="last" (click)="moveStop(i, 1)" [attr.aria-label]="'Descendre ' + stop.name" data-testid="stop-down">↓</button>
+                      <button type="button" class="min-h-11 rounded-control border border-sand-300 bg-white px-3 text-sm font-semibold text-terracotta-800" (click)="removeStop(i)" [attr.aria-label]="'Retirer ' + stop.name" data-testid="stop-remove">Retirer</button>
+                    </li>
+                  }
+                </ol>
+              }
+              @if (catalog.status === 'ready') {
+                <div class="mt-3 flex flex-wrap items-end gap-2">
+                  <div class="min-w-0 flex-1">
+                    <label for="planner-stop-choice" class="text-sm font-semibold">Ajouter une destination</label>
+                    <select id="planner-stop-choice" [formControl]="stopChoice" class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600">
+                      <option [ngValue]="null">Choisissez une ville</option>
+                      @for (d of stopOptions(); track d.id) {
+                        <option [ngValue]="d.id">{{ d.name }} · {{ d.region }}</option>
+                      }
+                    </select>
+                  </div>
+                  <button type="button" class="min-h-11 rounded-control bg-terracotta-700 px-4 font-semibold text-white disabled:opacity-50" [disabled]="stopsFull()" (click)="addStop()" data-testid="stop-add">Ajouter</button>
+                </div>
+              }
+              @if (stopsFull()) {
+                <p class="mt-2 text-sm font-medium text-ink" data-testid="stops-full">Limite atteinte : {{ maxStops }} destinations secondaires au plus. Retirez-en une pour en ajouter une autre.</p>
+              }
+              <p class="mt-2 text-sm text-ink-muted" role="status" aria-live="polite" data-testid="stop-notice">{{ stopNotice() ?? '' }}</p>
+            </fieldset>
+            @let startError = error(form.controls.startDate, 'La date d’arrivée');
+            <div>
+              <label for="planner-start" class="text-sm font-semibold">Date d’arrivée</label>
+              <input id="planner-start" type="date" formControlName="startDate" [min]="editing() ? null : today" class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+                [attr.aria-invalid]="startError ? true : null" [attr.aria-describedby]="startError ? 'planner-start-error' : null" />
+              @if (startError) {
+                <p id="planner-start-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ startError }}</p>
+              }
+            </div>
+            @let daysError = form.controls.days.invalid && (form.controls.days.touched || form.controls.days.dirty) ? durationError() : null;
+            <div>
+              <label for="planner-days" class="text-sm font-semibold">Durée du séjour (jours)</label>
+              <input id="planner-days" type="number" min="1" [attr.max]="maxDays" formControlName="days" class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+                [attr.aria-invalid]="daysError ? true : null" [attr.aria-describedby]="daysError ? 'planner-days-error' : null" />
+              @if (daysError) {
+                <p id="planner-days-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ daysError }}</p>
+              }
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="planner-budget" class="rounded-card bg-white p-6 shadow-card sm:p-8">
+          <h2 id="planner-budget" class="text-2xl font-semibold">Budget et envies</h2>
+          @let budgetError = form.controls.budget.invalid && form.controls.budget.touched ? 'Indiquez un montant positif.' : null;
+          <div class="mt-5 flex flex-wrap gap-4">
+            <div class="w-full max-w-xs">
+              <label for="planner-budget-input" class="text-sm font-semibold">Budget total ({{ currency() }}) <span class="font-normal text-ink-muted">(facultatif)</span></label>
+              <input id="planner-budget-input" type="number" min="0" step="100" formControlName="budget" class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+                [attr.aria-invalid]="budgetError ? true : null" aria-describedby="planner-budget-hint" />
+            </div>
+            <div class="w-full max-w-xs">
+              <label for="planner-currency" class="text-sm font-semibold">Devise</label>
+              <select id="planner-currency" formControlName="currency" class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600" [attr.aria-describedby]="currency() !== 'MAD' ? 'planner-currency-hint' : null">
+                @for (c of currencyOptions; track c[0]) {
+                  <option [value]="c[0]">{{ c[1] }}</option>
+                }
+              </select>
+            </div>
+          </div>
+          <p id="planner-budget-hint" class="mt-1.5 text-sm text-ink-muted">{{ budgetError ?? 'Pour tout le groupe, transport compris : 40 % hébergement, 30 % restauration, 30 % transport et visites.' }}</p>
+          @if (currency() !== 'MAD') {
+            <p id="planner-currency-hint" class="mt-1 text-sm text-ink-muted" data-testid="currency-hint">
+              Les prix du catalogue sont en dirhams : ils seront convertis en {{ currency() }} au taux du jour, figé pour ce voyage. Montants indicatifs.
+              <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" class="underline hover:text-terracotta-700">Rates By Exchange Rate API</a>
+            </p>
+          }
+          <div class="mt-6 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="planner-theme" class="text-sm font-semibold">Thème du voyage <span class="font-normal text-ink-muted">(facultatif)</span></label>
+              <select id="planner-theme" formControlName="theme" aria-describedby="planner-criteria-hint" class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600">
+                <option [ngValue]="null">Non précisé</option>
+                @for (t of themeOptions; track t[0]) {
+                  <option [ngValue]="t[0]">{{ t[1] }}</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label for="planner-standing" class="text-sm font-semibold">Standing de l’hébergement <span class="font-normal text-ink-muted">(facultatif)</span></label>
+              <select id="planner-standing" formControlName="standing" class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600"
+                [attr.aria-describedby]="standing() === 'STANDARD' ? 'planner-criteria-hint planner-standing-hint' : 'planner-criteria-hint'">
+                <option [ngValue]="null">Non précisé</option>
+                @for (s of standingOptions; track s[0]) {
+                  <option [ngValue]="s[0]">{{ s[1] }}</option>
+                }
+              </select>
+              @if (standing() === 'STANDARD') {
+                <p id="planner-standing-hint" class="mt-1 text-sm text-ink-muted" data-testid="planner-standing-hint">Aucun critère d’hébergement particulier.</p>
+              }
+            </div>
+          </div>
+          <p id="planner-criteria-hint" class="mt-2 text-sm text-ink-muted">Ces critères orientent le choix des services sans en exclure d’autres.</p>
+          <fieldset class="mt-6">
+            <legend class="text-sm font-semibold">Préférences touristiques</legend>
+            <p class="text-sm text-ink-muted">Elles orientent les activités proposées, parmi celles du catalogue.</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              @for (p of preferenceOptions; track p[0]) {
+                <button type="button" class="chip" [attr.aria-pressed]="form.controls.preferences.value.includes(p[0])" (click)="togglePreference(p[0])">{{ p[1] }}</button>
+              }
+            </div>
+          </fieldset>
+        </section>
+
+        <section aria-labelledby="planner-name" class="rounded-card bg-white p-6 shadow-card sm:p-8">
+          <h2 id="planner-name" class="text-2xl font-semibold">Nom du voyage</h2>
+          @let titleError = error(form.controls.title, 'Le titre');
+          <div class="mt-5">
+            <label for="planner-title" class="text-sm font-semibold">Titre</label>
+            <input id="planner-title" type="text" maxlength="150" formControlName="title" placeholder="Ex. : Séjour à Marrakech" class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700 placeholder:text-ink-muted"
+              [attr.aria-invalid]="titleError ? true : null" [attr.aria-describedby]="titleError ? 'planner-title-error' : null" />
+            @if (titleError) {
+              <p id="planner-title-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ titleError }}</p>
+            }
+          </div>
+          <div class="mt-5">
+            <label for="planner-description" class="text-sm font-semibold">Notes <span class="font-normal text-ink-muted">(facultatif)</span></label>
+            <textarea id="planner-description" rows="3" maxlength="2000" formControlName="description" class="mt-1.5 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700 py-3"></textarea>
+          </div>
+        </section>
+
+        <div class="flex flex-wrap gap-3">
+          <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+            {{ submitting() ? 'Enregistrement…' : editing() ? 'Enregistrer' : 'Créer le programme' }}
+          </button>
+          <a [routerLink]="tripId() ? ['/planner', tripId()] : ['/itineraries']" class="btn btn-ghost">Annuler</a>
+        </div>
+      </form>
+    }
+  }
+</div>

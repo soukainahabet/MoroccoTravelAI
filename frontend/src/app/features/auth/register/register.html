@@ -1,0 +1,108 @@
+<mt-auth-layout
+  heading="Créer un compte"
+  intro="Enregistrez vos itinéraires et retrouvez-les sur tous vos appareils."
+  tagline="Composez votre voyage au Maroc, étape par étape."
+>
+  @if (serverError(); as message) {
+    <p role="alert" class="mt-6 rounded-control border border-terracotta-200 bg-terracotta-50 px-4 py-3 text-sm font-medium text-terracotta-900">
+      {{ message }}
+    </p>
+  }
+
+  <form class="mt-8 grid gap-5 sm:grid-cols-2" novalidate [formGroup]="form" (ngSubmit)="submit()">
+    @let firstNameError = error(form.controls.firstName, 'Le prénom');
+    <div>
+      <label for="register-firstName" class="text-sm font-semibold">Prénom</label>
+      <input
+        id="register-firstName"
+        type="text"
+        formControlName="firstName"
+        autocomplete="given-name"
+        class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+        [attr.aria-invalid]="firstNameError ? true : null"
+        [attr.aria-describedby]="firstNameError ? 'register-firstName-error' : null"
+      />
+      @if (firstNameError) {
+        <p id="register-firstName-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ firstNameError }}</p>
+      }
+    </div>
+
+    @let lastNameError = error(form.controls.lastName, 'Le nom');
+    <div>
+      <label for="register-lastName" class="text-sm font-semibold">Nom</label>
+      <input
+        id="register-lastName"
+        type="text"
+        formControlName="lastName"
+        autocomplete="family-name"
+        class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+        [attr.aria-invalid]="lastNameError ? true : null"
+        [attr.aria-describedby]="lastNameError ? 'register-lastName-error' : null"
+      />
+      @if (lastNameError) {
+        <p id="register-lastName-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ lastNameError }}</p>
+      }
+    </div>
+
+    @let emailError = error(form.controls.email, 'L’adresse e-mail');
+    <div class="sm:col-span-2">
+      <label for="register-email" class="text-sm font-semibold">Adresse e-mail</label>
+      <input
+        id="register-email"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+        [attr.aria-invalid]="emailError ? true : null"
+        [attr.aria-describedby]="emailError ? 'register-email-error' : null"
+      />
+      @if (emailError) {
+        <p id="register-email-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ emailError }}</p>
+      }
+    </div>
+
+    @let passwordError = error(form.controls.password, 'Le mot de passe');
+    <div class="sm:col-span-2">
+      <label for="register-password" class="text-sm font-semibold">Mot de passe</label>
+      <input
+        id="register-password"
+        type="password"
+        formControlName="password"
+        autocomplete="new-password"
+        class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+        [attr.aria-invalid]="passwordError ? true : null"
+        [attr.aria-describedby]="passwordError ? 'register-password-hint register-password-error' : 'register-password-hint'"
+      />
+      <p id="register-password-hint" class="mt-1.5 text-sm text-ink-muted">{{ passwordHint }}</p>
+      @if (passwordError) {
+        <p id="register-password-error" class="mt-1 text-sm font-medium text-terracotta-800">{{ passwordError }}</p>
+      }
+    </div>
+
+    @let confirmError = error(form.controls.confirm, 'La confirmation');
+    <div class="sm:col-span-2">
+      <label for="register-confirm" class="text-sm font-semibold">Confirmer le mot de passe</label>
+      <input
+        id="register-confirm"
+        type="password"
+        formControlName="confirm"
+        autocomplete="new-password"
+        class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700"
+        [attr.aria-invalid]="confirmError ? true : null"
+        [attr.aria-describedby]="confirmError ? 'register-confirm-error' : null"
+      />
+      @if (confirmError) {
+        <p id="register-confirm-error" class="mt-1.5 text-sm font-medium text-terracotta-800">{{ confirmError }}</p>
+      }
+    </div>
+
+    <button type="submit" class="btn btn-primary w-full justify-center sm:col-span-2" [disabled]="submitting()">
+      {{ submitting() ? 'Création du compte…' : 'Créer mon compte' }}
+    </button>
+  </form>
+
+  <p class="mt-8 border-t border-sand-200 pt-6 text-center text-sm text-ink-muted">
+    Déjà inscrit ?
+    <a routerLink="/auth/login" [queryParams]="loginParams()" class="rounded font-semibold text-terracotta-700 hover:underline">Se connecter</a>
+  </p>
+</mt-auth-layout>

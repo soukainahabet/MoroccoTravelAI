@@ -1,0 +1,111 @@
+<header class="flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <h1 class="text-3xl font-semibold sm:text-4xl">Modération des avis</h1>
+    <p class="mt-2 text-ink-muted">Un avis masqué disparaît des pages publiques ; son auteur est notifié.</p>
+  </div>
+  <div class="max-w-sm">
+    <button type="button" class="btn btn-ghost min-h-10 border border-sand-300 px-4" [disabled]="backfilling()" (click)="backfill()">
+      {{ backfilling() ? 'Analyse en cours…' : 'Analyser les avis non classés' }}
+    </button>
+    <p class="mt-1.5 text-xs text-ink-muted">Sentiment estimé par l’IA (Google Gemini), 20 avis commentés au plus par lot.</p>
+  </div>
+</header>
+
+<div role="group" aria-label="Filtrer par statut" class="mt-6 flex flex-wrap gap-2">
+  @for (f of filters; track f.label) {
+    <button type="button" class="chip" [attr.aria-pressed]="statusFilter() === f.value" (click)="filter(f.value)">{{ f.label }}</button>
+  }
+</div>
+
+<div role="group" aria-label="Filtrer par sentiment" class="mt-3 flex flex-wrap gap-2">
+  @for (f of sentimentFilters; track f.label) {
+    <button type="button" class="chip" [attr.aria-pressed]="sentimentFilter() === f.value" (click)="filterSentiment(f.value)">{{ f.label }}</button>
+  }
+</div>
+
+<mt-admin-alert class="mt-4 block" [notice]="notice()" (dismissed)="notice.set(null)" />
+
+@let s = state();
+<div class="mt-6">
+  @switch (s.status) {
+    @case ('loading') {
+      <div aria-busy="true" class="space-y-3">
+        <p class="sr-only" role="status">Chargement des avis…</p>
+        @for (i of [1, 2, 3]; track i) {
+          <div class="h-32 animate-pulse rounded-card bg-sand-100"></div>
+        }
+      </div>
+    }
+    @case ('error') {
+      <div role="alert" class="rounded-card border border-terracotta-200 bg-terracotta-50 p-8 text-center">
+        <h2 class="text-2xl font-semibold text-terracotta-900">Impossible de charger les avis</h2>
+        <p class="mt-2 text-terracotta-900">{{ s.message }}</p>
+        <button type="button" class="btn btn-primary mt-6" (click)="retry()">Réessayer</button>
+      </div>
+    }
+    @case ('success') {
+      @let p = s.value;
+      @if (p.totalElements === 0) {
+        <div class="rounded-card border border-dashed border-sand-300 bg-white p-10 text-center">
+          <h2 class="text-2xl font-semibold">Aucun avis</h2>
+          <p class="mt-2 text-ink-muted">
+            {{ sentimentFilter() ? 'Aucun avis avec ce sentiment.' : statusFilter() === 'HIDDEN' ? 'Aucun avis masqué.' : 'Aucun avis à modérer pour le moment.' }}
+          </p>
+        </div>
+      } @else {
+        <h2 id="reviews-count" class="text-lg font-semibold">{{ p.totalElements }} avis</h2>
+        <ul aria-labelledby="reviews-count" class="mt-3 space-y-4">
+          @for (r of p.content; track r.id) {
+            <li class="rounded-card bg-white p-5 shadow-card" [class.opacity-80]="r.status === 'HIDDEN'">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold tracking-wide text-terracotta-700 uppercase">{{ targetLabels[r.target.type] }}</p>
+                  <h3 class="text-lg font-semibold break-words">{{ r.target.name }}</h3>
+                  <p class="text-sm text-ink-muted">
+                    {{ r.authorName }} · {{ date(r.createdAt) }}
+                  </p>
+                </div>
+                <div class="flex shrink-0 flex-wrap items-center gap-2">
+                  <mt-sentiment-badge [sentiment]="r.sentiment" />
+                  @if (r.comment && !r.sentiment) {
+                    <span class="text-xs text-ink-muted italic">Sentiment non analysé</span>
+                  }
+                  <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold" [class]="r.status === 'VISIBLE' ? 'bg-cedar-100 text-cedar-800' : 'bg-sand-200 text-sand-900'">{{ statusLabels[r.status] }}</span>
+                </div>
+              </div>
+              <p class="mt-3 text-lg text-sand-600"><span aria-hidden="true">{{ stars(r.rating) }}</span><span class="sr-only">Note : {{ r.rating }} sur 5</span></p>
+              @if (r.comment) {
+                <p class="mt-2 break-words whitespace-pre-line">{{ r.comment }}</p>
+              } @else {
+                <p class="mt-2 text-sm text-ink-muted italic">Sans commentaire.</p>
+              }
+              <div class="mt-4 flex flex-wrap gap-2">
+                <button type="button" class="btn btn-ghost min-h-9 border border-sand-300 px-3" [disabled]="updating() === r.id" (click)="toggle(r)">
+                  {{ updating() === r.id ? 'Patientez…' : r.status === 'VISIBLE' ? 'Masquer' : 'Rendre visible' }}<span class="sr-only"> l’avis de {{ r.authorName }}</span>
+                </button>
+                <button type="button" class="btn btn-ghost min-h-9 border border-terracotta-200 px-3 text-terracotta-800 hover:bg-terracotta-50" (click)="askDelete(r)">
+                  Supprimer<span class="sr-only"> l’avis de {{ r.authorName }}</span>
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+        @if (p.totalPages > 1) {
+          <mt-pagination class="mt-6 block" [page]="p.number + 1" [totalPages]="p.totalPages" label="Pages des avis" />
+        }
+      }
+    }
+  }
+</div>
+
+@if (pendingDelete(); as r) {
+  <mt-confirm-dialog
+    title="Supprimer cet avis ?"
+    [message]="'L’avis de ' + r.authorName + ' sur « ' + r.target.name + ' » sera supprimé définitivement. Pour le retirer temporairement, masquez-le plutôt.'"
+    confirmLabel="Supprimer"
+    [busy]="deleting()"
+    [error]="deleteError()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="pendingDelete.set(null)"
+  />
+}

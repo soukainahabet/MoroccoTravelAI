@@ -1,0 +1,61 @@
+<footer class="bg-cedar-900 text-sand-100 [--focus-ring:var(--color-sand-200)]">
+  <!-- Decorative band in the three brand colors -->
+  <div aria-hidden="true" class="h-1.5 bg-linear-to-r from-terracotta-600 via-sand-400 to-cedar-500"></div>
+
+  <div class="bg-zellige">
+    <div class="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:gap-12">
+      <div class="sm:col-span-2">
+        <a routerLink="/" aria-label="MoroccoTravelAI, accueil" class="inline-block rounded-control">
+          <mt-logo tone="light" />
+        </a>
+        <p class="mt-5 max-w-md text-sm leading-relaxed text-sand-300">
+          Des médinas aux dunes du Sahara, découvrez le Maroc autrement : destinations, hébergements, saveurs et
+          expériences réunis pour composer votre voyage.
+        </p>
+      </div>
+
+      <nav aria-labelledby="footer-explore">
+        <h2 id="footer-explore" class="font-sans text-xs font-semibold tracking-[0.18em] text-terracotta-300 uppercase">
+          Explorer
+        </h2>
+        <ul class="mt-4 space-y-1">
+          @for (item of exploreItems; track item.path) {
+            <li>
+              <a [routerLink]="item.path" class="inline-flex min-h-9 items-center rounded text-sm text-sand-200 hover:text-white">
+                {{ item.label }}
+              </a>
+            </li>
+          }
+        </ul>
+      </nav>
+
+      <nav aria-labelledby="footer-travel">
+        <h2 id="footer-travel" class="font-sans text-xs font-semibold tracking-[0.18em] text-terracotta-300 uppercase">
+          Votre voyage
+        </h2>
+        <ul class="mt-4 space-y-1">
+          @for (item of travelItems; track item.path) {
+            <li>
+              <a [routerLink]="item.path" class="inline-flex min-h-9 items-center rounded text-sm text-sand-200 hover:text-white">
+                {{ item.label }}
+              </a>
+            </li>
+          }
+        </ul>
+      </nav>
+    </div>
+
+    <div class="border-t border-white/10">
+      <div class="container-page flex flex-col gap-2 py-6 text-xs text-sand-300 sm:flex-row sm:items-center sm:justify-between">
+        <p>© {{ year }} MoroccoTravelAI. Tous droits réservés.</p>
+        <p>
+          Données météo :
+          <a href="https://open-meteo.com/" target="_blank" rel="noopener" class="rounded underline underline-offset-2 hover:text-white">
+            Open-Meteo<span class="sr-only"> (nouvel onglet)</span>
+          </a>
+          (CC BY 4.0)
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
