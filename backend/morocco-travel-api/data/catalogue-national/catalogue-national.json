@@ -1,0 +1,2462 @@
+{
+  "format": "moroccotravel-catalogue/1",
+  "description": "Enrichissement additif du catalogue de démonstration : villes, monuments, sites et restaurants réels du Maroc.",
+  "collectedOn": "2026-12-25",
+  "licenses": [
+    {
+      "source": "Wikidata",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/wiki/Wikidata:Licensing"
+    },
+    {
+      "source": "OpenStreetMap",
+      "license": "ODbL 1.0",
+      "attribution": "© les contributeurs d’OpenStreetMap",
+      "url": "https://www.openstreetmap.org/copyright"
+    },
+    {
+      "source": "Wikipédia (français)",
+      "license": "CC BY-SA 4.0",
+      "note": "descriptions rédigées à partir des articles cités (faits seulement, aucun texte copié)",
+      "url": "https://fr.wikipedia.org/wiki/Wikipédia:Citation_et_réutilisation_du_contenu_de_Wikipédia"
+    }
+  ],
+  "rules": {
+    "status": "ACTIVE",
+    "images": "aucune (attribution par image impossible dans le modèle actuel)",
+    "notProvided": [
+      "prix",
+      "gamme de prix",
+      "prix moyen",
+      "durée",
+      "horaires",
+      "téléphone"
+    ]
+  },
+  "destinations": [
+    {
+      "key": "rabat",
+      "name": "Rabat",
+      "city": "Rabat",
+      "region": "Rabat-Salé-Kénitra",
+      "category": "CITY",
+      "description": "Capitale du royaume du Maroc, sur la côte atlantique, séparée de Salé par l'embouchure du Bouregreg. Plusieurs de ses sites (kasbah des Oudayas, Chellah, tour Hassan, mausolée Mohammed-V) font partie du bien inscrit au patrimoine mondial de l'UNESCO en 2012.",
+      "latitude": 34.021111,
+      "longitude": -6.841389,
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q3551",
+          "url": "https://www.wikidata.org/wiki/Q3551"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Rabat"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q3551"
+      }
+    },
+    {
+      "key": "sale",
+      "name": "Salé",
+      "city": "Salé",
+      "region": "Rabat-Salé-Kénitra",
+      "category": "CITY",
+      "description": "Ville située sur la rive nord de l'embouchure du Bouregreg, face à Rabat : les deux villes sont surnommées les « villes jumelles ». Sa médina conserve notamment la grande mosquée et la médersa mérinide.",
+      "latitude": 34.045556,
+      "longitude": -6.817778,
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q466046",
+          "url": "https://www.wikidata.org/wiki/Q466046"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Sal%C3%A9"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q466046"
+      }
+    },
+    {
+      "key": "casablanca",
+      "name": "Casablanca",
+      "city": "Casablanca",
+      "region": "Casablanca-Settat",
+      "category": "CITY",
+      "description": "Capitale économique du Maroc et plus grande ville du Maghreb, sur la côte atlantique. Elle abrite la mosquée Hassan-II, édifiée en partie sur la mer.",
+      "latitude": 33.599167,
+      "longitude": -7.62,
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q7903",
+          "url": "https://www.wikidata.org/wiki/Q7903"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Casablanca"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q7903"
+      }
+    },
+    {
+      "key": "fes",
+      "name": "Fès",
+      "city": "Fès",
+      "region": "Fès-Meknès",
+      "category": "CITY",
+      "description": "Ville impériale du nord du Maroc, entre le Rif et le Moyen Atlas, fondée à la fin du VIIIe siècle. Sa médina, Fès el-Bali, est inscrite au patrimoine mondial de l'UNESCO depuis 1981.",
+      "latitude": 34.043333,
+      "longitude": -5.003333,
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q80985",
+          "url": "https://www.wikidata.org/wiki/Q80985"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/F%C3%A8s"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q80985"
+      }
+    },
+    {
+      "key": "meknes",
+      "name": "Meknès",
+      "city": "Meknès",
+      "region": "Fès-Meknès",
+      "category": "CITY",
+      "description": "Ville impériale située sur le plateau du Saïss, entre le Rif et le Moyen Atlas, marquée par les grands travaux du sultan Moulay Ismaïl (porte Bab Mansour, place Lahdim, greniers Heri es-Souani). Le site antique de Volubilis se trouve à une trentaine de kilomètres.",
+      "latitude": 33.883333,
+      "longitude": -5.55,
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q178663",
+          "url": "https://www.wikidata.org/wiki/Q178663"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Mekn%C3%A8s"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q178663"
+      }
+    },
+    {
+      "key": "marrakech",
+      "name": "Marrakech",
+      "city": "Marrakech",
+      "region": "Marrakech-Safi",
+      "category": "CITY",
+      "description": "Ville impériale du centre du Maroc, au pied de l'Atlas, surnommée la « ville rouge ».",
+      "latitude": 31.62947,
+      "longitude": -7.98108,
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q101625",
+          "url": "https://www.wikidata.org/wiki/Q101625"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Marrakech"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q101625"
+      }
+    },
+    {
+      "key": "tanger",
+      "name": "Tanger",
+      "city": "Tanger",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "category": "CITY",
+      "description": "Ville du nord du Maroc, sur le détroit de Gibraltar, à quatorze kilomètres de la côte espagnole. Le cap Spartel et les grottes d'Hercule se trouvent à l'ouest de la ville.",
+      "latitude": 35.769491,
+      "longitude": -5.804468,
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q126148",
+          "url": "https://www.wikidata.org/wiki/Q126148"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Tanger"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q126148"
+      }
+    },
+    {
+      "key": "chefchaouen",
+      "name": "Chefchaouen",
+      "city": "Chefchaouen",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "category": "CITY",
+      "description": "Ville du Rif bâtie à 600 m d'altitude, fondée en 1471 et surnommée la « ville bleue » pour les façades bleues et blanches de sa médina.",
+      "latitude": 35.168775,
+      "longitude": -5.268345,
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q676778",
+          "url": "https://www.wikidata.org/wiki/Q676778"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Chefchaouen"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q676778"
+      }
+    },
+    {
+      "key": "essaouira",
+      "name": "Essaouira",
+      "city": "Essaouira",
+      "region": "Marrakech-Safi",
+      "category": "CITY",
+      "description": "Ville portuaire de la côte atlantique, anciennement Mogador. Sa médina fortifiée est inscrite au patrimoine mondial de l'UNESCO depuis 2001.",
+      "latitude": 31.513023,
+      "longitude": -9.768696,
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q216939",
+          "url": "https://www.wikidata.org/wiki/Q216939"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Essaouira"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q216939"
+      }
+    },
+    {
+      "key": "agadir",
+      "name": "Agadir",
+      "city": "Agadir",
+      "region": "Souss-Massa",
+      "category": "CITY",
+      "description": "Ville de la côte atlantique, chef-lieu de la région Souss-Massa, surnommée la « capitale du Souss ». La kasbah d'Agadir Oufella domine la ville et le port.",
+      "latitude": 30.421389,
+      "longitude": -9.583056,
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q170525",
+          "url": "https://www.wikidata.org/wiki/Q170525"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Agadir"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q170525"
+      }
+    },
+    {
+      "key": "ouarzazate",
+      "name": "Ouarzazate",
+      "city": "Ouarzazate",
+      "region": "Drâa-Tafilalet",
+      "category": "CITY",
+      "description": "Ville du sud-est du Maroc, chef-lieu de la province de Ouarzazate, surnommée la « porte du désert ». Le ksar d'Aït-ben-Haddou se trouve à une trentaine de kilomètres.",
+      "latitude": 30.916667,
+      "longitude": -6.916667,
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q505208",
+          "url": "https://www.wikidata.org/wiki/Q505208"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Ouarzazate"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q505208"
+      }
+    },
+    {
+      "key": "ifrane",
+      "name": "Ifrane",
+      "city": "Ifrane",
+      "region": "Fès-Meknès",
+      "category": "MOUNTAIN",
+      "description": "Ville du Moyen Atlas située à 1 650 m d'altitude, surnommée la « petite Suisse » pour son climat et ses paysages enneigés. Elle est proche du parc national d'Ifrane.",
+      "latitude": 33.533333,
+      "longitude": -5.116667,
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q1001887",
+          "url": "https://www.wikidata.org/wiki/Q1001887"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Ifrane"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q1001887"
+      }
+    },
+    {
+      "key": "tetouan",
+      "name": "Tétouan",
+      "city": "Tétouan",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "category": "CITY",
+      "description": "Ville du nord du Maroc, dans le Rif occidental, à environ 60 km au sud-est de Tanger. Sa médina est inscrite au patrimoine mondial de l'UNESCO depuis 1997.",
+      "latitude": 35.569656,
+      "longitude": -5.375807,
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q185157",
+          "url": "https://www.wikidata.org/wiki/Q185157"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/T%C3%A9touan"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q185157"
+      }
+    },
+    {
+      "key": "el-jadida",
+      "name": "El Jadida",
+      "city": "El Jadida",
+      "region": "Casablanca-Settat",
+      "category": "CITY",
+      "description": "Ville côtière située à 96 km au sud-ouest de Casablanca. Sa cité portugaise fortifiée (Mazagan), édifiée au début du XVIe siècle, est inscrite au patrimoine mondial de l'UNESCO depuis 2004.",
+      "latitude": 33.2342,
+      "longitude": -8.5228,
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q219583",
+          "url": "https://www.wikidata.org/wiki/Q219583"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/El_Jadida"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q219583"
+      }
+    },
+    {
+      "key": "oujda",
+      "name": "Oujda",
+      "city": "Oujda",
+      "region": "L'Oriental",
+      "category": "CITY",
+      "description": "Ville du nord-est du Maroc, dans la plaine de l'Angad, près de la frontière algérienne. Chef-lieu de la région de l'Oriental.",
+      "latitude": 34.686667,
+      "longitude": -1.911389,
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q193802",
+          "url": "https://www.wikidata.org/wiki/Q193802"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Oujda"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q193802"
+      }
+    }
+  ],
+  "activities": [
+    {
+      "key": "q2569036",
+      "destination": "rabat",
+      "name": "Kasbah des Oudayas",
+      "description": "Ancien camp militaire fortifié bâti au XIIe siècle par les Almohades à l'embouchure du Bouregreg. Classée au patrimoine mondial de l'UNESCO depuis 2012.",
+      "address": null,
+      "latitude": 34.03166,
+      "longitude": -6.83585,
+      "activityCategory": "CULTURAL_SITE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q2569036",
+          "url": "https://www.wikidata.org/wiki/Q2569036"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Kasbah_des_Oudayas"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n2872767498",
+          "url": "https://www.openstreetmap.org/node/2872767498"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n2872767498",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 126
+      }
+    },
+    {
+      "key": "q2314811",
+      "destination": "rabat",
+      "name": "Chellah",
+      "description": "Nécropole mérinide établie sur l'emplacement d'une cité antique. Le site fait partie du bien de Rabat inscrit au patrimoine mondial de l'UNESCO depuis 2012 ; il a rouvert au public le 20 mai 2024 après restauration.",
+      "address": null,
+      "latitude": 34.00637,
+      "longitude": -6.82078,
+      "activityCategory": "CULTURAL_SITE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q2314811",
+          "url": "https://www.wikidata.org/wiki/Q2314811"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Chellah"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n5042469923",
+          "url": "https://www.openstreetmap.org/node/5042469923"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n5042469923",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 57
+      }
+    },
+    {
+      "key": "q579331",
+      "destination": "rabat",
+      "name": "Tour Hassan",
+      "description": "Tour emblématique de Rabat : le minaret d'une grande mosquée du XIIe siècle restée inachevée.",
+      "address": null,
+      "latitude": 34.02414,
+      "longitude": -6.82279,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q579331",
+          "url": "https://www.wikidata.org/wiki/Q579331"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Tour_Hassan"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "w253426261",
+          "url": "https://www.openstreetmap.org/way/253426261"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w253426261",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 8
+      }
+    },
+    {
+      "key": "q219028",
+      "destination": "rabat",
+      "name": "Mausolée Mohammed V",
+      "description": "Tombeau royal construit entre 1961 et 1971 sur l'esplanade de la tour Hassan. Il abrite les tombes du roi Mohammed V, du prince Moulay Abdallah et du roi Hassan II.",
+      "address": null,
+      "latitude": 34.02266,
+      "longitude": -6.82142,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q219028",
+          "url": "https://www.wikidata.org/wiki/Q219028"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Mausol%C3%A9e_Mohammed-V"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "w278577671",
+          "url": "https://www.openstreetmap.org/way/278577671"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w278577671",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 49
+      }
+    },
+    {
+      "key": "q20726223",
+      "destination": "rabat",
+      "name": "Musée Mohammed VI d'art moderne et contemporain",
+      "description": "Premier grand musée national construit au Maroc depuis l'Indépendance, consacré à l'art moderne et contemporain marocain des XXe et XXIe siècles.",
+      "address": "2 Avenue Moulay Al Hassan",
+      "latitude": 34.01523,
+      "longitude": -6.83288,
+      "activityCategory": "MUSEUM",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q20726223",
+          "url": "https://www.wikidata.org/wiki/Q20726223"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Mus%C3%A9e_Mohammed_VI_d'art_moderne_et_contemporain"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n13630526273",
+          "url": "https://www.openstreetmap.org/node/13630526273"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n13630526273",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 11
+      }
+    },
+    {
+      "key": "q25390520",
+      "destination": "rabat",
+      "name": "Jardin d'essais botaniques",
+      "description": "Jardin botanique de dix-sept hectares créé en 1914 dans le quartier de l'Agdal, l'un des plus anciens jardins d'essai et d'acclimatation. Il a rouvert au public en juin 2013 après réhabilitation.",
+      "address": null,
+      "latitude": 34.00967,
+      "longitude": -6.84803,
+      "activityCategory": "NATURE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q25390520",
+          "url": "https://www.wikidata.org/wiki/Q25390520"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Jardin_d'essais_botaniques_de_Rabat"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "r5367587",
+          "url": "https://www.openstreetmap.org/relation/5367587"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "r5367587",
+        "match": "nom",
+        "wikidataDistanceMeters": 253
+      }
+    },
+    {
+      "key": "q58976317",
+      "destination": "sale",
+      "name": "Médina de Salé",
+      "description": "Centre historique de Salé, sur la rive nord du Bouregreg, inscrit au patrimoine culturel du Maroc.",
+      "address": null,
+      "latitude": 34.040553,
+      "longitude": -6.8241,
+      "activityCategory": "CULTURAL_SITE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q58976317",
+          "url": "https://www.wikidata.org/wiki/Q58976317"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q58976317",
+        "match": null,
+        "wikidataDistanceMeters": 0
+      }
+    },
+    {
+      "key": "q3332493",
+      "destination": "sale",
+      "name": "Médersa mérinide de Salé",
+      "description": "Ancienne médersa, connue aussi sous le nom de médersa d'Abu al-Hassan, édifiée entre 1333 et 1341 sous la dynastie mérinide. C'est l'une des plus petites médersas du Maroc.",
+      "address": null,
+      "latitude": 34.039861,
+      "longitude": -6.82725,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q3332493",
+          "url": "https://www.wikidata.org/wiki/Q3332493"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/M%C3%A9dersa_m%C3%A9rinide_de_Sal%C3%A9"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q3332493",
+        "match": null,
+        "wikidataDistanceMeters": 0
+      }
+    },
+    {
+      "key": "q2415786",
+      "destination": "sale",
+      "name": "Grande mosquée de Salé",
+      "description": "Grande mosquée de la médina de Salé, dite aussi grande mosquée almohade, d'une superficie de 5 070 m².",
+      "address": null,
+      "latitude": 34.0403,
+      "longitude": -6.82744,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q2415786",
+          "url": "https://www.wikidata.org/wiki/Q2415786"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Grande_mosqu%C3%A9e_de_Sal%C3%A9"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "w453091664",
+          "url": "https://www.openstreetmap.org/way/453091664"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w453091664",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 34
+      }
+    },
+    {
+      "key": "q41346",
+      "destination": "casablanca",
+      "name": "Mosquée Hassan II",
+      "description": "Grande mosquée érigée en partie sur la mer. Le complexe religieux et culturel de neuf hectares comprend une salle de prière, une école coranique, une bibliothèque et un musée.",
+      "address": "Boulevard Sidi Mohammed Ben Abdellah",
+      "latitude": 33.60823,
+      "longitude": -7.6324,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q41346",
+          "url": "https://www.wikidata.org/wiki/Q41346"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Mosqu%C3%A9e_Hassan-II"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "r6002963",
+          "url": "https://www.openstreetmap.org/relation/6002963"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "r6002963",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 100
+      }
+    },
+    {
+      "key": "q2415827",
+      "destination": "casablanca",
+      "name": "Église du Sacré-Cœur",
+      "description": "Ancienne église catholique construite à partir de 1930 par l'architecte Paul Tournon, mêlant gothique et Art déco. Désacralisée, elle accueille ponctuellement des expositions et des manifestations culturelles.",
+      "address": "Boulevard Rachidi",
+      "latitude": 33.59119,
+      "longitude": -7.6245,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q2415827",
+          "url": "https://www.wikidata.org/wiki/Q2415827"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/%C3%89glise_du_Sacr%C3%A9-C%C5%93ur_de_Casablanca"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "w417111236",
+          "url": "https://www.openstreetmap.org/way/417111236"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w417111236",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 10
+      }
+    },
+    {
+      "key": "q593909",
+      "destination": "casablanca",
+      "name": "Musée du Judaïsme marocain",
+      "description": "Musée ouvert en 1997, consacré au patrimoine juif marocain.",
+      "address": "81 Rue du Chasseur Jules Gros",
+      "latitude": 33.55226,
+      "longitude": -7.63898,
+      "activityCategory": "MUSEUM",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q593909",
+          "url": "https://www.wikidata.org/wiki/Q593909"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Mus%C3%A9e_du_Juda%C3%AFsme_marocain"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n12927918805",
+          "url": "https://www.openstreetmap.org/node/12927918805"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n12927918805",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 492
+      }
+    },
+    {
+      "key": "q52166753",
+      "destination": "casablanca",
+      "name": "Parc de la Ligue arabe",
+      "description": "Parc public aménagé sous le protectorat français et rénové en 2018, autour de l'ancienne église du Sacré-Cœur.",
+      "address": null,
+      "latitude": 33.58827,
+      "longitude": -7.62406,
+      "activityCategory": "NATURE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q52166753",
+          "url": "https://www.wikidata.org/wiki/Q52166753"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Parc_de_la_Ligue_arabe"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "w572383035",
+          "url": "https://www.openstreetmap.org/way/572383035"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w572383035",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 80
+      }
+    },
+    {
+      "key": "q2881543",
+      "destination": "fes",
+      "name": "Bab Boujloud",
+      "description": "L'une des portes de la médina de Fès (Fès el-Bali) et l'un des symboles de la ville, inscrite au patrimoine mondial de l'UNESCO avec la médina depuis 1981.",
+      "address": null,
+      "latitude": 34.0617,
+      "longitude": -4.98402,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q2881543",
+          "url": "https://www.wikidata.org/wiki/Q2881543"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Bab_Boujloud"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "w574667510",
+          "url": "https://www.openstreetmap.org/way/574667510"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w574667510",
+        "match": "nom",
+        "wikidataDistanceMeters": 1
+      }
+    },
+    {
+      "key": "q29660",
+      "destination": "fes",
+      "name": "Médersa Bou Inania",
+      "description": "Médersa édifiée entre 1350 et 1355 pour le sultan mérinide Abou Inan Faris. Elle servait à la fois d'école et de mosquée du vendredi ; elle est ouverte aux non-musulmans.",
+      "address": "Rue Talâa Saghira",
+      "latitude": 34.06225,
+      "longitude": -4.98269,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q29660",
+          "url": "https://www.wikidata.org/wiki/Q29660"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/M%C3%A9dersa_Bou_Inania_de_F%C3%A8s"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n13727084754",
+          "url": "https://www.openstreetmap.org/node/13727084754"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n13727084754",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 6
+      }
+    },
+    {
+      "key": "q2072102",
+      "destination": "fes",
+      "name": "Médina de Fès",
+      "description": "Cœur historique de Fès, inscrit au patrimoine mondial de l'UNESCO depuis 1981. Fès el-Bali, fondé entre 789 et 808 par les Idrissides, en est le plus vieux quartier.",
+      "address": null,
+      "latitude": 34.0625,
+      "longitude": -4.9725,
+      "activityCategory": "CULTURAL_SITE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q2072102",
+          "url": "https://www.wikidata.org/wiki/Q2072102"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/M%C3%A9dina_de_F%C3%A8s"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q2072102",
+        "match": null,
+        "wikidataDistanceMeters": 0
+      }
+    },
+    {
+      "key": "q378014",
+      "destination": "fes",
+      "name": "Al Quaraouiyine",
+      "description": "Mosquée et université de la médina de Fès dont la construction débute, selon la tradition, en 859 sous les Idrissides. Elle est considérée comme l'une des plus anciennes universités encore en activité.",
+      "address": null,
+      "latitude": 34.06476,
+      "longitude": -4.97327,
+      "activityCategory": "CULTURAL_SITE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q378014",
+          "url": "https://www.wikidata.org/wiki/Q378014"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Universit%C3%A9_Al_Quaraouiyine"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "w574668246",
+          "url": "https://www.openstreetmap.org/way/574668246"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w574668246",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 36
+      }
+    },
+    {
+      "key": "q4702240",
+      "destination": "fes",
+      "name": "Médersa Attarine",
+      "description": "Ancienne école coranique construite entre 1323 et 1325 par le sultan mérinide Abou Saïd Othman, près de la Quaraouiyine. Elle tient son nom du souk des parfums et épices attenant.",
+      "address": null,
+      "latitude": 34.06513,
+      "longitude": -4.97357,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q4702240",
+          "url": "https://www.wikidata.org/wiki/Q4702240"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/M%C3%A9dersa_Attarine"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "r8164757",
+          "url": "https://www.openstreetmap.org/relation/8164757"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "r8164757",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 4
+      }
+    },
+    {
+      "key": "q48815525",
+      "destination": "fes",
+      "name": "Tannerie Chouara",
+      "description": "Tannerie traditionnelle de la médina de Fès, comprise dans le site inscrit au patrimoine mondial de l'UNESCO.",
+      "address": null,
+      "latitude": 34.06593,
+      "longitude": -4.97093,
+      "activityCategory": "CULTURAL_SITE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q48815525",
+          "url": "https://www.wikidata.org/wiki/Q48815525"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "w123115443",
+          "url": "https://www.openstreetmap.org/way/123115443"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w123115443",
+        "match": "nom",
+        "wikidataDistanceMeters": 18
+      }
+    },
+    {
+      "key": "q609167",
+      "destination": "fes",
+      "name": "Fondouk Nejjarine",
+      "description": "Ancien fondouk (caravansérail), l'un des bâtiments les plus connus de Fès, déclaré monument national en 1916. Il abrite un musée.",
+      "address": null,
+      "latitude": 34.0648,
+      "longitude": -4.97596,
+      "activityCategory": "MUSEUM",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q609167",
+          "url": "https://www.wikidata.org/wiki/Q609167"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Fondouk_Nejjarine"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "w315627077",
+          "url": "https://www.openstreetmap.org/way/315627077"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w315627077",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 11
+      }
+    },
+    {
+      "key": "q2877688",
+      "destination": "meknes",
+      "name": "Bab Mansour",
+      "description": "Bab Mansour el-Aleuj, ou porte du Renégat : la plus importante et la plus remarquable porte de Meknès, située face à la place Lahdim.",
+      "address": null,
+      "latitude": 33.89258,
+      "longitude": -5.56464,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q2877688",
+          "url": "https://www.wikidata.org/wiki/Q2877688"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Bab_Mansour_el_Aleuj"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n1544541381",
+          "url": "https://www.openstreetmap.org/node/1544541381"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n1544541381",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 3
+      }
+    },
+    {
+      "key": "q18420143",
+      "destination": "meknes",
+      "name": "Heri es-Souani",
+      "description": "Greniers et écuries monumentaux construits au XVIIIe siècle par Moulay Ismaïl pour stocker les denrées alimentaires.",
+      "address": null,
+      "latitude": 33.88076,
+      "longitude": -5.55733,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q18420143",
+          "url": "https://www.wikidata.org/wiki/Q18420143"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Hri_Souani"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n6312779485",
+          "url": "https://www.openstreetmap.org/node/6312779485"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n6312779485",
+        "match": "nom",
+        "wikidataDistanceMeters": 29
+      }
+    },
+    {
+      "key": "q3301845",
+      "destination": "meknes",
+      "name": "Mausolée de Moulay Ismaïl",
+      "description": "Ancienne mosquée construite en 1703, devenue le mausolée du sultan Moulay Ismaïl (1645-1727). C'est l'un des rares monuments religieux du Maroc ouverts aux non-musulmans.",
+      "address": null,
+      "latitude": 33.89095,
+      "longitude": -5.5631,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q3301845",
+          "url": "https://www.wikidata.org/wiki/Q3301845"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Mausol%C3%A9e_de_Moulay_Isma%C3%AFl"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "w1209340562",
+          "url": "https://www.openstreetmap.org/way/1209340562"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w1209340562",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 24
+      }
+    },
+    {
+      "key": "q21656995",
+      "destination": "meknes",
+      "name": "Place Lahdim",
+      "description": "Place publique la plus célèbre de Meknès, aménagée entre 1672 et 1674 par le sultan Moulay Ismaïl entre la médina et la cité impériale.",
+      "address": null,
+      "latitude": 33.89325,
+      "longitude": -5.56567,
+      "activityCategory": "CULTURAL_SITE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q21656995",
+          "url": "https://www.wikidata.org/wiki/Q21656995"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Lahdim"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n6376615194",
+          "url": "https://www.openstreetmap.org/node/6376615194"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n6376615194",
+        "match": "nom",
+        "wikidataDistanceMeters": 32
+      }
+    },
+    {
+      "key": "q391215",
+      "destination": "meknes",
+      "name": "Site archéologique de Volubilis",
+      "description": "Vestiges d'une ville romaine bâtie sur le site d'une ville punico-berbère, dans la plaine du Saïss, près de Moulay Idriss Zerhoun, à une trentaine de kilomètres de Meknès. L'un des sites archéologiques les plus importants du Maroc, inscrit au patrimoine mondial de l'UNESCO.",
+      "address": null,
+      "latitude": 34.07345,
+      "longitude": -5.55524,
+      "activityCategory": "CULTURAL_SITE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q391215",
+          "url": "https://www.wikidata.org/wiki/Q391215"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Site_arch%C3%A9ologique_de_Volubilis"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "w175612028",
+          "url": "https://www.openstreetmap.org/way/175612028"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w175612028",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 3786
+      }
+    },
+    {
+      "key": "q1137533",
+      "destination": "marrakech",
+      "name": "Mosquée Koutoubia",
+      "description": "Plus grande mosquée de Marrakech, édifiée au XIIe siècle sous les Almohades. Son minaret de 77 mètres a probablement inspiré la Giralda de Séville et la tour Hassan de Rabat.",
+      "address": "Rue Koutoubia",
+      "latitude": 31.62374,
+      "longitude": -7.99356,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q1137533",
+          "url": "https://www.wikidata.org/wiki/Q1137533"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Mosqu%C3%A9e_Koutoubia"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "r12255861",
+          "url": "https://www.openstreetmap.org/relation/12255861"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "r12255861",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 43
+      }
+    },
+    {
+      "key": "q2465115",
+      "destination": "marrakech",
+      "name": "Palais de la Bahia",
+      "description": "Ancien palais du XIXe siècle de huit hectares, aujourd'hui musée, l'un des chefs-d'œuvre de l'architecture marocaine.",
+      "address": "Rue Riad Zitoun El Jedid",
+      "latitude": 31.62164,
+      "longitude": -7.98203,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q2465115",
+          "url": "https://www.wikidata.org/wiki/Q2465115"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Palais_de_la_Bahia"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "r7117612",
+          "url": "https://www.openstreetmap.org/relation/7117612"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "r7117612",
+        "match": "nom",
+        "wikidataDistanceMeters": 20
+      }
+    },
+    {
+      "key": "q1277747",
+      "destination": "marrakech",
+      "name": "Palais El Badi",
+      "description": "Palais édifié à la fin du XVIe siècle par le sultan saadien Ahmed al-Mansour après la bataille des Trois Rois (1578). Il en reste une vaste esplanade de jardins entourée de hauts murs.",
+      "address": null,
+      "latitude": 31.61818,
+      "longitude": -7.98537,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q1277747",
+          "url": "https://www.wikidata.org/wiki/Q1277747"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Palais_El_Badi"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "r3241554",
+          "url": "https://www.openstreetmap.org/relation/3241554"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "r3241554",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 47
+      }
+    },
+    {
+      "key": "q258348",
+      "destination": "marrakech",
+      "name": "Place Jemaa el-Fna",
+      "description": "Célèbre place publique de la médina de Marrakech, très animée la nuit. Son espace culturel est inscrit au patrimoine culturel immatériel de l'UNESCO depuis 2008.",
+      "address": null,
+      "latitude": 31.62585,
+      "longitude": -7.98924,
+      "activityCategory": "CULTURAL_SITE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q258348",
+          "url": "https://www.wikidata.org/wiki/Q258348"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Place_Jemaa_el-Fna"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "w1132585098",
+          "url": "https://www.openstreetmap.org/way/1132585098"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w1132585098",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 19
+      }
+    },
+    {
+      "key": "q2152745",
+      "destination": "marrakech",
+      "name": "Tombeaux saadiens",
+      "description": "Nécropole royale de la dynastie saadienne, datant notamment du règne d'Ahmad al-Mansour (1578-1603), située au sud de la mosquée de la Kasbah.",
+      "address": "Rue de la Kasbah",
+      "latitude": 31.61726,
+      "longitude": -7.98853,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q2152745",
+          "url": "https://www.wikidata.org/wiki/Q2152745"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Tombeaux_saadiens"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "r15662474",
+          "url": "https://www.openstreetmap.org/relation/15662474"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "r15662474",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 9
+      }
+    },
+    {
+      "key": "q1560540",
+      "destination": "marrakech",
+      "name": "Médersa Ben Youssef",
+      "description": "Ancienne école coranique agrandie et redécorée en 1564-1565 par le sultan saadien Abdallah el-Ghalib. Elle comptait 132 chambres d'étudiants.",
+      "address": null,
+      "latitude": 31.63199,
+      "longitude": -7.98625,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q1560540",
+          "url": "https://www.wikidata.org/wiki/Q1560540"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/M%C3%A9dersa_Ben_Youssef"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "r1770461",
+          "url": "https://www.openstreetmap.org/relation/1770461"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "r1770461",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 24
+      }
+    },
+    {
+      "key": "q1395431",
+      "destination": "marrakech",
+      "name": "Jardin Majorelle",
+      "description": "Jardin botanique créé en 1931 par le peintre Jacques Majorelle, avec une villa Art déco et le musée de l'Histoire des Berbères. Il appartient à la Fondation Jardin Majorelle.",
+      "address": null,
+      "latitude": 31.64137,
+      "longitude": -8.00292,
+      "activityCategory": "NATURE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q1395431",
+          "url": "https://www.wikidata.org/wiki/Q1395431"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Jardin_Majorelle"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "w41922120",
+          "url": "https://www.openstreetmap.org/way/41922120"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w41922120",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 15
+      }
+    },
+    {
+      "key": "q772975",
+      "destination": "tanger",
+      "name": "Cap Spartel",
+      "description": "Promontoire situé à l'entrée sud du détroit de Gibraltar, à 14 km à l'ouest de Tanger, là où se rejoignent la Méditerranée et l'Atlantique.",
+      "address": null,
+      "latitude": 35.79153,
+      "longitude": -5.92567,
+      "activityCategory": "NATURE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q772975",
+          "url": "https://www.wikidata.org/wiki/Q772975"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Cap_Spartel"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n5849091714",
+          "url": "https://www.openstreetmap.org/node/5849091714"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n5849091714",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 2030
+      }
+    },
+    {
+      "key": "q12244393",
+      "destination": "tanger",
+      "name": "Grottes d'Hercule",
+      "description": "Cavernes naturelles situées à 14 km à l'ouest de Tanger, à l'entrée atlantique du détroit de Gibraltar, associées par la tradition au mythe d'Hercule.",
+      "address": null,
+      "latitude": 35.75981,
+      "longitude": -5.93914,
+      "activityCategory": "NATURE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q12244393",
+          "url": "https://www.wikidata.org/wiki/Q12244393"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Grottes_d'Hercule_(Tanger)"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n5745778041",
+          "url": "https://www.openstreetmap.org/node/5745778041"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n5745778041",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 52
+      }
+    },
+    {
+      "key": "q3330628",
+      "destination": "tanger",
+      "name": "Musée de la Kasbah",
+      "description": "Musée archéologique et ethnographique des cultures méditerranéennes, installé dans un palais de la Kasbah construit entre 1684 et 1740.",
+      "address": null,
+      "latitude": 35.78833,
+      "longitude": -5.81254,
+      "activityCategory": "MUSEUM",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q3330628",
+          "url": "https://www.wikidata.org/wiki/Q3330628"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Mus%C3%A9e_d'Al_Kasbah"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n8851322561",
+          "url": "https://www.openstreetmap.org/node/8851322561"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n8851322561",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 23
+      }
+    },
+    {
+      "key": "q468574",
+      "destination": "tanger",
+      "name": "Légation américaine de Tanger",
+      "description": "Bâtiment de la médina, première propriété publique américaine hors des États-Unis. Il abrite aujourd'hui un centre culturel, un musée et une bibliothèque de recherche.",
+      "address": "8 Rue Amerique",
+      "latitude": 35.78386,
+      "longitude": -5.81088,
+      "activityCategory": "MUSEUM",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q468574",
+          "url": "https://www.wikidata.org/wiki/Q468574"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/L%C3%A9gation_am%C3%A9ricaine_de_Tanger"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n2328215993",
+          "url": "https://www.openstreetmap.org/node/2328215993"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n2328215993",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 0
+      }
+    },
+    {
+      "key": "q58976341",
+      "destination": "chefchaouen",
+      "name": "Médina de Chefchaouen",
+      "description": "Centre historique de Chefchaouen, connu pour ses façades bleues et blanches, inscrit au patrimoine culturel du Maroc.",
+      "address": null,
+      "latitude": 35.169409,
+      "longitude": -5.260049,
+      "activityCategory": "CULTURAL_SITE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q58976341",
+          "url": "https://www.wikidata.org/wiki/Q58976341"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q58976341",
+        "match": null,
+        "wikidataDistanceMeters": 0
+      }
+    },
+    {
+      "key": "q58975694",
+      "destination": "chefchaouen",
+      "name": "Kasbah de Chefchaouen",
+      "description": "Citadelle historique restaurée à plusieurs reprises, tour à tour résidence de gouverneurs, arsenal et prison. Elle abrite aujourd'hui un musée.",
+      "address": null,
+      "latitude": 35.16862,
+      "longitude": -5.26177,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q58975694",
+          "url": "https://www.wikidata.org/wiki/Q58975694"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Kasbah_de_Chefchaouen"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "w379559177",
+          "url": "https://www.openstreetmap.org/way/379559177"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w379559177",
+        "match": "nom",
+        "wikidataDistanceMeters": 25
+      }
+    },
+    {
+      "key": "q11858823",
+      "destination": "essaouira",
+      "name": "Médina d'Essaouira",
+      "description": "Centre historique fortifié d'Essaouira (ancienne Mogador), sur la côte atlantique, inscrit au patrimoine mondial de l'UNESCO depuis 2001.",
+      "address": null,
+      "latitude": 31.51441,
+      "longitude": -9.768904,
+      "activityCategory": "CULTURAL_SITE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q11858823",
+          "url": "https://www.wikidata.org/wiki/Q11858823"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/M%C3%A9dina_d'Essaouira"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q11858823",
+        "match": null,
+        "wikidataDistanceMeters": 0
+      }
+    },
+    {
+      "key": "q21619233",
+      "destination": "essaouira",
+      "name": "Sqala de la Kasbah",
+      "description": "Plate-forme d'artillerie du XVIIIe siècle le long de l'océan, dans la kasbah, l'une des principales fortifications d'Essaouira.",
+      "address": null,
+      "latitude": 31.51446,
+      "longitude": -9.77234,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q21619233",
+          "url": "https://www.wikidata.org/wiki/Q21619233"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Sqala_de_la_Kasbah"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "r1669715",
+          "url": "https://www.openstreetmap.org/relation/1669715"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "r1669715",
+        "match": "nom",
+        "wikidataDistanceMeters": 103
+      }
+    },
+    {
+      "key": "q21619234",
+      "destination": "essaouira",
+      "name": "Sqala du Port",
+      "description": "Plate-forme d'artillerie du XVIIIe siècle située dans le port d'Essaouira, l'une des principales fortifications de la ville.",
+      "address": null,
+      "latitude": 31.50994,
+      "longitude": -9.77369,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q21619234",
+          "url": "https://www.wikidata.org/wiki/Q21619234"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Sqala_du_Port"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "r1669716",
+          "url": "https://www.openstreetmap.org/relation/1669716"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "r1669716",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 66
+      }
+    },
+    {
+      "key": "q2065708",
+      "destination": "agadir",
+      "name": "Agadir Oufella",
+      "description": "Kasbah d'Agadir : forteresse historique au sommet d'une colline de plus de 236 m, au nord de la ville près du port, en grande partie endommagée par le tremblement de terre de 1960.",
+      "address": null,
+      "latitude": 30.42974,
+      "longitude": -9.62476,
+      "activityCategory": "CULTURAL_SITE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q2065708",
+          "url": "https://www.wikidata.org/wiki/Q2065708"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Agadir_Oufella"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n2159594484",
+          "url": "https://www.openstreetmap.org/node/2159594484"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n2159594484",
+        "match": "nom",
+        "wikidataDistanceMeters": 66
+      }
+    },
+    {
+      "key": "q16593169",
+      "destination": "ouarzazate",
+      "name": "Kasbah de Taourirt",
+      "description": "Ensemble en pisé de l'est de Ouarzazate formé de la kasbah de Taourirt et du ksar contigu, qui a constitué le noyau primitif de la ville.",
+      "address": null,
+      "latitude": 30.92012,
+      "longitude": -6.89943,
+      "activityCategory": "CULTURAL_SITE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q16593169",
+          "url": "https://www.wikidata.org/wiki/Q16593169"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Ksar_Taourirt"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n621322550",
+          "url": "https://www.openstreetmap.org/node/621322550"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n621322550",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 1
+      }
+    },
+    {
+      "key": "q309436",
+      "destination": "ouarzazate",
+      "name": "Ksar d'Aït-ben-Haddou",
+      "description": "Ksar de la province de Ouarzazate, à une trentaine de kilomètres de la ville, inscrit au patrimoine mondial de l'UNESCO.",
+      "address": null,
+      "latitude": 31.04515,
+      "longitude": -7.13097,
+      "activityCategory": "CULTURAL_SITE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q309436",
+          "url": "https://www.wikidata.org/wiki/Q309436"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Ksar_d'A%C3%AFt-ben-Haddou"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n365060850",
+          "url": "https://www.openstreetmap.org/node/365060850"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n365060850",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 584
+      }
+    },
+    {
+      "key": "q3193671",
+      "destination": "ouarzazate",
+      "name": "Kasbah de Tifoultoute",
+      "description": "Kasbah dressée sur un éperon rocheux dominant la vallée de l'oued Ouarzazate, à huit kilomètres à l'ouest de la ville. Elle a appartenu à la famille du pacha Thami El Glaoui.",
+      "address": null,
+      "latitude": 30.9266,
+      "longitude": -6.99042,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q3193671",
+          "url": "https://www.wikidata.org/wiki/Q3193671"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Kasbah_de_Tifoultoute"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n439251201",
+          "url": "https://www.openstreetmap.org/node/439251201"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n439251201",
+        "match": "nom",
+        "wikidataDistanceMeters": 25
+      }
+    },
+    {
+      "key": "q757166",
+      "destination": "ouarzazate",
+      "name": "Studios Atlas",
+      "description": "Studios de cinéma créés en 1983 à Ouarzazate.",
+      "address": null,
+      "latitude": 30.94178,
+      "longitude": -6.96691,
+      "activityCategory": "CULTURAL_SITE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q757166",
+          "url": "https://www.wikidata.org/wiki/Q757166"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Studios_Atlas"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n318771709",
+          "url": "https://www.openstreetmap.org/node/318771709"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n318771709",
+        "match": "wikidata",
+        "wikidataDistanceMeters": null
+      }
+    },
+    {
+      "key": "q1438561",
+      "destination": "ifrane",
+      "name": "Parc national d'Ifrane",
+      "description": "Parc national du Moyen Atlas de plus de 500 km², qui abrite notamment une grande forêt de cèdres et plusieurs lacs (Daït Aoua, Daït Ifrah…). Il fait partie de la réserve de biosphère des Cèdres de l'Atlas.",
+      "address": null,
+      "latitude": 33.431756,
+      "longitude": -5.130161,
+      "activityCategory": "NATURE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q1438561",
+          "url": "https://www.wikidata.org/wiki/Q1438561"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Parc_national_d'Ifrane"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q1438561",
+        "match": null,
+        "wikidataDistanceMeters": 0
+      }
+    },
+    {
+      "key": "q3214831",
+      "destination": "ifrane",
+      "name": "Lac Daït Aoua",
+      "description": "Lac du Moyen Atlas situé à 1 460 m d'altitude, compris dans le parc national d'Ifrane.",
+      "address": null,
+      "latitude": 33.65232,
+      "longitude": -5.02927,
+      "activityCategory": "NATURE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q3214831",
+          "url": "https://www.wikidata.org/wiki/Q3214831"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Da%C3%AFt_Aoua"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "r1371398",
+          "url": "https://www.openstreetmap.org/relation/1371398"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "r1371398",
+        "match": "nom",
+        "wikidataDistanceMeters": 1149
+      }
+    },
+    {
+      "key": "q3847588",
+      "destination": "tetouan",
+      "name": "Médina de Tétouan",
+      "description": "Ancienne ville de Tétouan aux maisons blanches et basses, animée par de nombreux artisans. Elle est inscrite au patrimoine mondial de l'UNESCO depuis 1997.",
+      "address": null,
+      "latitude": 35.57106,
+      "longitude": -5.36647,
+      "activityCategory": "CULTURAL_SITE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q3847588",
+          "url": "https://www.wikidata.org/wiki/Q3847588"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/M%C3%A9dina_de_T%C3%A9touan"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n4026734052",
+          "url": "https://www.openstreetmap.org/node/4026734052"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n4026734052",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 0
+      }
+    },
+    {
+      "key": "q16335733",
+      "destination": "tetouan",
+      "name": "Musée archéologique de Tétouan",
+      "description": "Musée inauguré en 1940, consacré à l'histoire du nord du Maroc de la Préhistoire à l'époque islamique, avec des pièces issues des fouilles de Tamuda et de Lixus.",
+      "address": null,
+      "latitude": 35.57064,
+      "longitude": -5.37067,
+      "activityCategory": "MUSEUM",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q16335733",
+          "url": "https://www.wikidata.org/wiki/Q16335733"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Mus%C3%A9e_arch%C3%A9ologique_de_T%C3%A9touan"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n2197267043",
+          "url": "https://www.openstreetmap.org/node/2197267043"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n2197267043",
+        "match": "nom",
+        "wikidataDistanceMeters": 6
+      }
+    },
+    {
+      "key": "q64956001",
+      "destination": "tetouan",
+      "name": "Musée Bab el Oqla",
+      "description": "Musée ethnographique installé depuis 1948 dans un bastion des années 1830, près de la porte Bab el Oqla. Ses collections présentent l'artisanat tétouanais : costumes, bijoux, instruments de musique.",
+      "address": null,
+      "latitude": 35.570297,
+      "longitude": -5.363957,
+      "activityCategory": "MUSEUM",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q64956001",
+          "url": "https://www.wikidata.org/wiki/Q64956001"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Mus%C3%A9e_Bab_el_Oqla"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q64956001",
+        "match": null,
+        "wikidataDistanceMeters": 0
+      }
+    },
+    {
+      "key": "q555360",
+      "destination": "el-jadida",
+      "name": "Cité portugaise de Mazagan",
+      "description": "Cité fortifiée édifiée par les Portugais au début du XVIe siècle et reprise par les Marocains en 1769, exemple précoce de l'architecture militaire de la Renaissance. Inscrite au patrimoine mondial de l'UNESCO depuis 2004.",
+      "address": null,
+      "latitude": 33.2568,
+      "longitude": -8.50233,
+      "activityCategory": "CULTURAL_SITE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q555360",
+          "url": "https://www.wikidata.org/wiki/Q555360"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Mazagan"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n11812383595",
+          "url": "https://www.openstreetmap.org/node/11812383595"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n11812383595",
+        "match": "nom",
+        "wikidataDistanceMeters": 30
+      }
+    },
+    {
+      "key": "q57451444",
+      "destination": "el-jadida",
+      "name": "Citerne portugaise",
+      "description": "Citerne de la cité portugaise d'El Jadida, l'un des édifices portugais encore visibles, comprise dans le site inscrit au patrimoine mondial de l'UNESCO.",
+      "address": null,
+      "latitude": 33.25656,
+      "longitude": -8.50248,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q57451444",
+          "url": "https://www.wikidata.org/wiki/Q57451444"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n7098821585",
+          "url": "https://www.openstreetmap.org/node/7098821585"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n7098821585",
+        "match": "nom",
+        "wikidataDistanceMeters": 31
+      }
+    },
+    {
+      "key": "q58976279",
+      "destination": "oujda",
+      "name": "Médina d'Oujda",
+      "description": "Centre historique d'Oujda, inscrit au patrimoine culturel du Maroc.",
+      "address": null,
+      "latitude": 34.67998,
+      "longitude": -1.91369,
+      "activityCategory": "CULTURAL_SITE",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q58976279",
+          "url": "https://www.wikidata.org/wiki/Q58976279"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "w291302332",
+          "url": "https://www.openstreetmap.org/way/291302332"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "w291302332",
+        "match": "nom",
+        "wikidataDistanceMeters": null
+      }
+    },
+    {
+      "key": "q91923851",
+      "destination": "oujda",
+      "name": "Grande mosquée d'Oujda",
+      "description": "Principale mosquée historique d'Oujda, fondée en 1296 par le sultan mérinide Abu Ya'qub Yusuf.",
+      "address": null,
+      "latitude": 34.679167,
+      "longitude": -1.913056,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q91923851",
+          "url": "https://www.wikidata.org/wiki/Q91923851"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Grande_mosqu%C3%A9e_d'Oujda"
+        }
+      ],
+      "coordinates": {
+        "source": "wikidata",
+        "reference": "Q91923851",
+        "match": null,
+        "wikidataDistanceMeters": 0
+      }
+    },
+    {
+      "key": "q63901488",
+      "destination": "oujda",
+      "name": "Bab Sidi Abdelouahab",
+      "description": "Porte historique de la médina d'Oujda, inscrite au patrimoine culturel du Maroc.",
+      "address": null,
+      "latitude": 34.67992,
+      "longitude": -1.91006,
+      "activityCategory": "MONUMENT",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q63901488",
+          "url": "https://www.wikidata.org/wiki/Q63901488"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n5793428757",
+          "url": "https://www.openstreetmap.org/node/5793428757"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n5793428757",
+        "match": "nom",
+        "wikidataDistanceMeters": 10
+      }
+    }
+  ],
+  "restaurants": [
+    {
+      "key": "n2119486596",
+      "destination": "casablanca",
+      "name": "Rick's Café",
+      "description": "Restaurant, bar et café ouvert en 2004, conçu pour recréer le bar du film Casablanca (1942).",
+      "address": "248 Boulevard Sour Jdid",
+      "latitude": 33.605,
+      "longitude": -7.62041,
+      "cuisine": "méditerranéenne",
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q5857561",
+          "url": "https://www.wikidata.org/wiki/Q5857561"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Rick's_Caf%C3%A9"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n2119486596",
+          "url": "https://www.openstreetmap.org/node/2119486596"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n2119486596",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 26
+      }
+    },
+    {
+      "key": "n516618742",
+      "destination": "casablanca",
+      "name": "La Sqala",
+      "description": "Restaurant de cuisine marocaine, boulevard des Almohades à Casablanca.",
+      "address": "Boulevard des Almohades",
+      "latitude": 33.60285,
+      "longitude": -7.61921,
+      "cuisine": "marocaine",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n516618742",
+          "url": "https://www.openstreetmap.org/node/516618742"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n516618742",
+        "match": "nom",
+        "wikidataDistanceMeters": null
+      }
+    },
+    {
+      "key": "n3980689783",
+      "destination": "rabat",
+      "name": "Le Dhow",
+      "description": "Restaurant de Rabat, près de la kasbah des Oudayas.",
+      "address": null,
+      "latitude": 34.02902,
+      "longitude": -6.83242,
+      "cuisine": null,
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n3980689783",
+          "url": "https://www.openstreetmap.org/node/3980689783"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n3980689783",
+        "match": "nom",
+        "wikidataDistanceMeters": null
+      }
+    },
+    {
+      "key": "n1153033252",
+      "destination": "rabat",
+      "name": "Dar Naji",
+      "description": "Restaurant de cuisine régionale marocaine, rue Jazirat Al Arab à Rabat.",
+      "address": "Rue Jazirat Al Arab",
+      "latitude": 34.02183,
+      "longitude": -6.84193,
+      "cuisine": "régionale",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n1153033252",
+          "url": "https://www.openstreetmap.org/node/1153033252"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n1153033252",
+        "match": "nom",
+        "wikidataDistanceMeters": null
+      }
+    },
+    {
+      "key": "n2237379907",
+      "destination": "fes",
+      "name": "Café Clock",
+      "description": "Café-restaurant de la médina de Fès, près de Bab Boujloud.",
+      "address": "7 Derb Magana",
+      "latitude": 34.06234,
+      "longitude": -4.98331,
+      "cuisine": "marocaine, burgers",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n2237379907",
+          "url": "https://www.openstreetmap.org/node/2237379907"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n2237379907",
+        "match": "nom",
+        "wikidataDistanceMeters": null
+      }
+    },
+    {
+      "key": "n4821411021",
+      "destination": "fes",
+      "name": "The Ruined Garden",
+      "description": "Restaurant de cuisine régionale installé dans la médina de Fès.",
+      "address": "15 Derb Idrissi",
+      "latitude": 34.0621,
+      "longitude": -4.97746,
+      "cuisine": "régionale",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n4821411021",
+          "url": "https://www.openstreetmap.org/node/4821411021"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n4821411021",
+        "match": "nom",
+        "wikidataDistanceMeters": null
+      }
+    },
+    {
+      "key": "n4565739715",
+      "destination": "marrakech",
+      "name": "Nomad",
+      "description": "Restaurant de la médina de Marrakech.",
+      "address": "1 Derb Aarjane",
+      "latitude": 31.62868,
+      "longitude": -7.98744,
+      "cuisine": null,
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n4565739715",
+          "url": "https://www.openstreetmap.org/node/4565739715"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n4565739715",
+        "match": "nom",
+        "wikidataDistanceMeters": null
+      }
+    },
+    {
+      "key": "n4694974090",
+      "destination": "marrakech",
+      "name": "Le Jardin",
+      "description": "Restaurant de cuisine méditerranéenne et marocaine dans la médina de Marrakech.",
+      "address": null,
+      "latitude": 31.63208,
+      "longitude": -7.98866,
+      "cuisine": "méditerranéenne, marocaine",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n4694974090",
+          "url": "https://www.openstreetmap.org/node/4694974090"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n4694974090",
+        "match": "nom",
+        "wikidataDistanceMeters": null
+      }
+    },
+    {
+      "key": "n2779132642",
+      "destination": "marrakech",
+      "name": "Dar Yacout",
+      "description": "Restaurant de la médina de Marrakech.",
+      "address": "79 Derb Sidi Ahmed Soussi",
+      "latitude": 31.63657,
+      "longitude": -7.99348,
+      "cuisine": null,
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n2779132642",
+          "url": "https://www.openstreetmap.org/node/2779132642"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n2779132642",
+        "match": "nom",
+        "wikidataDistanceMeters": null
+      }
+    },
+    {
+      "key": "n2856148906",
+      "destination": "tanger",
+      "name": "Café Hafa",
+      "description": "Café ouvert en 1921 au sommet d'une falaise surplombant la baie de Tanger, fréquenté par de nombreux écrivains et chanteurs.",
+      "address": null,
+      "latitude": 35.7914,
+      "longitude": -5.82198,
+      "cuisine": null,
+      "sources": [
+        {
+          "type": "wikidata",
+          "id": "Q5017239",
+          "url": "https://www.wikidata.org/wiki/Q5017239"
+        },
+        {
+          "type": "wikipedia",
+          "url": "https://fr.wikipedia.org/wiki/Caf%C3%A9_Hafa"
+        },
+        {
+          "type": "openstreetmap",
+          "id": "n2856148906",
+          "url": "https://www.openstreetmap.org/node/2856148906"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n2856148906",
+        "match": "wikidata",
+        "wikidataDistanceMeters": 20
+      }
+    },
+    {
+      "key": "n3689035758",
+      "destination": "tanger",
+      "name": "El Morocco Club",
+      "description": "Restaurant de cuisine marocaine et italienne, place du Tabor à Tanger.",
+      "address": "Place du Tabor",
+      "latitude": 35.78879,
+      "longitude": -5.81449,
+      "cuisine": "marocaine, italienne",
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n3689035758",
+          "url": "https://www.openstreetmap.org/node/3689035758"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n3689035758",
+        "match": "nom",
+        "wikidataDistanceMeters": null
+      }
+    },
+    {
+      "key": "n10117018717",
+      "destination": "essaouira",
+      "name": "Taros",
+      "description": "Restaurant de la médina d'Essaouira, place Moulay Hassan.",
+      "address": "Place Moulay Hassan",
+      "latitude": 31.51224,
+      "longitude": -9.77215,
+      "cuisine": null,
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n10117018717",
+          "url": "https://www.openstreetmap.org/node/10117018717"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n10117018717",
+        "match": "nom",
+        "wikidataDistanceMeters": null
+      }
+    },
+    {
+      "key": "n12806118720",
+      "destination": "chefchaouen",
+      "name": "Bab Ssour",
+      "description": "Restaurant de la médina de Chefchaouen.",
+      "address": null,
+      "latitude": 35.16721,
+      "longitude": -5.26351,
+      "cuisine": null,
+      "sources": [
+        {
+          "type": "openstreetmap",
+          "id": "n12806118720",
+          "url": "https://www.openstreetmap.org/node/12806118720"
+        }
+      ],
+      "coordinates": {
+        "source": "openstreetmap",
+        "reference": "n12806118720",
+        "match": "nom",
+        "wikidataDistanceMeters": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,1613 @@
+{
+  "format": "moroccotravel-listing-photos/1",
+  "collectedOn": "2026-12-25",
+  "source": "Wikimedia Commons (66 photos, metadonnees relues par l'API Commons le 2026-12-25) et Flickr (5 photos, licence et auteur relus par l'oEmbed Flickr le 2026-12-25) ; chaque photo verifiee visuellement",
+  "rules": {
+    "imageUrl": "Wikimedia : miniature 1280 px (thumb.wikimedia.org, ou upload.wikimedia.org si l'original fait 1280 px) ; Flickr : taille 1024 px (live.staticflickr.com, suffixe _b), lien direct non modifie ; aucun fichier copie",
+    "attribution": "auteur, licence, lien de licence et page source (Commons ou Flickr) affiches par le frontend (frontend/src/app/features/catalog/shared/listing-photo-credits.ts)",
+    "licenses": "CC BY, CC BY-SA ou CC0 uniquement ; aucune photo Google ni sans licence verifiable",
+    "update": "imageUrl renseigne uniquement si vide ; tous les autres champs de l'activite ou du restaurant conserves",
+    "excluded": "aucune fiche publiee sans photo : quand aucune photo libre du lieu n'existe, une photo representative de sa ville, de ses environs ou de son type de cuisine ou d'activite est utilisee, marquee representative et annoncee comme photo d'illustration",
+    "nonCommercial": "CC BY-NC acceptee uniquement parce que le projet est academique et non commercial (champ nonCommercialOnly) : Bab Ssour et Eglise du Sacre-Coeur",
+    "representative": "representative: true = photo d'illustration (ville, environs, cuisine ou activite), pas le lieu lui-meme ; le frontend affiche \"Photo d'illustration\" dans le credit"
+  },
+  "photos": [
+    {
+      "type": "ACTIVITY",
+      "name": "Agadir Oufella",
+      "destination": {
+        "name": "Agadir",
+        "city": "Agadir"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Agadir_ruines_Kasbah_0001.JPG/1280px-Agadir_ruines_Kasbah_0001.JPG",
+      "description": "Les remparts en ruine de la kasbah d'Agadir Oufella",
+      "author": "Daniel*D",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Agadir_ruines_Kasbah_0001.JPG",
+      "file": "File:Agadir ruines Kasbah 0001.JPG",
+      "original": {
+        "width": 2272,
+        "height": 1704
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Mosquée Hassan II",
+      "destination": {
+        "name": "Casablanca",
+        "city": "Casablanca"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Sunshine_on_mosque_Hassan_II_in_Casablanca%2C_Morocco_-_Flickr_-_Milamber%27s_portfolio.jpg/1280px-Sunshine_on_mosque_Hassan_II_in_Casablanca%2C_Morocco_-_Flickr_-_Milamber%27s_portfolio.jpg",
+      "description": "La mosquée Hassan II au lever du soleil",
+      "author": "Milamber's portfolio",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunshine_on_mosque_Hassan_II_in_Casablanca,_Morocco_-_Flickr_-_Milamber%27s_portfolio.jpg",
+      "file": "File:Sunshine on mosque Hassan II in Casablanca, Morocco - Flickr - Milamber's portfolio.jpg",
+      "original": {
+        "width": 3008,
+        "height": 2000
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 851
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Musée du Judaïsme marocain",
+      "destination": {
+        "name": "Casablanca",
+        "city": "Casablanca"
+      },
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/98/Jewish_Museum_of_Casablanca_Morocco.jpg",
+      "description": "Une vitrine d'objets du musée du Judaïsme marocain",
+      "author": "dlisbona",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jewish_Museum_of_Casablanca_Morocco.jpg",
+      "file": "File:Jewish Museum of Casablanca Morocco.jpg",
+      "original": {
+        "width": 1280,
+        "height": 960
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Parc de la Ligue arabe",
+      "destination": {
+        "name": "Casablanca",
+        "city": "Casablanca"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Parc_de_la_Ligue_Arabe_Avenue.JPG/1280px-Parc_de_la_Ligue_Arabe_Avenue.JPG",
+      "description": "Une allée bordée de palmiers dans le parc de la Ligue arabe",
+      "author": "Abdul-Jawad Elhusuni (عبدالجواد الحسوني)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Parc_de_la_Ligue_Arabe_Avenue.JPG",
+      "file": "File:Parc de la Ligue Arabe Avenue.JPG",
+      "original": {
+        "width": 3264,
+        "height": 2448
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Kasbah de Chefchaouen",
+      "destination": {
+        "name": "Chefchaouen",
+        "city": "Chefchaouen"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Kasbah-de-chefchaouen-in-chefchaouen-morocco.jpg/1280px-Kasbah-de-chefchaouen-in-chefchaouen-morocco.jpg",
+      "description": "Les murailles ocre de la kasbah sur la place Outa el-Hammam",
+      "author": "Badr Rachadi",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kasbah-de-chefchaouen-in-chefchaouen-morocco.jpg",
+      "file": "File:Kasbah-de-chefchaouen-in-chefchaouen-morocco.jpg",
+      "original": {
+        "width": 6048,
+        "height": 4024
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 852
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Médina de Chefchaouen",
+      "destination": {
+        "name": "Chefchaouen",
+        "city": "Chefchaouen"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Street_in_the_city_of_Chefchaouen_37878.jpg/1280px-Street_in_the_city_of_Chefchaouen_37878.jpg",
+      "description": "Une ruelle bleue de la médina de Chefchaouen",
+      "author": "Buiobuione",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Street_in_the_city_of_Chefchaouen_37878.jpg",
+      "file": "File:Street in the city of Chefchaouen 37878.jpg",
+      "original": {
+        "width": 5938,
+        "height": 3959
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 853
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Cité portugaise de Mazagan",
+      "destination": {
+        "name": "El Jadida",
+        "city": "El Jadida"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Forteresse_Jadida_03.JPG/1280px-Forteresse_Jadida_03.JPG",
+      "description": "Les remparts de la cité portugaise au bord de l'océan",
+      "author": "M. Rais",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Forteresse_Jadida_03.JPG",
+      "file": "File:Forteresse Jadida 03.JPG",
+      "original": {
+        "width": 3872,
+        "height": 2592
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 857
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Citerne portugaise",
+      "destination": {
+        "name": "El Jadida",
+        "city": "El Jadida"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/La_Citerne_portugaise.jpg/1280px-La_Citerne_portugaise.jpg",
+      "description": "Les voûtes de la citerne portugaise qui se reflètent dans l'eau",
+      "author": "Guilandre",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:La_Citerne_portugaise.jpg",
+      "file": "File:La Citerne portugaise.jpg",
+      "original": {
+        "width": 4608,
+        "height": 3456
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Médina d'Essaouira",
+      "destination": {
+        "name": "Essaouira",
+        "city": "Essaouira"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/M%C3%A9dina_d%27Essaouira_%28ancienne_Mogador%29_8.jpg/1280px-M%C3%A9dina_d%27Essaouira_%28ancienne_Mogador%29_8.jpg",
+      "description": "Une porte de la médina d'Essaouira entre murs blancs et volets bleus",
+      "author": "Mounir Neddi",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:M%C3%A9dina_d%27Essaouira_(ancienne_Mogador)_8.jpg",
+      "file": "File:Médina d'Essaouira (ancienne Mogador) 8.jpg",
+      "original": {
+        "width": 5184,
+        "height": 3456
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 853
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Sqala de la Kasbah",
+      "destination": {
+        "name": "Essaouira",
+        "city": "Essaouira"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Skala_de_Ville.jpg/1280px-Skala_de_Ville.jpg",
+      "description": "Les canons alignés sur la Sqala de la Kasbah face à l'océan",
+      "author": "Jerzy Strzelecki",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Skala_de_Ville.jpg",
+      "file": "File:Skala de Ville.jpg",
+      "original": {
+        "width": 5341,
+        "height": 3561
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 853
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Sqala du Port",
+      "destination": {
+        "name": "Essaouira",
+        "city": "Essaouira"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Skala_du_Port_%28js%29.jpg/1280px-Skala_du_Port_%28js%29.jpg",
+      "description": "La tour de la Sqala du Port et ses remparts",
+      "author": "Jerzy Strzelecki",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Skala_du_Port_(js).jpg",
+      "file": "File:Skala du Port (js).jpg",
+      "original": {
+        "width": 5585,
+        "height": 3667
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 840
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Al Quaraouiyine",
+      "destination": {
+        "name": "Fès",
+        "city": "Fès"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Qarawiyyin_Mosque_DSCF4227.jpg/1280px-Qarawiyyin_Mosque_DSCF4227.jpg",
+      "description": "Les toits de tuiles vertes de la mosquée Al Quaraouiyine",
+      "author": "R Prazeres",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Qarawiyyin_Mosque_DSCF4227.jpg",
+      "file": "File:Qarawiyyin Mosque DSCF4227.jpg",
+      "original": {
+        "width": 4000,
+        "height": 2810
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 899
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Bab Boujloud",
+      "destination": {
+        "name": "Fès",
+        "city": "Fès"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Fes_Bab_Bou_Jeloud_2011.jpg/1280px-Fes_Bab_Bou_Jeloud_2011.jpg",
+      "description": "La porte Bab Boujloud et ses faïences bleues",
+      "author": "Bjørn Christian Tørrissen",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fes_Bab_Bou_Jeloud_2011.jpg",
+      "file": "File:Fes Bab Bou Jeloud 2011.jpg",
+      "original": {
+        "width": 3088,
+        "height": 2468
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 1023
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Fondouk Nejjarine",
+      "destination": {
+        "name": "Fès",
+        "city": "Fès"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Fondouk_el-Nejjarine_%28Old_name-_Fes_%285364129707%29%29.jpg/1280px-Fondouk_el-Nejjarine_%28Old_name-_Fes_%285364129707%29%29.jpg",
+      "description": "Les galeries en bois sculpté du fondouk Nejjarine",
+      "author": "Michal Osmenda from Brussels, Belgium",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fondouk_el-Nejjarine_(Old_name-_Fes_(5364129707)).jpg",
+      "file": "File:Fondouk el-Nejjarine (Old name- Fes (5364129707)).jpg",
+      "original": {
+        "width": 4288,
+        "height": 2848
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 850
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Médersa Attarine",
+      "destination": {
+        "name": "Fès",
+        "city": "Fès"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Al-Attarine_Madrasa_IMG_5566_%2818311710805%29.jpg/1280px-Al-Attarine_Madrasa_IMG_5566_%2818311710805%29.jpg",
+      "description": "La cour de la médersa Attarine et ses façades sculptées",
+      "author": "tinman6",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Al-Attarine_Madrasa_IMG_5566_(18311710805).jpg",
+      "file": "File:Al-Attarine Madrasa IMG 5566 (18311710805).jpg",
+      "original": {
+        "width": 5472,
+        "height": 3648
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 853
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Médersa Bou Inania",
+      "destination": {
+        "name": "Fès",
+        "city": "Fès"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Bou_Inania_Madrasa_2011.jpg/1280px-Bou_Inania_Madrasa_2011.jpg",
+      "description": "La cour de la médersa Bou Inania",
+      "author": "Bjørn Christian Tørrissen",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bou_Inania_Madrasa_2011.jpg",
+      "file": "File:Bou Inania Madrasa 2011.jpg",
+      "original": {
+        "width": 3456,
+        "height": 2592
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Médina de Fès",
+      "destination": {
+        "name": "Fès",
+        "city": "Fès"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/%22Einer_der_lebendigsten_M%C3%A4rkte_der_Welt%22._06.jpg/1280px-%22Einer_der_lebendigsten_M%C3%A4rkte_der_Welt%22._06.jpg",
+      "description": "Une rue commerçante de la médina de Fès",
+      "author": "Holger Uwe Schmitt",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%22Einer_der_lebendigsten_M%C3%A4rkte_der_Welt%22._06.jpg",
+      "file": "File:\"Einer der lebendigsten Märkte der Welt\". 06.jpg",
+      "original": {
+        "width": 5906,
+        "height": 3938
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 853
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Tannerie Chouara",
+      "destination": {
+        "name": "Fès",
+        "city": "Fès"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Leather_tanning%2C_Fes.jpg/1280px-Leather_tanning%2C_Fes.jpg",
+      "description": "Les cuves de teinture de la tannerie Chouara",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Leather_tanning,_Fes.jpg",
+      "file": "File:Leather tanning, Fes.jpg",
+      "original": {
+        "width": 2288,
+        "height": 1712
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 958
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Lac Daït Aoua",
+      "destination": {
+        "name": "Ifrane",
+        "city": "Ifrane"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Dait_Aoua%2C_Morocco..jpg/1280px-Dait_Aoua%2C_Morocco..jpg",
+      "description": "Le lac Daït Aoua entouré de collines",
+      "author": "GuHKS",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dait_Aoua,_Morocco..jpg",
+      "file": "File:Dait Aoua, Morocco..jpg",
+      "original": {
+        "width": 1600,
+        "height": 900
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Jardin Majorelle",
+      "destination": {
+        "name": "Marrakech",
+        "city": "Marrakech"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Le_jardin_des_majorelle_16.JPG/1280px-Le_jardin_des_majorelle_16.JPG",
+      "description": "La villa bleue du jardin Majorelle entre cactus et palmiers",
+      "author": "Viault",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Le_jardin_des_majorelle_16.JPG",
+      "file": "File:Le jardin des majorelle 16.JPG",
+      "original": {
+        "width": 3216,
+        "height": 2136
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 850
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Médersa Ben Youssef",
+      "destination": {
+        "name": "Marrakech",
+        "city": "Marrakech"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Medersa-Ben-Youssef-01.jpg/1280px-Medersa-Ben-Youssef-01.jpg",
+      "description": "Le bassin de la cour de la médersa Ben Youssef",
+      "author": "Lundeux",
+      "license": "CC BY-SA 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Medersa-Ben-Youssef-01.jpg",
+      "file": "File:Medersa-Ben-Youssef-01.jpg",
+      "original": {
+        "width": 2048,
+        "height": 1536
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Mosquée Koutoubia",
+      "destination": {
+        "name": "Marrakech",
+        "city": "Marrakech"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Mosqu%C3%A9e_de_la_Koutoubia_-_marakesh.jpg/1280px-Mosqu%C3%A9e_de_la_Koutoubia_-_marakesh.jpg",
+      "description": "Le minaret de la Koutoubia",
+      "author": "Baca12",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mosqu%C3%A9e_de_la_Koutoubia_-_marakesh.jpg",
+      "file": "File:Mosquée de la Koutoubia - marakesh.jpg",
+      "original": {
+        "width": 3648,
+        "height": 2736
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Palais de la Bahia",
+      "destination": {
+        "name": "Marrakech",
+        "city": "Marrakech"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Bahia_Palace_large_court.jpg/1280px-Bahia_Palace_large_court.jpg",
+      "description": "La grande cour du palais de la Bahia",
+      "author": "Val Traveler",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bahia_Palace_large_court.jpg",
+      "file": "File:Bahia Palace large court.jpg",
+      "original": {
+        "width": 4873,
+        "height": 3253
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 854
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Palais El Badi",
+      "destination": {
+        "name": "Marrakech",
+        "city": "Marrakech"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Badi%2C_pal%C3%A1c%2C_Marr%C3%A1ke%C5%A1%2C_2025_%2810%29.jpg/1280px-Badi%2C_pal%C3%A1c%2C_Marr%C3%A1ke%C5%A1%2C_2025_%2810%29.jpg",
+      "description": "Les murailles et les orangers du palais El Badi",
+      "author": "Draceane",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Badi,_pal%C3%A1c,_Marr%C3%A1ke%C5%A1,_2025_(10).jpg",
+      "file": "File:Badi, palác, Marrákeš, 2025 (10).jpg",
+      "original": {
+        "width": 6960,
+        "height": 4640
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 853
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Place Jemaa el-Fna",
+      "destination": {
+        "name": "Marrakech",
+        "city": "Marrakech"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/2016-01-07_17-46-58_ILCE-6000_DSC02311_%2845792448444%29.jpg/1280px-2016-01-07_17-46-58_ILCE-6000_DSC02311_%2845792448444%29.jpg",
+      "description": "La place Jemaa el-Fna vue d'en haut, avec ses étals",
+      "author": "Miguel Discart",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:2016-01-07_17-46-58_ILCE-6000_DSC02311_(45792448444).jpg",
+      "file": "File:2016-01-07 17-46-58 ILCE-6000 DSC02311 (45792448444).jpg",
+      "original": {
+        "width": 6000,
+        "height": 3376
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Tombeaux saadiens",
+      "destination": {
+        "name": "Marrakech",
+        "city": "Marrakech"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Innenhof_der_Saadier-Gr%C3%A4ber%2C_Marrakesch_-_panoramio.jpg/1280px-Innenhof_der_Saadier-Gr%C3%A4ber%2C_Marrakesch_-_panoramio.jpg",
+      "description": "Le jardin et les mausolées des tombeaux saadiens",
+      "author": "Martin Furtschegger",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Innenhof_der_Saadier-Gr%C3%A4ber,_Marrakesch_-_panoramio.jpg",
+      "file": "File:Innenhof der Saadier-Gräber, Marrakesch - panoramio.jpg",
+      "original": {
+        "width": 4000,
+        "height": 2248
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 719
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Bab Mansour",
+      "destination": {
+        "name": "Meknès",
+        "city": "Meknès"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Bab_Mansour_gate.jpg/1280px-Bab_Mansour_gate.jpg",
+      "description": "La porte monumentale Bab Mansour",
+      "author": "Jerzy Strzelecki",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bab_Mansour_gate.jpg",
+      "file": "File:Bab Mansour gate.jpg",
+      "original": {
+        "width": 3000,
+        "height": 1928
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 823
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Heri es-Souani",
+      "destination": {
+        "name": "Meknès",
+        "city": "Meknès"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Royal_stables%2C_Meknes.jpg/1280px-Royal_stables%2C_Meknes.jpg",
+      "description": "Les greniers voûtés de Heri es-Souani",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Royal_stables,_Meknes.jpg",
+      "file": "File:Royal stables, Meknes.jpg",
+      "original": {
+        "width": 2288,
+        "height": 1712
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 958
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Mausolée de Moulay Ismaïl",
+      "destination": {
+        "name": "Meknès",
+        "city": "Meknès"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/%D8%B6%D8%B1%D9%8A%D8%AD_%D8%A7%D9%84%D8%B3%D9%84%D8%B7%D8%A7%D9%86_%D8%A7%D9%84%D9%85%D9%88%D9%84%D9%89_%D8%A5%D8%B3%D9%85%D8%A7%D8%B9%D9%8A%D9%84.jpg/1280px-%D8%B6%D8%B1%D9%8A%D8%AD_%D8%A7%D9%84%D8%B3%D9%84%D8%B7%D8%A7%D9%86_%D8%A7%D9%84%D9%85%D9%88%D9%84%D9%89_%D8%A5%D8%B3%D9%85%D8%A7%D8%B9%D9%8A%D9%84.jpg",
+      "description": "La salle du tombeau de Moulay Ismaïl",
+      "author": "Sabora99",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D8%B6%D8%B1%D9%8A%D8%AD_%D8%A7%D9%84%D8%B3%D9%84%D8%B7%D8%A7%D9%86_%D8%A7%D9%84%D9%85%D9%88%D9%84%D9%89_%D8%A5%D8%B3%D9%85%D8%A7%D8%B9%D9%8A%D9%84.jpg",
+      "file": "File:ضريح السلطان المولى إسماعيل.jpg",
+      "original": {
+        "width": 8160,
+        "height": 6144
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 964
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Place Lahdim",
+      "destination": {
+        "name": "Meknès",
+        "city": "Meknès"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Place_hedim_DSCF5775.jpg/1280px-Place_hedim_DSCF5775.jpg",
+      "description": "La place Lahdim face à Bab Mansour",
+      "author": "Robert Prazeres",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Place_hedim_DSCF5775.jpg",
+      "file": "File:Place hedim DSCF5775.jpg",
+      "original": {
+        "width": 3000,
+        "height": 1748
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 746
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Site archéologique de Volubilis",
+      "destination": {
+        "name": "Meknès",
+        "city": "Meknès"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Volubilis_1990.jpg/1280px-Volubilis_1990.jpg",
+      "description": "Les colonnes romaines de Volubilis",
+      "author": "Chrisi1964",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Volubilis_1990.jpg",
+      "file": "File:Volubilis 1990.jpg",
+      "original": {
+        "width": 4916,
+        "height": 3158
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 822
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Kasbah de Taourirt",
+      "destination": {
+        "name": "Ouarzazate",
+        "city": "Ouarzazate"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Ksar_of_Taourirt%2C_Ouarzazate%2C_Morocco_%28%D9%82%D8%B5%D8%A8%D8%A9_%D8%AA%D8%A7%D9%88%D8%B1%D9%8A%D8%B1%D8%AA%2C_%E2%B5%9C%E2%B4%B0%E2%B5%A1%E2%B5%94%E2%B5%89%E2%B5%94%E2%B5%9C%29.jpg/1280px-Ksar_of_Taourirt%2C_Ouarzazate%2C_Morocco_%28%D9%82%D8%B5%D8%A8%D8%A9_%D8%AA%D8%A7%D9%88%D8%B1%D9%8A%D8%B1%D8%AA%2C_%E2%B5%9C%E2%B4%B0%E2%B5%A1%E2%B5%94%E2%B5%89%E2%B5%94%E2%B5%9C%29.jpg",
+      "description": "La kasbah de Taourirt au milieu des palmiers",
+      "author": "Petar Milošević",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ksar_of_Taourirt,_Ouarzazate,_Morocco_(%D9%82%D8%B5%D8%A8%D8%A9_%D8%AA%D8%A7%D9%88%D8%B1%D9%8A%D8%B1%D8%AA,_%E2%B5%9C%E2%B4%B0%E2%B5%A1%E2%B5%94%E2%B5%89%E2%B5%94%E2%B5%9C).jpg",
+      "file": "File:Ksar of Taourirt, Ouarzazate, Morocco (قصبة تاوريرت, ⵜⴰⵡⵔⵉⵔⵜ).jpg",
+      "original": {
+        "width": 5184,
+        "height": 3384
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 836
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Kasbah de Tifoultoute",
+      "destination": {
+        "name": "Ouarzazate",
+        "city": "Ouarzazate"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Morocco%2C_Souss-Massa-Draa_Region%2C_Ouarzazate_Province%2C_Kasbah_Tifoultoute.JPG/1280px-Morocco%2C_Souss-Massa-Draa_Region%2C_Ouarzazate_Province%2C_Kasbah_Tifoultoute.JPG",
+      "description": "La kasbah de Tifoultoute au-dessus de la palmeraie",
+      "author": "Vincent van Zeijst",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Morocco,_Souss-Massa-Draa_Region,_Ouarzazate_Province,_Kasbah_Tifoultoute.JPG",
+      "file": "File:Morocco, Souss-Massa-Draa Region, Ouarzazate Province, Kasbah Tifoultoute.JPG",
+      "original": {
+        "width": 2155,
+        "height": 1432
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 851
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Ksar d'Aït-ben-Haddou",
+      "destination": {
+        "name": "Ouarzazate",
+        "city": "Ouarzazate"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Ksar_A%C3%AFt_Benhaddou%2C_Marocco_%28%D8%A3%D9%8A%D8%AA_%D8%A8%D9%86_%D8%AD%D8%AF%D9%88%D8%8C_%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8%2C_%E2%B4%B0%E2%B5%A2%E2%B5%9C_%E2%B5%83%E2%B4%B0%E2%B4%B7%E2%B4%B7%E2%B5%93%29.jpg/1280px-Ksar_A%C3%AFt_Benhaddou%2C_Marocco_%28%D8%A3%D9%8A%D8%AA_%D8%A8%D9%86_%D8%AD%D8%AF%D9%88%D8%8C_%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8%2C_%E2%B4%B0%E2%B5%A2%E2%B5%9C_%E2%B5%83%E2%B4%B0%E2%B4%B7%E2%B4%B7%E2%B5%93%29.jpg",
+      "description": "Le ksar d'Aït-ben-Haddou à flanc de colline",
+      "author": "Petar Milošević",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ksar_A%C3%AFt_Benhaddou,_Marocco_(%D8%A3%D9%8A%D8%AA_%D8%A8%D9%86_%D8%AD%D8%AF%D9%88%D8%8C_%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8,_%E2%B4%B0%E2%B5%A2%E2%B5%9C_%E2%B5%83%E2%B4%B0%E2%B4%B7%E2%B4%B7%E2%B5%93).jpg",
+      "file": "File:Ksar Aït Benhaddou, Marocco (أيت بن حدو، المغرب, ⴰⵢⵜ ⵃⴰⴷⴷⵓ).jpg",
+      "original": {
+        "width": 8160,
+        "height": 5048
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 792
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Studios Atlas",
+      "destination": {
+        "name": "Ouarzazate",
+        "city": "Ouarzazate"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Atlas_Corporation_Studios-Ouarzazate.jpg/1280px-Atlas_Corporation_Studios-Ouarzazate.jpg",
+      "description": "Un décor égyptien des studios Atlas devant les montagnes",
+      "author": "Yair Haklai",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Atlas_Corporation_Studios-Ouarzazate.jpg",
+      "file": "File:Atlas Corporation Studios-Ouarzazate.jpg",
+      "original": {
+        "width": 2381,
+        "height": 1806
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 971
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Bab Sidi Abdelouahab",
+      "destination": {
+        "name": "Oujda",
+        "city": "Oujda"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Oujda.baba_sidi_abdel_wahab.jpg/1280px-Oujda.baba_sidi_abdel_wahab.jpg",
+      "description": "La porte Bab Sidi Abdelouahab",
+      "author": "Iznassen",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Oujda.baba_sidi_abdel_wahab.jpg",
+      "file": "File:Oujda.baba sidi abdel wahab.jpg",
+      "original": {
+        "width": 2592,
+        "height": 1944
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Médina d'Oujda",
+      "destination": {
+        "name": "Oujda",
+        "city": "Oujda"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Oujda.3skaki.jpg/1280px-Oujda.3skaki.jpg",
+      "description": "Une fontaine en zellige de la médina d'Oujda",
+      "author": "Iznassen",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Oujda.3skaki.jpg",
+      "file": "File:Oujda.3skaki.jpg",
+      "original": {
+        "width": 2198,
+        "height": 1812
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 1055
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Chellah",
+      "destination": {
+        "name": "Rabat",
+        "city": "Rabat"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Roman_Ruins_Zawiya_Chellah_Rabat_Nov25_A7CR_08989.jpg/1280px-Roman_Ruins_Zawiya_Chellah_Rabat_Nov25_A7CR_08989.jpg",
+      "description": "Les ruines de la nécropole du Chellah",
+      "author": "Timothy A. Gonsalves",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Roman_Ruins_Zawiya_Chellah_Rabat_Nov25_A7CR_08989.jpg",
+      "file": "File:Roman Ruins Zawiya Chellah Rabat Nov25 A7CR 08989.jpg",
+      "original": {
+        "width": 8097,
+        "height": 5061
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Jardin d'essais botaniques",
+      "destination": {
+        "name": "Rabat",
+        "city": "Rabat"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Jardin_d%27essais_de_Rabat%2C_Morocco_in_September_2026_11.jpg/1280px-Jardin_d%27essais_de_Rabat%2C_Morocco_in_September_2026_11.jpg",
+      "description": "Des parterres fleuris du jardin d'essais botaniques",
+      "author": "14GTR",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jardin_d%27essais_de_Rabat,_Morocco_in_September_2026_11.jpg",
+      "file": "File:Jardin d'essais de Rabat, Morocco in September 2026 11.jpg",
+      "original": {
+        "width": 5184,
+        "height": 3456
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 853
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Kasbah des Oudayas",
+      "destination": {
+        "name": "Rabat",
+        "city": "Rabat"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Kasbah_Oudayas_exterior.jpg/1280px-Kasbah_Oudayas_exterior.jpg",
+      "description": "La porte monumentale de la kasbah des Oudayas",
+      "author": "Davide Cesare Veniani",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kasbah_Oudayas_exterior.jpg",
+      "file": "File:Kasbah Oudayas exterior.jpg",
+      "original": {
+        "width": 2592,
+        "height": 1944
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Mausolée Mohammed V",
+      "destination": {
+        "name": "Rabat",
+        "city": "Rabat"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Morocco_-_Mausoleum_of_Mohammed_V.jpg/1280px-Morocco_-_Mausoleum_of_Mohammed_V.jpg",
+      "description": "Le mausolée Mohammed V",
+      "author": "P. Hughes",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Morocco_-_Mausoleum_of_Mohammed_V.jpg",
+      "file": "File:Morocco - Mausoleum of Mohammed V.jpg",
+      "original": {
+        "width": 4288,
+        "height": 2848
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 850
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Musée Mohammed VI d'art moderne et contemporain",
+      "destination": {
+        "name": "Rabat",
+        "city": "Rabat"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/MMVI.JPG/1280px-MMVI.JPG",
+      "description": "La façade du musée Mohammed VI d'art moderne et contemporain",
+      "author": "J. N'Demenye",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:MMVI.JPG",
+      "file": "File:MMVI.JPG",
+      "original": {
+        "width": 2048,
+        "height": 1536
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Tour Hassan",
+      "destination": {
+        "name": "Rabat",
+        "city": "Rabat"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/%22Unvollendet_geblieben_sind_Turm_und_Moschee%22._05.jpg/1280px-%22Unvollendet_geblieben_sind_Turm_und_Moschee%22._05.jpg",
+      "description": "La tour Hassan au bout de l'esplanade de colonnes",
+      "author": "Holger Uwe Schmitt",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%22Unvollendet_geblieben_sind_Turm_und_Moschee%22._05.jpg",
+      "file": "File:\"Unvollendet geblieben sind Turm und Moschee\". 05.jpg",
+      "original": {
+        "width": 5906,
+        "height": 2881
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 624
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Grande mosquée de Salé",
+      "destination": {
+        "name": "Salé",
+        "city": "Salé"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Inside_the_great_mosque_of_Sal%C3%A9.jpg/1280px-Inside_the_great_mosque_of_Sal%C3%A9.jpg",
+      "description": "La cour intérieure de la grande mosquée de Salé",
+      "author": "Anass Sedrati",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Inside_the_great_mosque_of_Sal%C3%A9.jpg",
+      "file": "File:Inside the great mosque of Salé.jpg",
+      "original": {
+        "width": 3840,
+        "height": 2160
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Médersa mérinide de Salé",
+      "destination": {
+        "name": "Salé",
+        "city": "Salé"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Sal%C3%A9_Madrasa_DSCF6650.jpg/1280px-Sal%C3%A9_Madrasa_DSCF6650.jpg",
+      "description": "La cour sculptée de la médersa mérinide de Salé",
+      "author": "R Prazeres",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sal%C3%A9_Madrasa_DSCF6650.jpg",
+      "file": "File:Salé Madrasa DSCF6650.jpg",
+      "original": {
+        "width": 4000,
+        "height": 3000
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Médina de Salé",
+      "destination": {
+        "name": "Salé",
+        "city": "Salé"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Sal%C3%A9_Medina_-_Bab_Lamrissa_%28side_view%29.jpg/1280px-Sal%C3%A9_Medina_-_Bab_Lamrissa_%28side_view%29.jpg",
+      "description": "La porte Bab Lamrissa dans les remparts de la médina de Salé",
+      "author": "Aemazy",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sal%C3%A9_Medina_-_Bab_Lamrissa_(side_view).jpg",
+      "file": "File:Salé Medina - Bab Lamrissa (side view).jpg",
+      "original": {
+        "width": 4032,
+        "height": 3024
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Cap Spartel",
+      "destination": {
+        "name": "Tanger",
+        "city": "Tanger"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Cap_Spartel_Morocco_-_panoramio_%281%29.jpg/1280px-Cap_Spartel_Morocco_-_panoramio_%281%29.jpg",
+      "description": "Le phare du cap Spartel au-dessus de la mer",
+      "author": "Hiroki Ogawa",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cap_Spartel_Morocco_-_panoramio_(1).jpg",
+      "file": "File:Cap Spartel Morocco - panoramio (1).jpg",
+      "original": {
+        "width": 2400,
+        "height": 1800
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Grottes d'Hercule",
+      "destination": {
+        "name": "Tanger",
+        "city": "Tanger"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Cuevas_de_H%C3%A9rcules%2C_Cabo_Espartel%2C_Marruecos%2C_2015-12-11%2C_DD_22-24_HDR.JPG/1280px-Cuevas_de_H%C3%A9rcules%2C_Cabo_Espartel%2C_Marruecos%2C_2015-12-11%2C_DD_22-24_HDR.JPG",
+      "description": "L'intérieur des grottes d'Hercule",
+      "author": "Diego Delso",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cuevas_de_H%C3%A9rcules,_Cabo_Espartel,_Marruecos,_2015-12-11,_DD_22-24_HDR.JPG",
+      "file": "File:Cuevas de Hércules, Cabo Espartel, Marruecos, 2015-12-11, DD 22-24 HDR.JPG",
+      "original": {
+        "width": 8542,
+        "height": 5240
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 785
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Légation américaine de Tanger",
+      "destination": {
+        "name": "Tanger",
+        "city": "Tanger"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/American_Legation_Tangier_3.jpg/1280px-American_Legation_Tangier_3.jpg",
+      "description": "Le patio de la légation américaine de Tanger",
+      "author": "Susan",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:American_Legation_Tangier_3.jpg",
+      "file": "File:American Legation Tangier 3.jpg",
+      "original": {
+        "width": 5184,
+        "height": 3456
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 853
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Musée de la Kasbah",
+      "destination": {
+        "name": "Tanger",
+        "city": "Tanger"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Kasbah_Museum_of_Tangier_17092021_002.jpg/1280px-Kasbah_Museum_of_Tangier_17092021_002.jpg",
+      "description": "Les arcades et les mosaïques du musée de la Kasbah",
+      "author": "Yamen",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kasbah_Museum_of_Tangier_17092021_002.jpg",
+      "file": "File:Kasbah Museum of Tangier 17092021 002.jpg",
+      "original": {
+        "width": 4032,
+        "height": 3024
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Médina de Tétouan",
+      "destination": {
+        "name": "Tétouan",
+        "city": "Tétouan"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Tetouan_Old_Medina_streets_4.jpg/1280px-Tetouan_Old_Medina_streets_4.jpg",
+      "description": "Une ruelle couverte de la médina de Tétouan",
+      "author": "Ideophagous",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tetouan_Old_Medina_streets_4.jpg",
+      "file": "File:Tetouan Old Medina streets 4.jpg",
+      "original": {
+        "width": 4080,
+        "height": 3060
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Musée archéologique de Tétouan",
+      "destination": {
+        "name": "Tétouan",
+        "city": "Tétouan"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Mus%C3%A9e_de_T%C3%A9touan_MedinaStories_09112020_007.jpg/1280px-Mus%C3%A9e_de_T%C3%A9touan_MedinaStories_09112020_007.jpg",
+      "description": "Les vitrines du musée archéologique de Tétouan",
+      "author": "Yamen",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mus%C3%A9e_de_T%C3%A9touan_MedinaStories_09112020_007.jpg",
+      "file": "File:Musée de Tétouan MedinaStories 09112020 007.jpg",
+      "original": {
+        "width": 4032,
+        "height": 3024
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Musée Bab el Oqla",
+      "destination": {
+        "name": "Tétouan",
+        "city": "Tétouan"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Ethnographic_museum_%D8%A7%D9%84%D9%85%D8%AA%D8%AD%D9%81_%D8%A7%D9%84%D8%A5%D8%AB%D9%86%D9%88%D8%BA%D8%B1%D8%A7%D9%81%D9%8A.jpg/1280px-Ethnographic_museum_%D8%A7%D9%84%D9%85%D8%AA%D8%AD%D9%81_%D8%A7%D9%84%D8%A5%D8%AB%D9%86%D9%88%D8%BA%D8%B1%D8%A7%D9%81%D9%8A.jpg",
+      "description": "La porte du musée Bab el Oqla",
+      "author": "Oumaima Achoua",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ethnographic_museum_%D8%A7%D9%84%D9%85%D8%AA%D8%AD%D9%81_%D8%A7%D9%84%D8%A5%D8%AB%D9%86%D9%88%D8%BA%D8%B1%D8%A7%D9%81%D9%8A.jpg",
+      "file": "File:Ethnographic museum المتحف الإثنوغرافي.jpg",
+      "original": {
+        "width": 4160,
+        "height": 2340
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "type": "RESTAURANT",
+      "name": "Rick's Café",
+      "destination": {
+        "name": "Casablanca",
+        "city": "Casablanca"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Rick%27s_Cafe_%28of_movie_fame%29_in_Casablanca%2C_Morocco_-_panoramio.jpg/1280px-Rick%27s_Cafe_%28of_movie_fame%29_in_Casablanca%2C_Morocco_-_panoramio.jpg",
+      "description": "La façade blanche du Rick's Café, adossée aux remparts de l'ancienne médina",
+      "author": "David Broad",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rick%27s_Cafe_(of_movie_fame)_in_Casablanca,_Morocco_-_panoramio.jpg",
+      "file": "File:Rick's Cafe (of movie fame) in Casablanca, Morocco - panoramio.jpg",
+      "original": {
+        "width": 4288,
+        "height": 2848
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 850
+      }
+    },
+    {
+      "type": "RESTAURANT",
+      "name": "Café Hafa",
+      "destination": {
+        "name": "Tanger",
+        "city": "Tanger"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/%D9%85%D9%82%D9%87%D9%89_%D8%A7%D9%84%D8%AD%D8%A7%D9%81%D8%A9_%D8%B7%D9%86%D8%AC%D8%A9.jpg/1280px-%D9%85%D9%82%D9%87%D9%89_%D8%A7%D9%84%D8%AD%D8%A7%D9%81%D8%A9_%D8%B7%D9%86%D8%AC%D8%A9.jpg",
+      "description": "L'enseigne du café Hafa, fondé en 1921",
+      "author": "RACHID BAYA",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D9%85%D9%82%D9%87%D9%89_%D8%A7%D9%84%D8%AD%D8%A7%D9%81%D8%A9_%D8%B7%D9%86%D8%AC%D8%A9.jpg",
+      "file": "File:مقهى الحافة طنجة.jpg",
+      "original": {
+        "width": 4080,
+        "height": 3060
+      },
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "type": "RESTAURANT",
+      "name": "Café Clock",
+      "destination": {
+        "name": "Fès",
+        "city": "Fès"
+      },
+      "imageUrl": "https://live.staticflickr.com/3333/3636644750_10f4918f8e_b.jpg",
+      "description": "Le patio du Café Clock vu depuis l'étage",
+      "author": "nathalie_r",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "sourceUrl": "https://www.flickr.com/photos/35192798@N00/3636644750",
+      "file": "Flickr 3636644750",
+      "original": null,
+      "thumbnail": {
+        "width": 1024,
+        "height": 683
+      }
+    },
+    {
+      "type": "RESTAURANT",
+      "name": "La Sqala",
+      "destination": {
+        "name": "Casablanca",
+        "city": "Casablanca"
+      },
+      "imageUrl": "https://live.staticflickr.com/4031/4321926631_2c85aaabb6_b.jpg",
+      "description": "La porte bleue du bastion ouvrant sur le jardin de La Sqala",
+      "author": "agharass",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "sourceUrl": "https://www.flickr.com/photos/agharass/4321926631",
+      "file": "Flickr 4321926631",
+      "original": null,
+      "thumbnail": {
+        "width": 936,
+        "height": 702
+      }
+    },
+    {
+      "type": "RESTAURANT",
+      "name": "Dar Yacout",
+      "destination": {
+        "name": "Marrakech",
+        "city": "Marrakech"
+      },
+      "imageUrl": "https://live.staticflickr.com/8053/8138977063_883e7aa171_b.jpg",
+      "description": "Une table de salades marocaines dans le patio de Dar Yacout",
+      "author": "David Berkowitz",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "sourceUrl": "https://www.flickr.com/photos/25897810@N00/8138977063",
+      "file": "Flickr 8138977063",
+      "original": null,
+      "thumbnail": {
+        "width": 1024,
+        "height": 768
+      }
+    },
+    {
+      "type": "RESTAURANT",
+      "name": "Bab Ssour",
+      "destination": {
+        "name": "Chefchaouen",
+        "city": "Chefchaouen"
+      },
+      "imageUrl": "https://live.staticflickr.com/4858/32313945388_c46fa892c9_b.jpg",
+      "description": "La façade bleue et l'enseigne du restaurant Bab Ssour",
+      "author": "Leng Cheng",
+      "license": "CC BY-NC 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc/2.0/",
+      "sourceUrl": "https://www.flickr.com/photos/48570982@N08/32313945388",
+      "file": "Flickr 32313945388",
+      "original": null,
+      "thumbnail": {
+        "width": 683,
+        "height": 1024
+      },
+      "nonCommercialOnly": true,
+      "note": "NOTE INTERNE : licence CC BY-NC 2.0, usage non commercial uniquement. Retenue car MoroccoTravelAI est un projet exclusivement academique et non commercial (confirme le 2026-12-25). A retirer, ou a faire autoriser par l'auteur, avant tout usage commercial."
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Balade en quad dans le désert d’Agafay",
+      "destination": {
+        "name": "Marrakech",
+        "city": "Marrakech"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Agafay_Desert%2C_Morocco%2C_20250125_1752_7275.jpg/1280px-Agafay_Desert%2C_Morocco%2C_20250125_1752_7275.jpg",
+      "description": "Photo d'illustration : les pistes du désert d'Agafay, avec le Haut Atlas au loin",
+      "author": "Jakub Hałun",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Agafay_Desert,_Morocco,_20250125_1752_7275.jpg",
+      "file": "Agafay Desert, Morocco, 20250125 1752 7275.jpg",
+      "original": null,
+      "thumbnail": {
+        "width": 1280,
+        "height": 854
+      },
+      "representative": true
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Église du Sacré-Cœur",
+      "destination": {
+        "name": "Casablanca",
+        "city": "Casablanca"
+      },
+      "imageUrl": "https://live.staticflickr.com/65535/55029421976_8f254dfccf_b.jpg",
+      "description": "La façade blanche Art déco de la cathédrale du Sacré-Cœur de Casablanca",
+      "author": "Anita363",
+      "license": "CC BY-NC 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "sourceUrl": "https://www.flickr.com/photos/anitagould/55029421976",
+      "file": "Flickr 55029421976",
+      "original": null,
+      "thumbnail": {
+        "width": 1024,
+        "height": 768
+      },
+      "nonCommercialOnly": true,
+      "note": "NOTE INTERNE : licence CC BY-NC 4.0, usage non commercial uniquement. Retenue car MoroccoTravelAI est un projet exclusivement academique et non commercial (confirme le 2026-12-25). A retirer, ou a faire autoriser par l'auteur, avant tout usage commercial."
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Grande mosquée d'Oujda",
+      "destination": {
+        "name": "Oujda",
+        "city": "Oujda"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Oujda.jamaa_kbir.JPG/1280px-Oujda.jamaa_kbir.JPG",
+      "description": "Le minaret et la fontaine en zellige de la Grande Mosquée d'Oujda",
+      "author": "Iznassen",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Oujda.jamaa_kbir.JPG",
+      "file": "Oujda.jamaa kbir.JPG",
+      "original": null,
+      "thumbnail": {
+        "width": 1280,
+        "height": 1707
+      }
+    },
+    {
+      "type": "ACTIVITY",
+      "name": "Parc national d'Ifrane",
+      "destination": {
+        "name": "Ifrane",
+        "city": "Ifrane"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/108_For%C3%AAt_d%27Ifrane_apr%C3%A8s_les_pr%C3%A9cipitations_de_2010.JPG/1280px-108_For%C3%AAt_d%27Ifrane_apr%C3%A8s_les_pr%C3%A9cipitations_de_2010.JPG",
+      "description": "La forêt de cèdres du parc national d'Ifrane au bord d'un lac",
+      "author": "Ghottes",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:108_For%C3%AAt_d%27Ifrane_apr%C3%A8s_les_pr%C3%A9cipitations_de_2010.JPG",
+      "file": "108 Forêt d'Ifrane après les précipitations de 2010.JPG",
+      "original": null,
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      }
+    },
+    {
+      "type": "RESTAURANT",
+      "name": "Taros",
+      "destination": {
+        "name": "Essaouira",
+        "city": "Essaouira"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Essaouira_-_panoramio_%2811%29.jpg/1280px-Essaouira_-_panoramio_%2811%29.jpg",
+      "description": "La façade blanche et l'enseigne du Taros, avec ses parasols sur le toit-terrasse",
+      "author": "Patrick Nouhailler's…",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Essaouira_-_panoramio_(11).jpg",
+      "file": "Essaouira - panoramio (11).jpg",
+      "original": null,
+      "thumbnail": {
+        "width": 1280,
+        "height": 1920
+      }
+    },
+    {
+      "type": "RESTAURANT",
+      "name": "Dar Naji",
+      "destination": {
+        "name": "Rabat",
+        "city": "Rabat"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Moroccan_meat_tagine_with_red_olives_and_preserved_lemon_in_earthenware.jpg/1280px-Moroccan_meat_tagine_with_red_olives_and_preserved_lemon_in_earthenware.jpg",
+      "description": "Photo d'illustration : un tajine de viande aux olives et citron confit",
+      "author": "الحمازي",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Moroccan_meat_tagine_with_red_olives_and_preserved_lemon_in_earthenware.jpg",
+      "file": "Moroccan meat tagine with red olives and preserved lemon in earthenware.jpg",
+      "original": null,
+      "thumbnail": {
+        "width": 1280,
+        "height": 1635
+      },
+      "representative": true
+    },
+    {
+      "type": "RESTAURANT",
+      "name": "Le Dhow",
+      "destination": {
+        "name": "Rabat",
+        "city": "Rabat"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/BouregregRabat.jpg/1280px-BouregregRabat.jpg",
+      "description": "Photo d'illustration : l'embouchure du Bouregreg au pied des remparts des Oudayas, à Rabat",
+      "author": "Elgaard",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:BouregregRabat.jpg",
+      "file": "BouregregRabat.jpg",
+      "original": null,
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      },
+      "representative": true
+    },
+    {
+      "type": "RESTAURANT",
+      "name": "El Morocco Club",
+      "destination": {
+        "name": "Tanger",
+        "city": "Tanger"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Bab_Kasbah_Place_du_Tabor_Tangier_Marokko.jpg/1280px-Bab_Kasbah_Place_du_Tabor_Tangier_Marokko.jpg",
+      "description": "Photo d'illustration : Bab Kasbah, sur la place du Tabor, dans la kasbah de Tanger",
+      "author": "Herbert wie",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bab_Kasbah_Place_du_Tabor_Tangier_Marokko.jpg",
+      "file": "Bab Kasbah Place du Tabor Tangier Marokko.jpg",
+      "original": null,
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      },
+      "representative": true
+    },
+    {
+      "type": "RESTAURANT",
+      "name": "The Ruined Garden",
+      "destination": {
+        "name": "Fès",
+        "city": "Fès"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Restaurant_Garden_Akbat_Sbaa_Douh_Fes_Marokko.jpg/1280px-Restaurant_Garden_Akbat_Sbaa_Douh_Fes_Marokko.jpg",
+      "description": "Photo d'illustration : le jardin d'un restaurant de la médina de Fès",
+      "author": "Herbert wie",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Restaurant_Garden_Akbat_Sbaa_Douh_Fes_Marokko.jpg",
+      "file": "Restaurant Garden Akbat Sbaa Douh Fes Marokko.jpg",
+      "original": null,
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      },
+      "representative": true
+    },
+    {
+      "type": "RESTAURANT",
+      "name": "Nomad",
+      "destination": {
+        "name": "Marrakech",
+        "city": "Marrakech"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Rahba_Kedima_in_Marrakech%2C_20250125_1333_7257.jpg/1280px-Rahba_Kedima_in_Marrakech%2C_20250125_1333_7257.jpg",
+      "description": "Photo d'illustration : les vanneries de la place Rahba Kedima, que surplombe le restaurant",
+      "author": "Jakub Hałun",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rahba_Kedima_in_Marrakech,_20250125_1333_7257.jpg",
+      "file": "Rahba Kedima in Marrakech, 20250125 1333 7257.jpg",
+      "original": null,
+      "thumbnail": {
+        "width": 1280,
+        "height": 854
+      },
+      "representative": true
+    },
+    {
+      "type": "RESTAURANT",
+      "name": "Le Jardin de Marrakech",
+      "destination": {
+        "name": "Marrakech",
+        "city": "Marrakech"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Mint_tea%2C_Marrakesh.jpg/1280px-Mint_tea%2C_Marrakesh.jpg",
+      "description": "Photo d'illustration : un verre de thé à la menthe servi à Marrakech",
+      "author": "Adam Harangozó",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mint_tea,_Marrakesh.jpg",
+      "file": "Mint tea, Marrakesh.jpg",
+      "original": null,
+      "thumbnail": {
+        "width": 1280,
+        "height": 853
+      },
+      "representative": true
+    },
+    {
+      "type": "RESTAURANT",
+      "name": "Restaurant Test Marrakech",
+      "destination": {
+        "name": "Marrakech",
+        "city": "Marrakech"
+      },
+      "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Taj%C3%ADn%2C_recipiente_de_la_cocina_tradicional_en_Marruecos.jpg/1280px-Taj%C3%ADn%2C_recipiente_de_la_cocina_tradicional_en_Marruecos.jpg",
+      "description": "Photo d'illustration : des plats à tajine en terre cuite",
+      "author": "Juan Emilio Prades Bel",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Taj%C3%ADn,_recipiente_de_la_cocina_tradicional_en_Marruecos.jpg",
+      "file": "Tajín, recipiente de la cocina tradicional en Marruecos.jpg",
+      "original": null,
+      "thumbnail": {
+        "width": 1280,
+        "height": 960
+      },
+      "representative": true
+    }
+  ]
+}
