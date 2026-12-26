@@ -7,6 +7,7 @@ import ma.moroccotravel.api.dto.TargetType;
 import ma.moroccotravel.api.dto.UpdateReviewRequest;
 import ma.moroccotravel.api.entity.NotificationType;
 import ma.moroccotravel.api.entity.Review;
+import ma.moroccotravel.api.entity.ReviewSentiment;
 import ma.moroccotravel.api.entity.ReviewStatus;
 import ma.moroccotravel.api.entity.User;
 import ma.moroccotravel.api.exception.DuplicateResourceException;
@@ -21,8 +22,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -46,13 +52,15 @@ class ReviewServiceTest {
     private TargetResolver targetResolver;
     @Mock
     private NotificationService notificationService;
+    @Mock
+    private ApplicationEventPublisher events;
 
     private ReviewService service;
 
     @BeforeEach
     void setUp() {
         service = new ReviewService(reviewRepository, userRepository, targetResolver, new TargetMapper(),
-                notificationService);
+                notificationService, events);
     }
 
     private static Review review(Long id, Long authorId, ReviewStatus status) {
@@ -95,6 +103,105 @@ class ReviewServiceTest {
         assertThat(response.comment()).isEqualTo("Bof");
         assertThat(response.mine()).isTrue();
         assertThat(response.authorName()).isEqualTo("Amina B.");
+    }
+
+    // ---------- Sentiment (V13) ----------
+
+    private static Review analyzed(Long id, Long authorId, String comment) {
+        Review review = review(id, authorId, ReviewStatus.VISIBLE);
+        review.setComment(comment);
+        review.setSentiment(ReviewSentiment.POSITIVE);
+        review.setSentimentModel("gemini-test");
+        review.setSentimentAnalyzedAt(Instant.parse("2026-12-20T10:00:00Z"));
+        return review;
+    }
+
+    @Test
+    void create_withComment_publishesSentimentEvent_afterSave() {
+        CreateReviewRequest request = new CreateReviewRequest(1L, null, 5, "  Superbe  ");
+        when(targetResolver.resolve(request)).thenReturn(new Target(Fixtures.destination(1L), null));
+        when(userRepository.getReferenceById(7L)).thenReturn(Fixtures.user(7L));
+        when(reviewRepository.saveAndFlush(any(Review.class))).thenAnswer(invocation -> {
+            Review saved = invocation.getArgument(0);
+            saved.setId(3L);
+            return saved;
+        });
+        Review stored = review(3L, 7L, ReviewStatus.VISIBLE);
+        stored.setComment("Superbe");
+        when(reviewRepository.findWithDetailsById(3L)).thenReturn(Optional.of(stored));
+
+        var response = service.create(7L, request);
+
+        verify(events).publishEvent(new ReviewCommentChangedEvent(3L));
+        assertThat(response.sentiment()).isNull();
+    }
+
+    @Test
+    void create_withoutComment_publishesNothing() {
+        CreateReviewRequest request = new CreateReviewRequest(1L, null, 5, "   ");
+        when(targetResolver.resolve(request)).thenReturn(new Target(Fixtures.destination(1L), null));
+        when(userRepository.getReferenceById(7L)).thenReturn(Fixtures.user(7L));
+        when(reviewRepository.saveAndFlush(any(Review.class))).thenAnswer(invocation -> {
+            Review saved = invocation.getArgument(0);
+            saved.setId(3L);
+            return saved;
+        });
+        when(reviewRepository.findWithDetailsById(3L)).thenReturn(Optional.of(review(3L, 7L, ReviewStatus.VISIBLE)));
+
+        service.create(7L, request);
+
+        verify(events, never()).publishEvent(any(Object.class));
+    }
+
+    @Test
+    void update_sameComment_keepsSentiment_andDoesNotReanalyze() {
+        Review review = analyzed(3L, 7L, "Superbe");
+        when(reviewRepository.findWithDetailsById(3L)).thenReturn(Optional.of(review));
+        when(reviewRepository.saveAndFlush(review)).thenReturn(review);
+
+        var response = service.update(7L, 3L, new UpdateReviewRequest(3, " Superbe "));
+
+        assertThat(response.sentiment()).isEqualTo(ReviewSentiment.POSITIVE);
+        assertThat(review.getSentimentModel()).isEqualTo("gemini-test");
+        verify(events, never()).publishEvent(any(Object.class));
+    }
+
+    @Test
+    void update_changedComment_clearsStaleSentiment_andRequestsAnalysis() {
+        Review review = analyzed(3L, 7L, "Superbe");
+        when(reviewRepository.findWithDetailsById(3L)).thenReturn(Optional.of(review));
+        when(reviewRepository.saveAndFlush(review)).thenReturn(review);
+
+        var response = service.update(7L, 3L, new UpdateReviewRequest(1, "Très décevant"));
+
+        assertThat(response.sentiment()).isNull();
+        assertThat(review.getSentimentModel()).isNull();
+        assertThat(review.getSentimentAnalyzedAt()).isNull();
+        verify(events).publishEvent(new ReviewCommentChangedEvent(3L));
+    }
+
+    @Test
+    void update_removedComment_clearsSentiment_withoutAnalysis() {
+        Review review = analyzed(3L, 7L, "Superbe");
+        when(reviewRepository.findWithDetailsById(3L)).thenReturn(Optional.of(review));
+        when(reviewRepository.saveAndFlush(review)).thenReturn(review);
+
+        service.update(7L, 3L, new UpdateReviewRequest(4, null));
+
+        assertThat(review.getSentiment()).isNull();
+        verify(events, never()).publishEvent(any(Object.class));
+    }
+
+    @Test
+    void findForAdmin_filtersBySentiment_andExposesIt() {
+        Review review = analyzed(3L, 7L, "Superbe");
+        Page<Review> page = new PageImpl<>(List.of(review), PageRequest.of(0, 10), 1);
+        when(reviewRepository.findForAdmin(eq(null), eq(ReviewSentiment.POSITIVE), any())).thenReturn(page);
+
+        var result = service.findForAdmin(null, ReviewSentiment.POSITIVE, PageRequest.of(0, 10));
+
+        assertThat(result.content()).singleElement()
+                .satisfies(r -> assertThat(r.sentiment()).isEqualTo(ReviewSentiment.POSITIVE));
     }
 
     @Test

@@ -1,7 +1,7 @@
-package ma.moroccotravel.api.weather;
+package ma.moroccotravel.api.geo;
 
 /**
- * Emprise géographique acceptée pour la météo par position (« Maroc uniquement »).
+ * Emprise géographique acceptée pour les fonctionnalités par position (« Maroc uniquement ») : météo, lieux à proximité.
  * <p>
  * Rectangle englobant, bornes incluses : latitude 20,5 à 36,0 ; longitude −17,5 à −0,9. Il couvre le territoire
  * marocain, provinces du Sud comprises (Dakhla, Lagouira ≈ 20,8° N / −17,1°), jusqu'à Tanger et Cap Spartel au nord

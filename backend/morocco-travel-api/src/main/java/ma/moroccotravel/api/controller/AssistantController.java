@@ -1,6 +1,7 @@
 package ma.moroccotravel.api.controller;
 
 import jakarta.validation.Valid;
+import ma.moroccotravel.api.dto.AssistantEstimateRequest;
 import ma.moroccotravel.api.dto.AssistantPlanRequest;
 import ma.moroccotravel.api.dto.AssistantPlanResponse;
 import ma.moroccotravel.api.dto.AssistantSaveRequest;
@@ -34,9 +35,16 @@ public class AssistantController {
         return service.status();
     }
 
+    /** Génération par l'IA : quota par utilisateur (429 au-delà, en-tête Retry-After). */
     @PostMapping("/plan")
-    public AssistantPlanResponse plan(@Valid @RequestBody AssistantPlanRequest request) {
-        return service.plan(request);
+    public AssistantPlanResponse plan(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody AssistantPlanRequest request) {
+        return service.plan(CurrentUser.id(jwt), request);
+    }
+
+    /** Revérifie un plan modifié par le voyageur (budget, contrôles), sans appel à l'IA ni quota. */
+    @PostMapping("/estimate")
+    public AssistantPlanResponse estimate(@Valid @RequestBody AssistantEstimateRequest request) {
+        return service.estimate(request);
     }
 
     /** Enregistre un plan (relu et éventuellement modifié) comme itinéraire de l'utilisateur. */

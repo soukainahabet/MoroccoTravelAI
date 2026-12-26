@@ -7,6 +7,7 @@ import ma.moroccotravel.api.dto.ItineraryResponse;
 import ma.moroccotravel.api.dto.ItinerarySummaryResponse;
 import ma.moroccotravel.api.dto.PageResponse;
 import ma.moroccotravel.api.dto.ReorderItemsRequest;
+import ma.moroccotravel.api.service.ItineraryCommandService;
 import ma.moroccotravel.api.service.ItineraryService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -31,9 +32,12 @@ import java.net.URI;
 public class ItineraryController {
 
     private final ItineraryService service;
+    /** Création et modification : taux de change éventuel obtenu hors transaction. */
+    private final ItineraryCommandService commands;
 
-    public ItineraryController(ItineraryService service) {
+    public ItineraryController(ItineraryService service, ItineraryCommandService commands) {
         this.service = service;
+        this.commands = commands;
     }
 
     @GetMapping
@@ -50,7 +54,7 @@ public class ItineraryController {
     @PostMapping
     public ResponseEntity<ItineraryResponse> create(@AuthenticationPrincipal Jwt jwt,
                                                     @Valid @RequestBody ItineraryRequest request) {
-        ItineraryResponse created = service.create(CurrentUser.id(jwt), request);
+        ItineraryResponse created = commands.create(CurrentUser.id(jwt), request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(created.id()).toUri();
         return ResponseEntity.created(location).body(created);
@@ -59,7 +63,7 @@ public class ItineraryController {
     @PutMapping("/{id}")
     public ItineraryResponse update(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
                                     @Valid @RequestBody ItineraryRequest request) {
-        return service.update(CurrentUser.id(jwt), id, request);
+        return commands.update(CurrentUser.id(jwt), id, request);
     }
 
     @DeleteMapping("/{id}")

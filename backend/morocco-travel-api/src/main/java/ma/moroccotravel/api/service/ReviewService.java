@@ -10,6 +10,7 @@ import ma.moroccotravel.api.dto.UpdateReviewRequest;
 import ma.moroccotravel.api.entity.Listing;
 import ma.moroccotravel.api.entity.NotificationType;
 import ma.moroccotravel.api.entity.Review;
+import ma.moroccotravel.api.entity.ReviewSentiment;
 import ma.moroccotravel.api.entity.ReviewStatus;
 import ma.moroccotravel.api.entity.User;
 import ma.moroccotravel.api.exception.DuplicateResourceException;
@@ -19,6 +20,7 @@ import ma.moroccotravel.api.exception.ResourceNotFoundException;
 import ma.moroccotravel.api.repository.RatingStats;
 import ma.moroccotravel.api.repository.ReviewRepository;
 import ma.moroccotravel.api.repository.UserRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -47,15 +50,17 @@ public class ReviewService {
     private final TargetResolver targetResolver;
     private final TargetMapper targetMapper;
     private final NotificationService notificationService;
+    private final ApplicationEventPublisher events;
 
     public ReviewService(ReviewRepository reviewRepository, UserRepository userRepository,
                          TargetResolver targetResolver, TargetMapper targetMapper,
-                         NotificationService notificationService) {
+                         NotificationService notificationService, ApplicationEventPublisher events) {
         this.reviewRepository = reviewRepository;
         this.userRepository = userRepository;
         this.targetResolver = targetResolver;
         this.targetMapper = targetMapper;
         this.notificationService = notificationService;
+        this.events = events;
     }
 
     @Transactional
@@ -74,16 +79,35 @@ public class ReviewService {
         review.setRating(request.rating());
         review.setComment(ListingCommonMapper.trimToNull(request.comment()));
         Review saved = reviewRepository.saveAndFlush(review);
+        if (saved.getComment() != null) {
+            // Analyse de sentiment après le commit, hors de cette transaction (jamais bloquante).
+            events.publishEvent(new ReviewCommentChangedEvent(saved.getId()));
+        }
         return toResponse(getWithDetails(saved.getId()), userId);
     }
 
-    /** Modification par l'auteur uniquement (un avis d'un autre utilisateur est traité comme introuvable). */
+    /**
+     * Modification par l'auteur uniquement (un avis d'un autre utilisateur est traité comme introuvable). Un
+     * commentaire modifié efface le sentiment devenu périmé et relance l'analyse après le commit ; un commentaire
+     * inchangé garde son sentiment (aucune nouvelle analyse).
+     */
     @Transactional
     public ReviewResponse update(Long userId, Long id, UpdateReviewRequest request) {
         Review review = getOwned(userId, id);
+        String comment = ListingCommonMapper.trimToNull(request.comment());
+        boolean commentChanged = !Objects.equals(review.getComment(), comment);
         review.setRating(request.rating());
-        review.setComment(ListingCommonMapper.trimToNull(request.comment()));
-        return toResponse(reviewRepository.saveAndFlush(review), userId);
+        review.setComment(comment);
+        if (commentChanged) {
+            review.setSentiment(null);
+            review.setSentimentModel(null);
+            review.setSentimentAnalyzedAt(null);
+        }
+        Review saved = reviewRepository.saveAndFlush(review);
+        if (commentChanged && comment != null) {
+            events.publishEvent(new ReviewCommentChangedEvent(saved.getId()));
+        }
+        return toResponse(saved, userId);
     }
 
     /**
@@ -135,8 +159,9 @@ public class ReviewService {
 
     // ---------- Administration ----------
 
-    public PageResponse<ReviewResponse> findForAdmin(ReviewStatus status, Pageable pageable) {
-        return PageResponse.from(reviewRepository.findForAdmin(status, validated(pageable)),
+    /** Filtres facultatifs et combinables : statut de modération et sentiment. */
+    public PageResponse<ReviewResponse> findForAdmin(ReviewStatus status, ReviewSentiment sentiment, Pageable pageable) {
+        return PageResponse.from(reviewRepository.findForAdmin(status, sentiment, validated(pageable)),
                 review -> toResponse(review, null));
     }
 
@@ -192,7 +217,7 @@ public class ReviewService {
     private ReviewResponse toResponse(Review review, Long viewerId) {
         User author = review.getUser();
         return new ReviewResponse(review.getId(), targetMapper.toSummary(review.getDestination(), review.getListing()),
-                authorName(author), review.getRating(), review.getComment(), review.getStatus(),
+                authorName(author), review.getRating(), review.getComment(), review.getStatus(), review.getSentiment(),
                 viewerId != null && viewerId.equals(author.getId()), review.getCreatedAt(), review.getUpdatedAt());
     }
 

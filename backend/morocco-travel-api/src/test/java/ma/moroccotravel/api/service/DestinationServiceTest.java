@@ -295,6 +295,22 @@ class DestinationServiceTest {
     }
 
     @Test
+    void delete_refusedByTheDatabase_namesTheAttachedServices_theOnlyBlockingCause() {
+        Destination existing = new Destination();
+        when(repository.findById(1L)).thenReturn(Optional.of(existing));
+        org.mockito.Mockito.doThrow(new org.springframework.dao.DataIntegrityViolationException("fk_listing_destination"))
+                .when(repository).flush();
+
+        // Seule la FK des services (V4, sans ON DELETE) bloque : avis, favoris et itinéraires partent en cascade, et
+        // désactiver un service ne suffit pas (la ligne reste en base).
+        assertThatThrownBy(() -> service.delete(1L))
+                .isInstanceOf(ma.moroccotravel.api.exception.OperationNotAllowedException.class)
+                .hasMessage("Impossible de supprimer cette destination : des services (hébergements, restaurants, activités ou événements) y sont encore rattachés. Supprimez-les ou rattachez-les à une autre destination d'abord.")
+                .hasMessageNotContaining("avis")
+                .hasMessageNotContaining("désactivez");
+    }
+
+    @Test
     void delete_throwsWhenNotFound() {
         when(repository.findById(99L)).thenReturn(Optional.empty());
 

@@ -8,6 +8,9 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import ma.moroccotravel.api.entity.ActivityCategory;
+import ma.moroccotravel.api.entity.CurrencyCode;
+import ma.moroccotravel.api.entity.Standing;
+import ma.moroccotravel.api.entity.TravelTheme;
 import ma.moroccotravel.api.entity.TravelerProfile;
 
 import java.math.BigDecimal;
@@ -17,6 +20,10 @@ import java.util.Set;
 /**
  * Demande de plan à l'assistant IA. Destination, date d'arrivée et durée sont obligatoires ; le reste guide l'IA.
  * {@code message} : souhaits libres ou réponses aux questions posées par l'assistant.
+ * {@code budget} est saisi dans {@code currency} (absente ou null : MAD, comme les requêtes antérieures) ; le serveur
+ * le convertit en MAD au taux du jour (jamais un taux envoyé par le client), plafond commun aux itinéraires.
+ * {@code theme} et {@code standing} (facultatifs, absents = non précisés) orientent l'IA sans exclure de service ; ils
+ * sont conservés dans les paramètres du plan et enregistrés avec l'itinéraire.
  */
 public record AssistantPlanRequest(
         @NotNull(message = "La destination est obligatoire")
@@ -26,8 +33,8 @@ public record AssistantPlanRequest(
         LocalDate startDate,
 
         @NotNull(message = "La durée est obligatoire")
-        @Min(value = 1, message = "La durée doit être comprise entre 1 et 10 jours")
-        @Max(value = 10, message = "La durée doit être comprise entre 1 et 10 jours")
+        @Min(value = 1, message = TripLimits.DURATION_MESSAGE)
+        @Max(value = TripLimits.MAX_DAYS, message = TripLimits.DURATION_MESSAGE)
         Integer days,
 
         TravelerProfile travelerProfile,
@@ -45,6 +52,17 @@ public record AssistantPlanRequest(
         Set<ActivityCategory> preferences,
 
         @Size(max = 1000, message = "Le message ne doit pas dépasser 1000 caractères")
-        String message
+        String message,
+
+        CurrencyCode currency,
+
+        TravelTheme theme,
+
+        Standing standing
 ) {
+
+    /** Devise du budget et des montants de la réponse : MAD par défaut. */
+    public CurrencyCode currencyOrMad() {
+        return currency == null ? CurrencyCode.MAD : currency;
+    }
 }

@@ -6,7 +6,7 @@ import ma.moroccotravel.api.exception.ExternalServiceException;
 import ma.moroccotravel.api.exception.InvalidRequestException;
 import ma.moroccotravel.api.exception.OperationNotAllowedException;
 import ma.moroccotravel.api.repository.DestinationRepository;
-import ma.moroccotravel.api.weather.MoroccoBounds;
+import ma.moroccotravel.api.geo.MoroccoBounds;
 import ma.moroccotravel.api.weather.OpenMeteoClient;
 import ma.moroccotravel.api.weather.OpenMeteoForecast;
 import ma.moroccotravel.api.weather.WeatherProperties;

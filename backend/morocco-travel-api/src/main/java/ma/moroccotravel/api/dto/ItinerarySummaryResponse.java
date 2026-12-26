@@ -1,5 +1,8 @@
 package ma.moroccotravel.api.dto;
 
+import ma.moroccotravel.api.entity.CurrencyCode;
+import ma.moroccotravel.api.entity.Standing;
+import ma.moroccotravel.api.entity.TravelTheme;
 import ma.moroccotravel.api.entity.TravelerProfile;
 
 import java.math.BigDecimal;
@@ -17,6 +20,9 @@ public record ItinerarySummaryResponse(
         Integer travelerCount,
         BigDecimal budget,
         Long mainDestinationId,
+        CurrencyCode currency,
+        Standing standing,
+        TravelTheme theme,
         Instant createdAt,
         Instant updatedAt
 ) {

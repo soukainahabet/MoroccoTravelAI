@@ -16,6 +16,11 @@ public interface TravelPlanGenerator {
     /** Vrai si le fournisseur est activé et configuré côté serveur. */
     boolean isConfigured();
 
+    /** Nom de la variable d'environnement portant la clé (jamais sa valeur), pour le message « non configuré ». */
+    default String apiKeyVariable() {
+        return "ANTHROPIC_API_KEY";
+    }
+
     /** Génère un brouillon structuré à partir des instructions système et de la demande (catalogue inclus). */
     AiDraftPlan generate(String systemPrompt, String userPrompt);
 }

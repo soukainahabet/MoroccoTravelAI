@@ -61,6 +61,8 @@ public class SecurityConfig {
     private static final String REVIEWS = "/api/reviews/**";
     /** Météo par position (accueil) : GET public sur ce chemin exact uniquement, sans sous-chemin. */
     private static final String POSITION_WEATHER = "/api/weather";
+    /** Lieux à proximité : GET public sur ce chemin exact uniquement, sans sous-chemin. */
+    private static final String NEARBY = "/api/nearby";
     private static final String AUTH_PATH = "/api/auth/";
     private static final int MIN_SECRET_BYTES = 32;
 
@@ -84,6 +86,7 @@ public class SecurityConfig {
                         .requestMatchers(CATALOG).hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, REVIEWS).permitAll()
                         .requestMatchers(HttpMethod.GET, POSITION_WEATHER).permitAll()
+                        .requestMatchers(HttpMethod.GET, NEARBY).permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer

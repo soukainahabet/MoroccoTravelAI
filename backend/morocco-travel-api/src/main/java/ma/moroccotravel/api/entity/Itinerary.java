@@ -30,7 +30,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Itinéraire personnel : étapes ordonnées (positions 0..n-1 maintenues par le service). */
+/**
+ * Itinéraire personnel : étapes ordonnées (positions 0..n-1 attribuées par le service ; la suppression en cascade d'une
+ * destination peut y laisser des trous, sans changer l'ordre).
+ */
 @Entity
 @Table(name = "itineraries")
 @Getter
@@ -70,6 +73,31 @@ public class Itinerary {
     @Column(precision = 12, scale = 2)
     private BigDecimal budget;
 
+    /** Devise d'affichage (V12) ; NULL = MAD. Le budget reste en MAD. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 3)
+    private CurrencyCode currency;
+
+    /** Standing souhaité (V12) ; NULL = non précisé. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private Standing standing;
+
+    /** Thème du séjour (V12) ; NULL = non précisé. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30)
+    private TravelTheme theme;
+
+    /** Instantané du taux de change (V12) : 1 MAD = exchangeRate devise ; renseigné par la conversion (phase ultérieure). */
+    @Column(name = "exchange_rate", precision = 18, scale = 8)
+    private BigDecimal exchangeRate;
+
+    @Column(name = "exchange_rate_date")
+    private LocalDate exchangeRateDate;
+
+    @Column(name = "exchange_rate_source", length = 100)
+    private String exchangeRateSource;
+
     /** Destination principale du séjour ; remise à NULL si la destination est supprimée. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "main_destination_id")
@@ -85,6 +113,11 @@ public class Itinerary {
     @OneToMany(mappedBy = "itinerary", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("position ASC, id ASC")
     private List<ItineraryItem> items = new ArrayList<>();
+
+    /** Étapes facultatives (destinations secondaires), dans l'ordre des positions. */
+    @OneToMany(mappedBy = "itinerary", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("position ASC")
+    private List<ItineraryStop> stops = new ArrayList<>();
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

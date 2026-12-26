@@ -3,18 +3,16 @@ package ma.moroccotravel.api.service;
 import ma.moroccotravel.api.dto.WeatherResponse;
 import ma.moroccotravel.api.entity.Destination;
 import ma.moroccotravel.api.exception.ExternalServiceException;
-import ma.moroccotravel.api.exception.InvalidRequestException;
 import ma.moroccotravel.api.exception.OperationNotAllowedException;
 import ma.moroccotravel.api.exception.ResourceNotFoundException;
+import ma.moroccotravel.api.geo.GeoPoint;
+import ma.moroccotravel.api.geo.GeoPositions;
 import ma.moroccotravel.api.repository.DestinationRepository;
-import ma.moroccotravel.api.weather.MoroccoBounds;
 import ma.moroccotravel.api.weather.OpenMeteoClient;
 import ma.moroccotravel.api.weather.OpenMeteoForecast;
 import ma.moroccotravel.api.weather.WeatherProperties;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -34,6 +32,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class WeatherService {
 
     static final String SOURCE = "Open-Meteo";
+    /** Météo par position : 0,01° (~1 km), précision suffisante et partagée avec la clé du cache. */
+    static final int POSITION_DECIMALS = 2;
 
     private final DestinationRepository destinationRepository;
     private final OpenMeteoClient client;
@@ -66,31 +66,22 @@ public class WeatherService {
     }
 
     /**
-     * Météo autour d'une position (accueil) : coordonnées finies, dans {@link MoroccoBounds}, sinon 400. Elles sont
+     * Météo autour d'une position (accueil) : coordonnées finies, dans {@link ma.moroccotravel.api.geo.MoroccoBounds}, sinon 400. Elles sont
      * arrondies au centième de degré (~1 km) avant tout usage : seule cette valeur est transmise au fournisseur,
      * servie comme clé du cache et renvoyée. Elles ne sont ni stockées en base ni journalisées.
      */
     public WeatherResponse forPosition(Double latitude, Double longitude) {
-        if (latitude == null || longitude == null) {
-            throw new InvalidRequestException("Les paramètres 'latitude' et 'longitude' sont obligatoires");
-        }
-        if (!Double.isFinite(latitude) || !Double.isFinite(longitude)) {
-            throw new InvalidRequestException("Coordonnées invalides : 'latitude' et 'longitude' doivent être des nombres finis");
-        }
-        double roundedLatitude = roundToHundredth(latitude);
-        double roundedLongitude = roundToHundredth(longitude);
-        if (!MoroccoBounds.contains(roundedLatitude, roundedLongitude)) {
-            throw new InvalidRequestException("Météo locale disponible uniquement pour une position au Maroc");
-        }
+        GeoPoint position = GeoPositions.inMorocco(latitude, longitude, POSITION_DECIMALS,
+                "Météo locale disponible uniquement pour une position au Maroc");
         if (!properties.enabled()) {
             throw new ExternalServiceException("Service météo désactivé");
         }
-        CachedForecast cached = cachedForecast(roundedLatitude, roundedLongitude);
-        return toResponse(null, null, roundedLatitude, roundedLongitude, cached);
+        CachedForecast cached = cachedForecast(position.latitude(), position.longitude());
+        return toResponse(null, null, position.latitude(), position.longitude(), cached);
     }
 
     static double roundToHundredth(double coordinate) {
-        return BigDecimal.valueOf(coordinate).setScale(2, RoundingMode.HALF_UP).doubleValue();
+        return GeoPositions.round(coordinate, POSITION_DECIMALS);
     }
 
     /** Clé arrondie au centième de degré (~1 km) : des destinations voisines partagent la même prévision. */
