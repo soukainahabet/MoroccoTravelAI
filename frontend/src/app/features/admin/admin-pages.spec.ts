@@ -161,6 +161,56 @@ describe('Admin pages', () => {
       expect(text()).toContain('Aucun avis');
     });
 
+    it('filters by sentiment and shows the AI badge', async () => {
+      await harness.navigateByUrl('/admin/reviews?sentiment=NEGATIVE');
+      const list = http.expectOne((r) => r.url === `${API}/admin/reviews`);
+      expect(list.request.params.get('sentiment')).toBe('NEGATIVE');
+      flush(list, page([review(5, { sentiment: 'NEGATIVE', comment: 'Bruyant' }), review(6, { sentiment: null })], 0, 2, 10));
+      await stable();
+      const pressed = [...el().querySelectorAll('[aria-label="Filtrer par sentiment"] button[aria-pressed="true"]')];
+      expect(pressed.map((b) => b.textContent?.trim())).toEqual(['Négatif']);
+      expect(text()).toContain('Sentiment estimé par l’IA : Négatif');
+      expect(text()).toContain('Sentiment non analysé');
+
+      button('Tous les sentiments').click();
+      await stable();
+      expect(http.expectOne((r) => r.url === `${API}/admin/reviews`).request.params.has('sentiment')).toBe(false);
+    });
+
+    it('runs a sentiment backfill and reloads the list', async () => {
+      await harness.navigateByUrl('/admin/reviews');
+      flush(http.expectOne((r) => r.url === `${API}/admin/reviews`), page([review(5)], 0, 1, 10));
+      await stable();
+
+      button('Analyser les avis non classés').click();
+      await stable();
+      expect(button('Analyse en cours…').disabled).toBe(true);
+      const backfill = http.expectOne((r) => r.url === `${API}/admin/reviews/sentiment/backfill`);
+      expect(backfill.request.params.get('limit')).toBe('20');
+      flush(backfill, { processed: 1, analyzed: 1, remaining: 0, model: 'gemini', message: '1 avis analysé, 0 restant à analyser.' });
+      await stable();
+      expect(el().querySelector('[role="status"]')?.textContent).toContain('1 avis analysé');
+      flush(http.expectOne((r) => r.url === `${API}/admin/reviews`), page([review(5, { sentiment: 'POSITIVE' })], 0, 1, 10));
+      await stable();
+      expect(text()).toContain('Positif');
+    });
+
+    it('shows the server message when the AI is not configured', async () => {
+      await harness.navigateByUrl('/admin/reviews');
+      flush(http.expectOne((r) => r.url === `${API}/admin/reviews`), page([], 0, 0, 10));
+      await stable();
+
+      button('Analyser les avis non classés').click();
+      await stable();
+      flush(
+        http.expectOne((r) => r.url === `${API}/admin/reviews/sentiment/backfill`),
+        apiError(503, 'L’analyse de sentiment n’est pas configurée sur le serveur.'),
+        { status: 503, statusText: 'Service Unavailable' },
+      );
+      await stable();
+      expect(el().querySelector('[role="alert"]')?.textContent).toContain('pas configurée');
+    });
+
     it('shows the error state with a retry', async () => {
       await harness.navigateByUrl('/admin/reviews');
       flush(http.expectOne((r) => r.url === `${API}/admin/reviews`), null, { status: 503, statusText: 'Unavailable' });

@@ -1,0 +1,204 @@
+<div class="container-page py-10 lg:py-14">
+  <header class="max-w-3xl">
+    <p class="text-xs font-semibold tracking-[0.2em] text-terracotta-700 uppercase">Exploration</p>
+    <h1 class="mt-2 text-3xl font-semibold sm:text-4xl">Autour de moi</h1>
+    <p class="mt-3 text-ink-muted">
+      Destinations, hébergements, restaurants, activités et événements du catalogue, classés par
+      distance. Votre position n’est demandée qu’après un clic, arrondie à une centaine de mètres,
+      et n’est ni enregistrée ni conservée.
+    </p>
+  </header>
+
+  <!-- Filters -->
+  <div class="mt-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Types de lieux">
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="allTypes()"
+        [disabled]="busy()"
+        (click)="showAllTypes()"
+      >
+        Tous
+      </button>
+      @for (type of types; track type) {
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="isTypeShown(type)"
+          [disabled]="busy()"
+          (click)="toggleType(type)"
+        >
+          {{ typeLabels[type] }}
+        </button>
+      }
+    </div>
+    <div class="flex items-center gap-3">
+      <label for="nearby-radius" class="text-sm font-semibold">Rayon</label>
+      <select
+        id="nearby-radius"
+        class="min-h-11 rounded-control border border-sand-300 bg-white px-3"
+        [value]="radiusKm()"
+        [disabled]="busy()"
+        (change)="setRadius($any($event.target).value)"
+      >
+        @for (radius of radiusOptions; track radius) {
+          <option [value]="radius" [selected]="radius === radiusKm()">{{ radius }} km</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <!-- Status -->
+  @let s = state();
+  <div class="mt-6" aria-live="polite">
+    @switch (s.status) {
+      @case ('idle') {
+        <button type="button" class="btn btn-primary min-h-11" (click)="locate()">
+          Explorer autour de moi
+        </button>
+      }
+      @case ('locating') {
+        <p class="text-ink-muted" role="status">Localisation en cours…</p>
+      }
+      @case ('loading') {
+        <p class="text-ink-muted" role="status">Recherche des lieux à proximité…</p>
+      }
+      @case ('geo-error') {
+        <p class="text-terracotta-800" role="alert">{{ geoMessages[s.reason] }}</p>
+        @if (retryableGeo.has(s.reason)) {
+          <button type="button" class="btn btn-secondary mt-3 min-h-11" (click)="locate()">
+            Réessayer
+          </button>
+        }
+      }
+      @case ('api-error') {
+        <p class="text-terracotta-800" role="alert">{{ s.message }}</p>
+        @if (s.retryable) {
+          <button type="button" class="btn btn-secondary mt-3 min-h-11" (click)="search()">
+            Réessayer
+          </button>
+        }
+      }
+      @case ('success') {
+        <div class="flex flex-wrap items-center gap-3">
+          <p id="nearby-summary" class="text-ink-muted">
+            @if (places().length === 0) {
+              Aucun lieu publié à moins de {{ s.response.radiusKm }} km de votre position.
+            } @else {
+              {{ places().length }} lieu{{ places().length > 1 ? 'x' : '' }} à
+              moins de {{ s.response.radiusKm }} km, du plus proche au plus éloigné.
+              @if (s.response.truncated) {
+                Seuls les {{ places().length }} plus proches sont affichés.
+              }
+            }
+          </p>
+          <button
+            type="button"
+            class="btn btn-ghost min-h-11 text-terracotta-700"
+            (click)="locate()"
+          >
+            Actualiser ma position
+          </button>
+        </div>
+      }
+    }
+  </div>
+
+  @if (s.status === 'success') {
+    <!-- The map is shown for every successful search; the list only when there are places. -->
+    <div
+      class="mt-6 grid gap-6"
+      [class]="places().length > 0 ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]' : ''"
+    >
+      @if (places().length > 0) {
+        <ol class="space-y-3" aria-label="Lieux à proximité, du plus proche au plus éloigné">
+          @for (place of places(); track place.type + '-' + place.id; let i = $index) {
+            @let category = categoryLabel(place);
+            <li
+              class="rounded-card border bg-white p-4 transition-colors"
+              [class]="
+                selectedIndex() === i ? 'border-terracotta-400 bg-terracotta-50' : 'border-sand-200'
+              "
+              [attr.aria-current]="selectedIndex() === i ? 'true' : null"
+            >
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <a
+                    [routerLink]="detailLink(place)"
+                    class="font-semibold underline-offset-4 hover:text-terracotta-700 hover:underline"
+                  >
+                    {{ place.name }}
+                  </a>
+                  <p class="mt-1 text-sm text-ink-muted">
+                    {{ typeLabels[place.type] }}
+                    @if (category) {
+                      · {{ category }}
+                    }
+                    · {{ place.city }}
+                  </p>
+                  @if (place.type === 'EVENT' && place.startDate && place.endDate) {
+                    <p class="mt-1 text-sm">{{ formatPeriod(place.startDate, place.endDate) }}</p>
+                  }
+                </div>
+                <p class="shrink-0 font-semibold tabular-nums">
+                  {{ formatDistance(place.distanceMeters) }}
+                </p>
+              </div>
+              <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                <button
+                  type="button"
+                  class="inline-flex min-h-11 items-center text-sm font-medium text-terracotta-700 underline-offset-4 hover:underline"
+                  (click)="select(i)"
+                >
+                  Voir sur la carte
+                </button>
+                <button
+                  type="button"
+                  class="nearby-around btn btn-primary min-h-11 text-sm"
+                  [attr.data-around-landmark]="landmarkKey(place)"
+                  aria-haspopup="dialog"
+                  [attr.aria-label]="'Réserver à proximité de ' + place.name"
+                  (click)="openAround(place)"
+                >
+                  Réserver à proximité
+                </button>
+              </div>
+              @if (positionErrorKey() === landmarkKey(place)) {
+                <p class="nearby-around-error mt-2 text-sm text-terracotta-800" role="alert">
+                  Les coordonnées GPS de « {{ place.name }} » sont absentes ou invalides : la recherche des
+                  services à proximité est impossible pour ce lieu.
+                </p>
+              }
+            </li>
+          }
+        </ol>
+      }
+
+      <div
+        class="relative h-[60vh] min-h-80 overflow-hidden rounded-card shadow-card lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)]"
+      >
+        <mt-map-view
+          class="block h-full"
+          label="Carte des lieux à proximité"
+          [points]="points()"
+          [selectedId]="selectedIndex()"
+          [fitToPoints]="true"
+          (pointSelected)="select($event)"
+        />
+
+        @if (places().length === 0) {
+          <p
+            class="nearby-map-empty absolute inset-x-3 bottom-3 z-[1000] rounded-card bg-white/95 p-4 text-center text-ink-muted shadow-card"
+          >
+            Aucun lieu publié dans ce rayon.
+          </p>
+        }
+      </div>
+    </div>
+  }
+
+  @if (landmark(); as l) {
+    <mt-around-landmark [landmark]="l" (closed)="closeAround()" />
+  }
+</div>

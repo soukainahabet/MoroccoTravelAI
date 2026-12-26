@@ -180,6 +180,21 @@ describe('Admin data access', () => {
       http.expectOne({ method: 'DELETE', url: `${API}/admin/reviews/3` });
       http.match(() => true).forEach((r) => r.flush({}));
     });
+
+    it('filters by sentiment and runs a bounded sentiment backfill', () => {
+      const service = TestBed.inject(AdminReviewService);
+      service.list('VISIBLE', { page: 0, size: 10 }, 'NEGATIVE').subscribe();
+      expect(http.expectOne((r) => r.url === `${API}/admin/reviews`).request.params.toString())
+        .toBe('status=VISIBLE&sentiment=NEGATIVE&page=0&size=10');
+
+      let analyzed = -1;
+      service.backfillSentiment(20).subscribe((result) => (analyzed = result.analyzed));
+      const backfill = http.expectOne((r) => r.url === `${API}/admin/reviews/sentiment/backfill`);
+      expect(backfill.request.method).toBe('POST');
+      expect(backfill.request.params.get('limit')).toBe('20');
+      backfill.flush({ processed: 3, analyzed: 3, remaining: 0, model: 'gemini', message: '3 avis analysés' });
+      expect(analyzed).toBe(3);
+    });
   });
 
   describe('AdminReservationService', () => {

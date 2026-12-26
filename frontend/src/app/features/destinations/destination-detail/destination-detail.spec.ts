@@ -11,6 +11,8 @@ import { Accommodation, Activity } from '../../../core/api/listing';
 import { Media } from '../../../core/api/media';
 import { PageResponse } from '../../../core/api/page';
 import { Weather } from '../../../core/api/weather';
+import { loadImages } from '../../../shared/images/image.testing';
+import { PHOTO_CREDITS } from '../photo-credits';
 import DestinationDetail from './destination-detail';
 
 const API = environment.apiBaseUrl;
@@ -149,6 +151,72 @@ describe('DestinationDetail', () => {
     const regionLink = [...element().querySelectorAll<HTMLAnchorElement>('aside a')].find((a) => a.textContent?.includes('Tanger'));
     expect(regionLink?.getAttribute('href')).toBe('/destinations?region=Tanger-T%C3%A9touan-Al%20Hoce%C3%AFma');
     expect(element().querySelector('aside a[href^="https://www.openstreetmap.org/"]')).toBeTruthy();
+  });
+
+  it('credits a reused hero photo with its author, licence and source, and describes it', async () => {
+    const credit = PHOTO_CREDITS[0];
+    await open('7');
+    expectGet(`${API}/destinations/7`).flush({ ...DESTINATION, imageUrl: credit.imageUrl });
+    await stable();
+    flushSecondary();
+    await stable();
+
+    const hero = element().querySelector<HTMLElement>('section[aria-labelledby="destination-title"]')!;
+    const img = hero.querySelector('img')!;
+    // Detail view: the stored 1280 px thumbnail, unchanged; credited once displayed
+    expect(img.getAttribute('src')).toBe(credit.imageUrl);
+    expect(img.alt).toBe(credit.description);
+    expect(hero.querySelector('mt-photo-credit')).toBeNull();
+    loadImages([img]);
+    await stable();
+    const line = hero.querySelector<HTMLElement>('mt-photo-credit')!;
+    expect([...line.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([credit.sourceUrl, credit.licenseUrl]);
+    expect(line.textContent).toContain(credit.author);
+    expect(line.textContent).toContain(credit.license);
+  });
+
+  it('keeps the hero photo after two failures and replaces it by the zellige after the third, without credit', async () => {
+    const credit = PHOTO_CREDITS[0];
+    await open('7');
+    expectGet(`${API}/destinations/7`).flush({ ...DESTINATION, imageUrl: credit.imageUrl });
+    await stable();
+    flushSecondary();
+    await stable();
+    const hero = element().querySelector<HTMLElement>('section[aria-labelledby="destination-title"]')!;
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      hero.querySelector('img')!.dispatchEvent(new Event('error'));
+      vi.advanceTimersByTime(2000);
+      hero.querySelector('img')!.dispatchEvent(new Event('error'));
+      vi.advanceTimersByTime(8000);
+    } finally {
+      vi.useRealTimers();
+    }
+    await stable();
+    expect(hero.querySelector('img')).toBeTruthy();
+    expect(hero.querySelector('.bg-zellige')).toBeNull();
+
+    hero.querySelector('img')!.dispatchEvent(new Event('error'));
+    await stable();
+    expect(hero.querySelector('img')).toBeNull();
+    expect(hero.querySelector('mt-zellige-placeholder.bg-zellige')).toBeTruthy();
+    expect(hero.querySelector('mt-photo-credit')).toBeNull();
+  });
+
+  it('shows no photo credit for an image that is not a credited reuse', async () => {
+    await open('7');
+    expectGet(`${API}/destinations/7`).flush(DESTINATION);
+    await stable();
+    flushSecondary();
+    await stable();
+
+    const hero = element().querySelector<HTMLElement>('section[aria-labelledby="destination-title"]')!;
+    expect(hero.querySelector('img')?.getAttribute('src')).toBe('https://images.example.org/chefchaouen.jpg');
+    loadImages(hero);
+    await stable();
+    expect(hero.querySelector('img')?.alt).toBe('');
+    expect(hero.querySelector('mt-photo-credit')).toBeNull();
   });
 
   it('shows the current weather and the daily forecast', async () => {

@@ -136,6 +136,20 @@ describe('GeolocationService', () => {
     setItem.mockRestore();
   });
 
+  it('keeps three decimals when asked (nearby places), never the exact position', async () => {
+    const geo = fakeGeolocation();
+    const service = setUp({ geolocation: geo.api });
+    const result = service.currentPosition(3);
+    await vi.waitFor(() => expect(geo.calls).toHaveLength(1));
+    geo.succeed(31.625849, -7.989137);
+    expect(await result).toEqual({ status: 'success', position: { latitude: 31.626, longitude: -7.989 } });
+  });
+
+  it('rounds coordinates to three decimals on request', () => {
+    expect(roundCoordinate(31.625849, 3)).toBe(31.626);
+    expect(roundCoordinate(-7.989137, 3)).toBe(-7.989);
+  });
+
   it('rounds coordinates to two decimals', () => {
     expect(roundCoordinate(31.625849)).toBe(31.63);
     expect(roundCoordinate(-7.989137)).toBe(-7.99);

@@ -83,14 +83,31 @@
         </section>
 
         <div class="space-y-4">
-          <a [routerLink]="targetLink(r.listing)" class="group block overflow-hidden rounded-card bg-white shadow-card">
-            @if (image(r.listing.imageUrl); as url) {
-              <img [src]="url" alt="" loading="lazy" referrerpolicy="no-referrer" width="480" height="270" class="aspect-video w-full object-cover" />
-            } @else {
-              <div aria-hidden="true" class="bg-zellige aspect-video w-full"></div>
+          <div>
+            <a [routerLink]="targetLink(r.listing)" class="group block overflow-hidden rounded-card bg-white shadow-card">
+              @if (photo.url(r.listing.imageUrl); as url) {
+                <img
+                  [mtRetryImage]="photo.src(url)"
+                  [mtRetryImageFallback]="url"
+                  [alt]="photo.alt(url)"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                  width="480"
+                  height="270"
+                  class="aspect-video w-full bg-cedar-800 object-cover"
+                  (imageLoaded)="photo.loaded(url)"
+                  (imageFailed)="photo.failed(url)"
+                />
+              } @else {
+                <mt-zellige-placeholder class="block aspect-video w-full bg-cedar-800" />
+              }
+              <span class="block p-4 font-semibold text-terracotta-700 group-hover:underline">Voir {{ r.listing.type === 'ACTIVITY' ? 'l’activité' : 'l’hébergement' }}<span class="sr-only"> {{ r.listing.name }}</span> →</span>
+            </a>
+            <!-- Outside the card link: a link cannot contain other links -->
+            @if (photo.credit(photo.url(r.listing.imageUrl)); as c) {
+              <mt-photo-credit [credit]="c" class="mt-1.5 block px-1 text-xs text-ink-muted" />
             }
-            <span class="block p-4 font-semibold text-terracotta-700 group-hover:underline">Voir {{ r.listing.type === 'ACTIVITY' ? 'l’activité' : 'l’hébergement' }}<span class="sr-only"> {{ r.listing.name }}</span> →</span>
-          </a>
+          </div>
 
           @if (cancellable()) {
             @if (confirming()) {

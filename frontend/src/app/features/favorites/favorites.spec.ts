@@ -10,6 +10,9 @@ import { AuthService } from '../../core/auth/auth.service';
 import { authResponse } from '../../core/auth/auth.testing';
 import { page } from '../catalog/accommodations/accommodation.testing';
 import { favorite, targetSummary } from '../reservations/reservation.testing';
+import { failImage, loadImages } from '../../shared/images/image.testing';
+import { resizedImageUrl } from '../../shared/images/image-url';
+import { PHOTO_CREDITS } from '../destinations/photo-credits';
 import FavoriteList from './favorite-list/favorite-list';
 import { FavoriteToggle } from './favorite-toggle/favorite-toggle';
 
@@ -78,6 +81,51 @@ describe('Favorites', () => {
       await harness.fixture.whenStable();
       expect(text()).toContain('« Riad Yasmine » a été retiré de vos favoris.');
       expect(el().querySelector('#favorites-count')?.textContent).toContain('1 favori');
+    });
+
+    it('credits a reused destination photo below its image, and no other photo', async () => {
+      const credit = PHOTO_CREDITS[1];
+      await harness.navigateByUrl('/favorites');
+      flush(http.expectOne((r) => r.url === BASE), page([
+        favorite(1, targetSummary('DESTINATION', 3, { name: 'Salé', imageUrl: credit.imageUrl })),
+        favorite(2, targetSummary('ACCOMMODATION', 5, { name: 'Riad Yasmine', imageUrl: 'https://example.org/riad.jpg' })),
+      ]));
+      await harness.fixture.whenStable();
+
+      const [first, second] = [...el().querySelectorAll('ul > li')];
+      expect(first.querySelector('img')?.getAttribute('src')).toBe(resizedImageUrl(credit.imageUrl, 500));
+      expect(first.querySelector('img')?.getAttribute('src')).toContain('/500px-');
+      expect(first.querySelector('a')?.getAttribute('href')).toBe('/destinations/3');
+      expect(el().querySelector('mt-photo-credit')).toBeNull();
+      loadImages(el());
+      await harness.fixture.whenStable();
+      const line = first.querySelector<HTMLElement>('mt-photo-credit')!;
+      expect([...line.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([credit.sourceUrl, credit.licenseUrl]);
+      expect(line.textContent).toContain(credit.author);
+      expect(line.textContent).toContain(credit.license);
+      // The credit links are not nested in the image link
+      expect(line.closest('a')).toBeNull();
+
+      expect(second.querySelector('img')?.getAttribute('src')).toBe('https://example.org/riad.jpg');
+      expect(second.querySelector('mt-photo-credit')).toBeNull();
+    });
+
+    it('replaces a photo by the zellige only after three failures, and drops its credit', async () => {
+      const credit = PHOTO_CREDITS[1];
+      await harness.navigateByUrl('/favorites');
+      flush(http.expectOne((r) => r.url === BASE), page([
+        favorite(1, targetSummary('DESTINATION', 3, { name: 'Salé', imageUrl: credit.imageUrl })),
+      ]));
+      await harness.fixture.whenStable();
+      const item = el().querySelector('ul > li')!;
+
+      failImage(item.querySelector('img')!);
+      await harness.fixture.whenStable();
+
+      expect(item.querySelector('img')).toBeNull();
+      expect(item.querySelector('mt-zellige-placeholder.bg-zellige')?.getAttribute('aria-hidden')).toBe('true');
+      expect(item.querySelector('mt-photo-credit')).toBeNull();
+      expect(item.querySelector('a')?.getAttribute('href')).toBe('/destinations/3');
     });
 
     it('shows the empty state, the error state and a failed removal', async () => {

@@ -1,9 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { DestinationSummary } from '../../../core/api/listing';
-import { displayableImageUrl } from '../../destinations/destination-card/destination-card';
 import { destinationDetailLink } from '../../destinations/destination-url';
+import { PhotoCreditLine } from '../../destinations/photo-credit/photo-credit';
+import { PhotoDisplay } from '../../destinations/photo-credit/photo-display';
+import { CARD_IMAGE_WIDTH } from '../../../shared/images/image-url';
+import { RetryImage } from '../../../shared/images/retry-image';
+import { ZelligePlaceholder } from '../../../shared/images/zellige-placeholder';
 
 /** Fields shared by every catalog listing, as needed by the card. */
 export interface CardListing {
@@ -15,12 +19,13 @@ export interface CardListing {
 }
 
 /**
- * Card of a catalog listing (restaurant, activity, event): image (lazy, with fallback), type badge, optional
+ * Card of a catalog listing (restaurant, activity, event): image (lazy, 500 px, new attempts then fallback), type badge, optional
  * status badge, name linking to the detail page, destination link, short facts and a highlighted price.
+ * A known free-licence photo carries its credit (author, licence, source) above the stretched link.
  */
 @Component({
   selector: 'mt-catalog-card',
-  imports: [RouterLink],
+  imports: [RouterLink, PhotoCreditLine, RetryImage, ZelligePlaceholder],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block h-full' },
   template: `
@@ -29,24 +34,20 @@ export interface CardListing {
       <div class="relative aspect-[3/2] overflow-hidden bg-cedar-800">
         @if (imageUrl(); as url) {
           <img
-            [src]="url"
-            alt=""
+            [mtRetryImage]="photo.src(url)"
+            [mtRetryImageFallback]="url"
+            [alt]="photo.alt(url)"
             loading="lazy"
             decoding="async"
             referrerpolicy="no-referrer"
             width="600"
             height="400"
             class="size-full object-cover text-transparent transition-transform duration-500 group-hover:scale-105"
-            (error)="failedUrl.set(url)"
+            (imageLoaded)="photo.loaded(url)"
+            (imageFailed)="photo.failed(url)"
           />
         } @else {
-          <div aria-hidden="true" class="image-fallback bg-zellige flex size-full items-center justify-center">
-            <svg viewBox="0 0 32 32" class="size-14 opacity-80">
-              <rect x="7" y="7" width="18" height="18" rx="1.5" class="fill-terracotta-500" />
-              <rect x="7" y="7" width="18" height="18" rx="1.5" transform="rotate(45 16 16)" class="fill-terracotta-500" />
-              <circle cx="16" cy="16" r="5" class="fill-cedar-800" />
-            </svg>
-          </div>
+          <mt-zellige-placeholder ornament class="size-full" />
         }
         <span class="absolute top-4 left-4 rounded-full bg-sand-50/95 px-3 py-1 text-xs font-semibold text-cedar-800 shadow-soft">
           {{ badge() }}
@@ -55,6 +56,12 @@ export interface CardListing {
           <span class="absolute top-4 right-4 rounded-full px-3 py-1 text-xs font-semibold shadow-soft" [class]="statusClass()">
             {{ s }}
           </span>
+        }
+        @if (credit(); as c) {
+          <mt-photo-credit
+            class="absolute right-2 bottom-2 z-10 block max-w-[calc(100%-1rem)] rounded bg-cedar-950/70 px-2 py-0.5 text-xs text-sand-50 [--focus-ring:var(--color-sand-100)]"
+            [credit]="c"
+          />
         }
       </div>
 
@@ -104,11 +111,11 @@ export class CatalogCard {
   readonly status = input<string | null>(null);
   readonly statusTone = input<'positive' | 'neutral'>('neutral');
 
-  protected readonly failedUrl = signal<string | null>(null);
-  protected readonly imageUrl = computed(() => {
-    const url = displayableImageUrl(this.listing().imageUrl);
-    return url !== null && url !== this.failedUrl() ? url : null;
-  });
+  protected readonly photo = new PhotoDisplay(CARD_IMAGE_WIDTH);
+  /** Stored URL of the photo, or null for the fallback (missing, invalid or given up after the new attempts). */
+  protected readonly imageUrl = computed(() => this.photo.url(this.listing().imageUrl));
+  /** Credit of the photo once displayed; none for an unknown URL, while loading or after giving up. */
+  protected readonly credit = computed(() => this.photo.credit(this.imageUrl()));
   protected readonly destinationLink = computed(() => destinationDetailLink(this.listing().destination.id));
   protected readonly statusClass = computed(() =>
     this.statusTone() === 'positive' ? 'bg-cedar-700 text-white' : 'bg-ink/75 text-white',

@@ -10,6 +10,9 @@ import { Destination } from '../../core/api/destination';
 import { filterDestinations, hasCoordinates, MapPoint, presentCategories } from './map-data';
 import MapPage from './map-page/map-page';
 import { MapView } from './map-view/map-view';
+import { failImage, loadImages } from '../../shared/images/image.testing';
+import { resizedImageUrl } from '../../shared/images/image-url';
+import { PHOTO_CREDITS } from '../destinations/photo-credits';
 
 const API = environment.apiBaseUrl;
 
@@ -180,6 +183,48 @@ describe('MapPage', () => {
     button('Vue d’ensemble du Maroc').click();
     await stable();
     expect(el().querySelector('article')).toBeNull();
+  });
+
+  it('credits the photo of the chosen destination, and only a known photo', async () => {
+    const credit = PHOTO_CREDITS[0];
+    await harness.navigateByUrl('/map');
+    destinationsRequest().flush(page([
+      destination(1, { name: 'Agadir', imageUrl: credit.imageUrl }),
+      destination(3, { name: 'Merzouga', imageUrl: 'https://example.org/merzouga.jpg' }),
+    ]));
+    await stable();
+
+    button('Voir Agadir').click();
+    await stable();
+    http.expectOne((r) => r.url === `${API}/reviews/summary`).flush({ targetType: 'DESTINATION', targetId: 1, averageRating: null, reviewCount: 0 });
+    await stable();
+    let card = el().querySelector('article')!;
+    expect(card.querySelector('img')?.getAttribute('src')).toBe(resizedImageUrl(credit.imageUrl, 500));
+    expect(card.querySelector('mt-photo-credit')).toBeNull();
+    loadImages(card);
+    await stable();
+    const line = card.querySelector<HTMLElement>('mt-photo-credit')!;
+    // Hidden with the photo on small screens, visible with it from sm up
+    expect(line.classList).toContain('sm:block');
+    expect([...line.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([credit.sourceUrl, credit.licenseUrl]);
+    expect(line.textContent).toContain(credit.author);
+    expect(line.textContent).toContain(credit.license);
+    expect(card.querySelector('a')?.getAttribute('href')).toBe('/destinations/1');
+
+    button('Voir Merzouga').click();
+    await stable();
+    http.expectOne((r) => r.url === `${API}/reviews/summary`).flush({ targetType: 'DESTINATION', targetId: 3, averageRating: null, reviewCount: 0 });
+    await stable();
+    card = el().querySelector('article')!;
+    expect(card.querySelector('img')?.getAttribute('src')).toBe('https://example.org/merzouga.jpg');
+    expect(card.querySelector('mt-photo-credit')).toBeNull();
+
+    // A photo given up after three failures leaves the panel without photo nor credit
+    failImage(card.querySelector('img')!);
+    await stable();
+    expect(card.querySelector('img')).toBeNull();
+    expect(card.querySelector('mt-photo-credit')).toBeNull();
+    expect(card.querySelector('h2')?.textContent).toContain('Merzouga');
   });
 
   it('shows the empty state on the list and on the map', async () => {

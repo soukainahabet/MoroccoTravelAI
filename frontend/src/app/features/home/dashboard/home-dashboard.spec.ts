@@ -133,6 +133,7 @@ describe('HomeDashboard', () => {
       '/assistant',
       '/destinations',
       '/catalog/activities',
+      '/nearby',
       '/map',
     ]);
     expect(links.filter((a) => a.textContent!.includes('Connexion requise'))).toHaveLength(2);

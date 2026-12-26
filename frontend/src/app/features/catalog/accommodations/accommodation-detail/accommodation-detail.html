@@ -50,21 +50,30 @@
     <section aria-labelledby="accommodation-title" class="relative isolate overflow-hidden bg-cedar-950">
       @if (heroImage(); as url) {
         <img
-          [src]="url"
-          alt=""
+          [mtRetryImage]="heroPhoto.src(url)"
+          [mtRetryImageFallback]="url"
+          [alt]="heroPhoto.alt(url)"
           fetchpriority="high"
           referrerpolicy="no-referrer"
           width="1600"
           height="900"
           class="animate-hero-zoom absolute inset-0 -z-20 size-full object-cover text-transparent"
+          (imageLoaded)="heroPhoto.loaded(url)"
+          (imageFailed)="heroPhoto.failed(url)"
         />
       } @else {
-        <div aria-hidden="true" class="bg-zellige absolute inset-0 -z-20"></div>
+        <mt-zellige-placeholder class="absolute inset-0 -z-20" />
       }
       <div
         aria-hidden="true"
         class="absolute inset-0 -z-10 bg-linear-to-t from-cedar-950/95 via-cedar-950/55 to-cedar-950/20"
       ></div>
+      @if (heroCredit(); as c) {
+        <mt-photo-credit
+          [credit]="c"
+          class="absolute right-3 bottom-2 z-10 block max-w-[calc(100%-1.5rem)] text-xs text-sand-200 [--focus-ring:var(--color-sand-100)]"
+        />
+      }
 
       <div class="container-page flex min-h-[22rem] flex-col justify-end pt-10 pb-10 sm:min-h-[28rem] lg:pb-14">
         <nav aria-label="Fil d'Ariane" class="animate-fade-up text-sm text-sand-200 [--focus-ring:var(--color-sand-100)]">
@@ -138,20 +147,33 @@
                 @for (photo of photos(); track photo.id; let first = $first) {
                   <li class="overflow-hidden rounded-card bg-sand-200 shadow-card" [class]="first ? 'col-span-2 row-span-2' : ''">
                     <figure class="group relative h-full">
-                      <img
-                        [src]="photo.url"
-                        [alt]="photo.caption ?? ''"
-                        loading="lazy"
-                        decoding="async"
-                        referrerpolicy="no-referrer"
-                        width="600"
-                        height="400"
-                        class="aspect-[3/2] size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      />
+                      @if (gallery.url(photo.url); as url) {
+                        <img
+                          [mtRetryImage]="gallery.src(url, first ? detailWidth : cardWidth)"
+                          [mtRetryImageFallback]="url"
+                          [alt]="photo.caption ?? gallery.alt(url)"
+                          loading="lazy"
+                          decoding="async"
+                          referrerpolicy="no-referrer"
+                          width="600"
+                          height="400"
+                          class="aspect-[3/2] size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          (imageLoaded)="gallery.loaded(url)"
+                          (imageFailed)="gallery.failed(url)"
+                        />
+                      } @else {
+                        <mt-zellige-placeholder class="block aspect-[3/2] size-full bg-cedar-800" />
+                      }
                       @if (photo.caption) {
                         <figcaption class="absolute inset-x-0 bottom-0 bg-linear-to-t from-cedar-950/80 to-transparent px-4 pt-8 pb-3 text-sm text-white">
                           {{ photo.caption }}
                         </figcaption>
+                      }
+                      @if (gallery.credit(gallery.url(photo.url)); as c) {
+                        <mt-photo-credit
+                          [credit]="c"
+                          class="absolute top-2 right-2 block max-w-[calc(100%-1rem)] rounded bg-cedar-950/70 px-2 py-0.5 text-xs text-sand-50 [--focus-ring:var(--color-sand-100)]"
+                        />
                       }
                     </figure>
                   </li>
@@ -203,6 +225,9 @@
                           </svg>
                         }
                       </p>
+                      @if (review.sentiment) {
+                        <mt-sentiment-badge class="mt-2 inline-block" [sentiment]="review.sentiment" />
+                      }
                       @if (review.comment) {
                         <p class="mt-3 leading-relaxed whitespace-pre-line text-ink-muted">{{ review.comment }}</p>
                       }

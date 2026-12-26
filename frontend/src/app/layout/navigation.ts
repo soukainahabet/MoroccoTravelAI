@@ -17,6 +17,7 @@ export const MAIN_NAV: readonly NavItem[] = [
 /** Personal travel planning sections (require an account). */
 export const TRAVEL_NAV: readonly NavItem[] = [
   { label: 'Assistant IA', path: '/assistant' },
+  { label: 'Reconnaître un monument', path: '/landmarks' },
   { label: 'Mes itinéraires', path: '/itineraries' },
   { label: 'Mes favoris', path: '/favorites' },
   { label: 'Mes réservations', path: '/reservations' },
@@ -28,6 +29,7 @@ export const ACCOUNT_NAV: readonly NavItem[] = [
   { label: 'Mes itinéraires', path: '/itineraries' },
   { label: 'Planifier un séjour', path: '/planner/new' },
   { label: 'Assistant IA', path: '/assistant' },
+  { label: 'Reconnaître un monument', path: '/landmarks' },
   { label: 'Mes réservations', path: '/reservations' },
   { label: 'Mes favoris', path: '/favorites' },
   { label: 'Notifications', path: '/notifications' },

@@ -25,8 +25,14 @@ import { ListingService } from '../../catalog/data-access/listing.service';
 import { FavoriteToggle } from '../../favorites/favorite-toggle/favorite-toggle';
 import { ReviewService } from '../../reviews/data-access/review.service';
 import { ReviewEditor } from '../../reviews/review-editor/review-editor';
+import { SentimentBadge } from '../../../shared/components/sentiment-badge/sentiment-badge';
 import { DestinationService } from '../data-access/destination.service';
 import { displayableImageUrl } from '../destination-card/destination-card';
+import { PhotoDisplay } from '../photo-credit/photo-display';
+import { CARD_IMAGE_WIDTH, DETAIL_IMAGE_WIDTH } from '../../../shared/images/image-url';
+import { RetryImage } from '../../../shared/images/retry-image';
+import { ZelligePlaceholder } from '../../../shared/images/zellige-placeholder';
+import { PhotoCreditLine } from '../photo-credit/photo-credit';
 import {
   formatDuration,
   formatForecastDay,
@@ -54,7 +60,18 @@ const NOT_FOUND: LoadState<never> = { status: 'error', message: 'Destination int
  */
 @Component({
   selector: 'mt-destination-detail',
-  imports: [RouterLink, DecimalPipe, ListingTeaser, WeatherIcon, FavoriteToggle, ReviewEditor],
+  imports: [
+    RouterLink,
+    DecimalPipe,
+    ListingTeaser,
+    WeatherIcon,
+    FavoriteToggle,
+    ReviewEditor,
+    SentimentBadge,
+    PhotoCreditLine,
+    RetryImage,
+    ZelligePlaceholder,
+  ],
   templateUrl: './destination-detail.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -110,10 +127,19 @@ export default class DestinationDetail {
     this.listings.restaurants({ destinationId: id }, { page: 0, size: LISTINGS_PER_SECTION, sort: 'name,asc' }),
   );
 
+  /** Hero photo (1280 px, new attempts before the zellige) and gallery photos (1280 px for the first, 500 px after). */
+  protected readonly heroPhoto = new PhotoDisplay(DETAIL_IMAGE_WIDTH);
+  protected readonly gallery = new PhotoDisplay(CARD_IMAGE_WIDTH);
+  protected readonly cardWidth = CARD_IMAGE_WIDTH;
+  protected readonly detailWidth = DETAIL_IMAGE_WIDTH;
+
+  /** Stored URL of the hero photo, or null for the zellige (missing, invalid or given up). */
   protected readonly heroImage = computed(() => {
     const state = this.destination();
-    return state.status === 'success' ? displayableImageUrl(state.value.imageUrl) : null;
+    return state.status === 'success' ? this.heroPhoto.url(state.value.imageUrl) : null;
   });
+  /** Author, licence and source of the hero photo when it is a reused one, once displayed. */
+  protected readonly heroCredit = computed(() => this.heroPhoto.credit(this.heroImage()));
 
   /** Displayable photos of the gallery, in their display order; videos are listed as links. */
   protected readonly photos = computed(() => this.mediaOfType('IMAGE'));

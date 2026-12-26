@@ -4,6 +4,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { firstValueFrom } from 'rxjs';
 
 import { Weather } from '../../../core/api/weather';
+import { geoErrorMessages, RETRYABLE_GEO_ERRORS } from '../../../core/geo/geo-messages';
 import { GeoErrorReason, GeolocationService } from '../../../core/geo/geolocation.service';
 import { errorMessage } from '../../../core/http/api-error';
 import { WeatherService } from '../../../core/weather/weather.service';
@@ -25,17 +26,10 @@ export type LocalWeatherState =
   | { readonly status: 'geo-error'; readonly reason: GeoErrorReason }
   | { readonly status: 'weather-error'; readonly message: string; readonly retryable: boolean };
 
-export const GEO_ERROR_MESSAGES: Readonly<Record<GeoErrorReason, string>> = {
-  unsupported: 'Votre navigateur ne permet pas la géolocalisation : la météo locale ne peut pas être affichée.',
-  insecure: 'La géolocalisation n’est disponible que sur une connexion sécurisée (HTTPS).',
-  denied:
-    'Vous avez refusé l’accès à votre position. Pour afficher la météo locale, autorisez la localisation de ce site dans les réglages de votre navigateur.',
-  unavailable: 'Votre position est momentanément indisponible.',
-  timeout: 'La localisation a pris trop de temps.',
-};
-
-/** A new attempt only makes sense when the failure may be temporary (never after a refusal). */
-const RETRYABLE_GEO_ERRORS: ReadonlySet<GeoErrorReason> = new Set(['unavailable', 'timeout']);
+export const GEO_ERROR_MESSAGES = geoErrorMessages({
+  unavailable: 'la météo locale ne peut pas être affichée',
+  toEnable: 'afficher la météo locale',
+});
 
 const MOROCCO_TIME = new Intl.DateTimeFormat('fr-FR', {
   timeZone: 'Africa/Casablanca',
@@ -102,6 +96,13 @@ function weatherError(error: unknown): { message: string; retryable: boolean } {
   }
   if (httpStatus === 503) {
     return { message: 'Le service météo est momentanément indisponible.', retryable: true };
+  }
+  if (httpStatus === 404 || httpStatus === 401 || httpStatus === 403) {
+    // GET /api/weather is public: 404 or 401 means the running server does not expose it (e.g. not up to date).
+    return {
+      message: `La météo locale n’est pas disponible sur le serveur pour le moment (erreur ${httpStatus}).`,
+      retryable: true,
+    };
   }
   return { message: errorMessage(error), retryable: true };
 }

@@ -16,10 +16,16 @@ import {
   parseDestinationId,
 } from '../../../destinations/destination-detail/detail-format';
 import { destinationDetailLink } from '../../../destinations/destination-url';
+import { PhotoCreditLine } from '../../../destinations/photo-credit/photo-credit';
+import { PhotoDisplay } from '../../../destinations/photo-credit/photo-display';
+import { CARD_IMAGE_WIDTH, DETAIL_IMAGE_WIDTH } from '../../../../shared/images/image-url';
+import { RetryImage } from '../../../../shared/images/retry-image';
+import { ZelligePlaceholder } from '../../../../shared/images/zellige-placeholder';
 import { FavoriteToggle } from '../../../favorites/favorite-toggle/favorite-toggle';
 import { ReservationForm } from '../../../reservations/reservation-form/reservation-form';
 import { ReviewService } from '../../../reviews/data-access/review.service';
 import { ReviewEditor } from '../../../reviews/review-editor/review-editor';
+import { SentimentBadge } from '../../../../shared/components/sentiment-badge/sentiment-badge';
 import { ListingService } from '../../data-access/listing.service';
 import { formatTime, starsLabel } from '../accommodation-format';
 
@@ -33,7 +39,7 @@ const NOT_FOUND: LoadState<never> = { status: 'error', message: 'Hébergement in
  */
 @Component({
   selector: 'mt-accommodation-detail',
-  imports: [RouterLink, FavoriteToggle, ReservationForm, ReviewEditor],
+  imports: [RouterLink, PhotoCreditLine, RetryImage, ZelligePlaceholder, FavoriteToggle, ReservationForm, ReviewEditor, SentimentBadge],
   templateUrl: './accommodation-detail.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -79,13 +85,22 @@ export default class AccommodationDetail {
     this.reviewsVersion,
   );
 
+  /** Hero photo (1280 px, new attempts before the zellige) and gallery photos (1280 px for the first, 500 px after). */
+  protected readonly heroPhoto = new PhotoDisplay(DETAIL_IMAGE_WIDTH);
+  protected readonly gallery = new PhotoDisplay(CARD_IMAGE_WIDTH);
+  protected readonly cardWidth = CARD_IMAGE_WIDTH;
+  protected readonly detailWidth = DETAIL_IMAGE_WIDTH;
+
+  /** Stored URL of the hero photo, or null for the zellige (missing, invalid or given up). */
   protected readonly heroImage = computed(() => {
     const state = this.accommodation();
-    return state.status === 'success' ? displayableImageUrl(state.value.imageUrl) : null;
+    return state.status === 'success' ? this.heroPhoto.url(state.value.imageUrl) : null;
   });
 
   /** Displayable photos of the gallery, in their display order; videos are listed as links. */
   protected readonly photos = computed(() => this.mediaOfType('IMAGE'));
+  /** Credit of the hero photo when it is a reused one, once displayed. */
+  protected readonly heroCredit = computed(() => this.heroPhoto.credit(this.heroImage()));
   protected readonly videos = computed(() => this.mediaOfType('VIDEO'));
 
   protected readonly typeLabels = ACCOMMODATION_TYPE_LABELS;

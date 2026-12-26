@@ -19,7 +19,7 @@ export const GEOLOCATION_ENVIRONMENT = new InjectionToken<GeolocationEnvironment
   }),
 });
 
-/** Coordinates rounded to 0.01° (~1 km): the only precision the application ever uses or sends. */
+/** Rounded coordinates (0.01° ~1 km by default, 0.001° ~100 m for nearby places): never the exact position. */
 export interface GeoPosition {
   readonly latitude: number;
   readonly longitude: number;
@@ -35,8 +35,12 @@ export type GeoResult =
 /** Options of the single position reading: coarse position, at most 10 min old, answer within 10 s. */
 export const GEOLOCATION_OPTIONS: PositionOptions = { enableHighAccuracy: false, maximumAge: 600_000, timeout: 10_000 };
 
-export function roundCoordinate(value: number): number {
-  return Math.round(value * 100) / 100;
+/** Default precision (weather): 2 decimals. */
+export const DEFAULT_POSITION_DECIMALS = 2;
+
+export function roundCoordinate(value: number, decimals: number = DEFAULT_POSITION_DECIMALS): number {
+  const factor = 10 ** decimals;
+  return Math.round(value * factor) / factor;
 }
 
 /**
@@ -55,7 +59,8 @@ export class GeolocationService {
     return null;
   }
 
-  async currentPosition(): Promise<GeoResult> {
+  /** @param decimals precision kept (2 for the weather, 3 for nearby places); the exact position is never returned. */
+  async currentPosition(decimals: number = DEFAULT_POSITION_DECIMALS): Promise<GeoResult> {
     const issue = this.supportIssue();
     if (issue) return { status: 'error', reason: issue };
     if ((await this.permissionState()) === 'denied') return { status: 'error', reason: 'denied' };
@@ -66,7 +71,10 @@ export class GeolocationService {
           ({ coords }) =>
             resolve({
               status: 'success',
-              position: { latitude: roundCoordinate(coords.latitude), longitude: roundCoordinate(coords.longitude) },
+              position: {
+                latitude: roundCoordinate(coords.latitude, decimals),
+                longitude: roundCoordinate(coords.longitude, decimals),
+              },
             }),
           (error) => resolve({ status: 'error', reason: reasonOf(error) }),
           GEOLOCATION_OPTIONS,

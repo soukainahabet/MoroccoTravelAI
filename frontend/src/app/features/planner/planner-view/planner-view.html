@@ -42,16 +42,40 @@
               @if (destination(); as d) {
                 <li class="chip pointer-events-none">📍 {{ d.name }}</li>
               }
-              <li class="chip pointer-events-none">{{ dates().length }} jour{{ dates().length > 1 ? 's' : '' }}
-                @if (it.startDate && it.endDate) { · du {{ day(it.startDate) }} au {{ day(it.endDate) }} }
-              </li>
+              @if (undated()) {
+                <li class="chip pointer-events-none" data-testid="trip-length">Dates à définir</li>
+              } @else {
+                <li class="chip pointer-events-none" data-testid="trip-length">{{ dates().length }} jour{{ dates().length > 1 ? 's' : '' }}
+                  @if (it.startDate && it.endDate) { · du {{ day(it.startDate) }} au {{ day(it.endDate) }} }
+                </li>
+              }
               @if (isPlannerTrip()) {
                 <li class="chip pointer-events-none">{{ profileLabels[m.profile] }} · {{ m.travellers }} voyageur{{ m.travellers > 1 ? 's' : '' }}</li>
               }
               @for (p of m.preferences; track p) {
                 <li class="chip pointer-events-none">{{ preferenceLabels[p] }}</li>
               }
+              @if (it.theme) {
+                <li class="chip pointer-events-none" data-testid="trip-theme">Thème : {{ themeLabels[it.theme] }}</li>
+              }
+              @if (it.standing) {
+                <li class="chip pointer-events-none" data-testid="trip-standing">Standing : {{ standingLabels[it.standing] }}</li>
+              }
             </ul>
+            @if (stops().length) {
+              <section aria-labelledby="trip-destinations-title" class="mt-4 max-w-3xl rounded-control bg-white px-4 py-3" data-testid="trip-destinations">
+                <h2 id="trip-destinations-title" class="text-sm font-semibold">Destinations du voyage</h2>
+                @if (mainDestinationName(); as main) {
+                  <p class="mt-1 text-sm" data-testid="trip-main-destination"><span class="text-ink-muted">Destination principale : </span><span class="font-semibold">{{ main }}</span></p>
+                }
+                <p id="trip-stops-label" class="mt-2 text-sm text-ink-muted">Étapes, dans l’ordre de visite :</p>
+                <ol class="mt-1.5 flex flex-wrap gap-2 text-sm" aria-labelledby="trip-stops-label">
+                  @for (stop of stops(); track stop.destination.id; let i = $index) {
+                    <li class="chip pointer-events-none" data-testid="trip-stop">{{ i + 1 }}. {{ stop.destination.name }}</li>
+                  }
+                </ol>
+              </section>
+            }
             @if (trip().text) {
               <p class="mt-3 max-w-3xl whitespace-pre-line text-ink-muted">{{ trip().text }}</p>
             }
@@ -78,30 +102,70 @@
 
           <section aria-labelledby="budget-title" class="rounded-card bg-white p-5 shadow-card">
             <h2 id="budget-title" class="text-lg font-semibold">Budget</h2>
-            <dl class="mt-3 space-y-2 text-sm">
-              <div class="flex justify-between gap-3"><dt class="text-ink-muted">Budget prévu</dt><dd class="font-semibold">{{ b.total === null ? 'Non renseigné' : amount(b.total) }}</dd></div>
-              <div class="flex justify-between gap-3"><dt class="text-ink-muted">Dépenses estimées</dt><dd class="font-semibold" data-testid="budget-spent">{{ amount(b.spent) }}</dd></div>
-              @if (b.remaining !== null) {
-                <div class="flex justify-between gap-3">
-                  <dt class="text-ink-muted">{{ b.over ? 'Dépassement' : 'Reste' }}</dt>
-                  <dd class="font-semibold" [class.text-terracotta-800]="b.over" [class.text-cedar-700]="!b.over">{{ amount(b.over ? -b.remaining : b.remaining) }}</dd>
-                </div>
+            @if (b) {
+              <dl class="mt-3 space-y-2 text-sm">
+                <div class="flex justify-between gap-3"><dt class="text-ink-muted">Budget global</dt><dd class="font-semibold" data-testid="budget-total">{{ b.budget === null ? 'Non renseigné' : money(b.budget) }}</dd></div>
+                <div class="flex justify-between gap-3"><dt class="text-ink-muted">Dépenses estimées</dt><dd class="font-semibold" data-testid="budget-spent">{{ money(b.estimatedSpent) }}</dd></div>
+                @if (b.remaining !== null) {
+                  <div class="flex justify-between gap-3">
+                    <dt class="text-ink-muted">{{ b.overBudget ? 'Dépassement' : b.complete ? 'Reste' : 'Reste (au plus)' }}</dt>
+                    <dd class="font-semibold" data-testid="budget-remaining" [class.text-terracotta-800]="b.overBudget" [class.text-cedar-700]="!b.overBudget">{{ money(b.overBudget ? -b.remaining : b.remaining) }}</dd>
+                  </div>
+                }
+                @if (b.dailyAverage !== null) {
+                  <div class="flex justify-between gap-3"><dt class="text-ink-muted">Budget quotidien</dt><dd data-testid="budget-daily">{{ money(b.dailyAverage) }}</dd></div>
+                }
+              </dl>
+
+              <ul class="mt-4 space-y-3" aria-label="Enveloppes du budget">
+                @for (e of b.envelopes; track e.category) {
+                  @let share = usedShare(e.planned, e.estimated);
+                  <li data-testid="budget-envelope">
+                    <div class="flex justify-between gap-3 text-sm">
+                      <span class="font-medium">{{ envelopeLabels[e.category] }} <span class="font-normal text-ink-muted">({{ e.sharePercent }} %)</span><span class="sr-only"> : </span></span>
+                      <span>
+                        <span class="font-semibold">{{ money(e.estimated) }}</span>
+                        @if (e.planned !== null) { <span class="text-ink-muted"> / {{ money(e.planned) }}</span> }
+                      </span>
+                    </div>
+                    @if (e.remaining !== null) {
+                      <p class="text-xs" [class.text-terracotta-800]="e.over" [class.text-ink-muted]="!e.over">
+                        {{ e.over ? 'Dépassement de ' + money(-e.remaining) : 'Reste ' + money(e.remaining) }}
+                      </p>
+                    }
+                    @if (share !== null) {
+                      <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-sand-100" role="img" [attr.aria-label]="envelopeLabels[e.category] + ' : ' + (share * 100 | number: '1.0-0') + ' % de l’enveloppe estimés'">
+                        <div class="h-full rounded-full" [class.bg-cedar-600]="!e.over" [class.bg-terracotta-700]="e.over" [style.width.%]="share * 100"></div>
+                      </div>
+                    }
+                    @if (e.includesTransportProvision) {
+                      <p class="mt-1 text-xs text-ink-muted">Dont transport : non estimé (aucune donnée de transport au catalogue) ; seules les visites sont estimées.</p>
+                    }
+                  </li>
+                }
+              </ul>
+
+              @if (b.warnings.length > 0) {
+                <ul class="mt-3 space-y-1 text-xs text-terracotta-800" aria-label="Avertissements du budget">
+                  @for (w of b.warnings; track $index) {
+                    <li>{{ w }}</li>
+                  }
+                </ul>
               }
-              @if (b.perDay !== null) {
-                <div class="flex justify-between gap-3"><dt class="text-ink-muted">Repère par jour</dt><dd>{{ amount(b.perDay) }}</dd></div>
+              @if (exchange(); as x) {
+                <p class="mt-3 text-xs text-ink-muted" data-testid="budget-exchange">
+                  Montants en {{ x.currency }}, convertis à titre indicatif depuis les prix en dirhams : 1 MAD = {{ rate(x.rate) }} {{ x.currency }}, taux du {{ day(x.date) }}, figé pour ce voyage.
+                  <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" class="underline hover:text-terracotta-700">Rates By Exchange Rate API</a>
+                </p>
               }
-            </dl>
-            @if (b.ratio !== null) {
-              <div class="mt-3 h-2 overflow-hidden rounded-full bg-sand-100" role="img" [attr.aria-label]="'Budget utilisé à ' + (b.ratio * 100 | number: '1.0-0') + ' %'">
-                <div class="h-full rounded-full" [class.bg-cedar-600]="!b.over" [class.bg-terracotta-700]="b.over" [style.width.%]="b.ratio * 100"></div>
-              </div>
+              <p class="mt-3 text-xs text-ink-muted">
+                Estimation calculée à partir des prix publiés : prix par personne × {{ b.travelers }} voyageur{{ b.travelers > 1 ? 's' : '' }} ; un hébergement est compté par nuit, pour tout le groupe (prix non multiplié par le nombre de voyageurs). Montants en {{ b.currency }}.
+              </p>
+            } @else {
+              <p class="mt-3 text-sm text-ink-muted">
+                Budget global : {{ it.budget === null ? 'non renseigné' : amount(it.budget) }}. Le détail du budget n’est pas disponible sur le serveur pour le moment.
+              </p>
             }
-            <p class="mt-3 text-xs text-ink-muted">
-              Estimation à partir des prix publiés{{ m.travellers > 1 ? ', × ' + m.travellers + ' voyageurs pour les prix par personne' : '' }} ; un hébergement compte une nuit. Transport non inclus.
-              @if (b.unknown > 0) {
-                <strong class="text-terracotta-800">{{ b.unknown }} étape{{ b.unknown > 1 ? 's' : '' }} sans prix publié, non comptée{{ b.unknown > 1 ? 's' : '' }}.</strong>
-              }
-            </p>
           </section>
         </div>
       </div>
@@ -117,7 +181,15 @@
         <p role="alert" class="mb-4 rounded-control border border-terracotta-200 bg-terracotta-50 px-4 py-3 text-sm font-medium text-terracotta-900">{{ e }}</p>
       }
 
-      <!-- Days -->
+      @if (undated()) {
+        <p class="mb-4 rounded-control bg-white px-4 py-3 text-sm text-ink-muted" data-testid="undated-notice">
+          Ce voyage n’a pas encore de dates : vous pouvez déjà ajouter des étapes, elles restent « À planifier ».
+          <a [routerLink]="['/planner', it.id, 'edit']" class="font-semibold text-terracotta-700 underline">Indiquez les dates</a> pour les organiser jour par jour.
+        </p>
+      }
+
+      <!-- Days (none for a trip without dates) -->
+      @if (!undated()) {
       <nav aria-label="Jours du séjour" class="-mx-4 overflow-x-auto px-4 pb-2">
         <ul class="flex gap-2">
           @for (d of days(); track d.index) {
@@ -132,6 +204,21 @@
           }
         </ul>
       </nav>
+      }
+
+      @let place = searchPlace();
+      @if (tripPlaces().length > 1) {
+        <!-- City of the suggestions and of the catalog search of the step editor (one select for both) -->
+        <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card bg-white px-4 py-3 shadow-card" data-testid="place-picker">
+          <label for="planner-place" class="text-sm font-semibold">Ville</label>
+          <select id="planner-place" class="min-h-11 min-w-0 rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600" aria-describedby="planner-place-hint" (change)="selectPlace($event)">
+            @for (p of tripPlaces(); track p.id) {
+              <option [value]="p.id" [selected]="p.id === place?.id">{{ p.main ? (p.name ?? 'Destination principale') + ' (destination principale)' : p.name + ' (étape)' }}</option>
+            }
+          </select>
+          <p id="planner-place-hint" class="min-w-0 flex-1 text-sm text-ink-muted">Les suggestions et la recherche de services d’une nouvelle étape portent sur cette ville.</p>
+        </div>
+      }
 
       <div class="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[minmax(0,1fr)_30rem]">
         <!-- Programme of the selected day -->
@@ -140,13 +227,16 @@
             <div class="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h2 id="day-title" class="text-2xl font-semibold">{{ d.index === 0 ? 'Étapes à planifier' : 'Jour ' + d.index + ' · ' + day(d.date) }}</h2>
-                <p class="text-sm text-ink-muted">
-                  Dépenses estimées : <strong class="text-ink">{{ amount(d.total) }}</strong>
-                  @if (b.perDay !== null && d.index > 0) { <span> / repère {{ amount(b.perDay) }}</span> }
+                <p class="text-sm text-ink-muted" data-testid="day-budget">
+                  @if (d.estimated) {
+                    Dépenses estimées : <strong class="text-ink">{{ money(d.estimated.total) }}</strong>
+                  }
+                  @if (d.planned) { <span> / budget du jour {{ money(d.planned.total) }}</span> }
+                  @if (d.over) { <strong class="text-terracotta-800"> · Dépassement</strong> }
                   @if (d.unknownPrices > 0) { <span> · {{ d.unknownPrices }} prix non publié{{ d.unknownPrices > 1 ? 's' : '' }}</span> }
                 </p>
               </div>
-              @if (editor()?.mode !== 'add' && d.index > 0) {
+              @if (editor()?.mode !== 'add') {
                 <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="startAdd()">Ajouter une étape</button>
               }
             </div>
@@ -157,9 +247,9 @@
                   {{ ed.mode === 'add' ? 'Nouvelle étape' : 'Modifier « ' + ed.step.item.target.name + ' »' }}
                 </h3>
                 @if (ed.mode === 'add' && !ed.target) {
-                  <p class="mt-1 text-sm text-ink-muted">Recherche dans le catalogue{{ destination() ? ' de ' + destination()!.name : '' }} (les destinations restent cherchables dans tout le Maroc).</p>
-                  <div class="mt-4"><mt-target-picker [destinationId]="m.destinationId" (picked)="pick($event)" /></div>
-                  <button type="button" class="btn btn-ghost mt-4" (click)="editor.set(null)">Annuler</button>
+                  <p class="mt-1 text-sm text-ink-muted" data-testid="picker-hint">Recherche dans le catalogue{{ place?.name ? ' de ' + place!.name : '' }} (les destinations restent cherchables dans tout le Maroc).</p>
+                  <div class="mt-4"><mt-target-picker [destinationId]="place?.id ?? null" (picked)="pick($event)" /></div>
+                  <button type="button" class="btn btn-ghost mt-4" (click)="closeEditor()">Annuler</button>
                 } @else {
                   @if (ed.mode === 'add' && ed.target) {
                     <p class="mt-2 flex flex-wrap items-center gap-3">
@@ -170,13 +260,21 @@
                   }
                   @let editedKind = ed.mode === 'add' ? ed.target?.kind : ed.step.meta.kind;
                   <form class="mt-4 grid gap-4 sm:grid-cols-2" novalidate [formGroup]="stepForm" (ngSubmit)="saveStep(it)">
+                    @if (stepError(); as se) {
+                      <p role="alert" class="rounded-control border border-terracotta-200 bg-terracotta-50 px-4 py-3 text-sm font-medium text-terracotta-900 sm:col-span-2" data-testid="step-error">{{ se }}</p>
+                    }
                     <div>
                       <label for="step-day" class="text-sm font-semibold">Jour</label>
-                      <select id="step-day" formControlName="day" class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700">
+                      <select id="step-day" formControlName="day" aria-describedby="step-day-hint" class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700">
                         @for (date of dates(); track date; let i = $index) {
                           <option [value]="date">Jour {{ i + 1 }} · {{ day(date) }}</option>
                         }
+                        @if (otherDate(); as od) {
+                          <option [value]="od">{{ day(od) }} (date enregistrée)</option>
+                        }
+                        <option value="">À planifier</option>
                       </select>
+                      <p id="step-day-hint" class="mt-1 text-xs text-ink-muted">« À planifier » : étape sans date, à placer plus tard.</p>
                     </div>
                     <div>
                       <label for="step-time" class="text-sm font-semibold">Horaire <span class="font-normal text-ink-muted">(facultatif)</span></label>
@@ -206,7 +304,7 @@
                     </div>
                     <div class="flex flex-wrap gap-3 sm:col-span-2">
                       <button type="submit" class="btn btn-primary" [disabled]="busy()">{{ ed.mode === 'add' ? 'Ajouter au programme' : 'Enregistrer' }}</button>
-                      <button type="button" class="btn btn-ghost" (click)="editor.set(null)">Annuler</button>
+                      <button type="button" class="btn btn-ghost" (click)="closeEditor()">Annuler</button>
                     </div>
                   </form>
                 }
@@ -215,7 +313,7 @@
 
             @if (d.steps.length === 0) {
               <div class="mt-5 rounded-card border border-dashed border-sand-300 bg-white p-8 text-center">
-                <p class="text-lg font-semibold">Journée libre pour le moment</p>
+                <p class="text-lg font-semibold">{{ d.index === 0 ? 'Aucune étape pour le moment' : 'Journée libre pour le moment' }}</p>
                 <p class="mt-1 text-ink-muted">Ajoutez une visite, une activité ou un repas, ou choisissez parmi les suggestions.</p>
               </div>
             } @else {
@@ -248,10 +346,14 @@
                         <p class="text-sm text-ink-muted">
                           @if (duration(step.item.durationMinutes); as du) { {{ du }} · }
                           @if (step.cost !== null) {
-                            <span class="font-medium text-ink">{{ step.cost === 0 ? 'Gratuit' : amount(step.cost) }}</span>
-                            @if (unit && step.cost !== 0) { <span> ({{ amount(step.item.target.price) }} {{ unit }}{{ step.item.target.priceUnit === 'PER_PERSON' && m.travellers > 1 ? ' × ' + m.travellers : '' }})</span> }
+                            <span class="font-medium text-ink">{{ step.cost === 0 && step.nights === null ? 'Gratuit' : money(step.cost) }}</span>
+                            @if (step.nights !== null) {
+                              <span> ({{ step.nights === 0 ? 'aucune nuit comptée' : step.nights + ' nuit' + (step.nights > 1 ? 's' : '') + ' × ' + money(step.unitPrice) }})</span>
+                            } @else if (unit && step.cost !== 0) {
+                              <span> ({{ money(step.unitPrice) }} {{ unit }}{{ step.item.target.priceUnit === 'PER_PERSON' && (b?.travelers ?? m.travellers) > 1 ? ' × ' + (b?.travelers ?? m.travellers) : '' }})</span>
+                            }
                           } @else if (step.priceUnknown) {
-                            <span>Prix non communiqué</span>
+                            <span>Prix non communiqué{{ step.nights ? ' (' + step.nights + ' nuit' + (step.nights > 1 ? 's' : '') + ')' : '' }}</span>
                           }
                         </p>
                         @if (step.notes) {
@@ -269,8 +371,6 @@
                 }
               </ol>
             }
-          } @else {
-            <p class="text-ink-muted">Ce voyage n’a pas de dates : <a [routerLink]="['/planner', it.id, 'edit']" class="font-semibold text-terracotta-700 underline">indiquez-les</a> pour l’organiser jour par jour.</p>
           }
         </div>
 
@@ -294,9 +394,9 @@
             </p>
           </section>
 
-          @if (m.destinationId !== null) {
+          @if (place) {
             <section aria-labelledby="meals-title" class="rounded-card bg-white p-4 shadow-card">
-              <h2 id="meals-title" class="text-lg font-semibold">Repas : restaurants{{ destination() ? ' à ' + destination()!.name : '' }}</h2>
+              <h2 id="meals-title" class="text-lg font-semibold">Repas : restaurants{{ place?.name ? ' à ' + place!.name : '' }}</h2>
               @let rs = restaurants();
               @switch (rs.status) {
                 @case ('loading') { <p class="mt-2 text-sm text-ink-muted">Chargement…</p> }
@@ -312,8 +412,8 @@
                           <p class="font-medium"><a [routerLink]="['/catalog/restaurants', r.id]" class="hover:text-terracotta-700 hover:underline">{{ r.name }}</a></p>
                           <p class="text-xs text-ink-muted">{{ r.cuisine ?? 'Cuisine non précisée' }} · {{ r.averagePrice !== null ? amount(r.averagePrice) + ' / pers.' : (r.priceRange ? priceRangeLabels[r.priceRange] : 'prix non communiqué') }}</p>
                           <div class="mt-1 flex flex-wrap gap-1">
-                            <button type="button" class="chip text-xs" (click)="suggestRestaurant(r, 'LUNCH')" [disabled]="busy() || dates().length === 0">+ Déjeuner<span class="sr-only"> à {{ r.name }}</span></button>
-                            <button type="button" class="chip text-xs" (click)="suggestRestaurant(r, 'DINNER')" [disabled]="busy() || dates().length === 0">+ Dîner<span class="sr-only"> à {{ r.name }}</span></button>
+                            <button type="button" class="chip text-xs" (click)="suggestRestaurant(r, 'LUNCH')" [disabled]="busy()">+ Déjeuner<span class="sr-only"> à {{ r.name }}</span></button>
+                            <button type="button" class="chip text-xs" (click)="suggestRestaurant(r, 'DINNER')" [disabled]="busy()">+ Dîner<span class="sr-only"> à {{ r.name }}</span></button>
                           </div>
                         </li>
                       }
@@ -324,7 +424,7 @@
             </section>
 
             <section aria-labelledby="activities-title" class="rounded-card bg-white p-4 shadow-card">
-              <h2 id="activities-title" class="text-lg font-semibold">Activités{{ m.preferences.length ? ' selon vos préférences' : '' }}</h2>
+              <h2 id="activities-title" class="text-lg font-semibold">Activités{{ place?.name ? ' à ' + place!.name : '' }}{{ m.preferences.length ? ' selon vos préférences' : '' }}</h2>
               @let acts = activities();
               @switch (acts.status) {
                 @case ('loading') { <p class="mt-2 text-sm text-ink-muted">Chargement…</p> }
@@ -340,7 +440,7 @@
                             <a [routerLink]="['/catalog/activities', a.id]" class="block truncate font-medium hover:text-terracotta-700 hover:underline">{{ a.name }}</a>
                             <span class="block text-xs text-ink-muted">{{ activityLabels[a.activityCategory] }} · {{ a.price !== null ? 'dès ' + amount(a.price) : 'prix non communiqué' }}</span>
                           </span>
-                          <button type="button" class="chip shrink-0 text-xs" (click)="suggestActivity(a)" [disabled]="busy() || dates().length === 0">+ Ajouter<span class="sr-only"> {{ a.name }}</span></button>
+                          <button type="button" class="chip shrink-0 text-xs" (click)="suggestActivity(a)" [disabled]="busy()">+ Ajouter<span class="sr-only"> {{ a.name }}</span></button>
                         </li>
                       }
                     </ul>

@@ -10,6 +10,9 @@ import { authResponse } from '../../core/auth/auth.testing';
 import { AuthService } from '../../core/auth/auth.service';
 import { page } from '../catalog/accommodations/accommodation.testing';
 import { moroccoToday } from '../catalog/shared/catalog-format';
+import { failImage, loadImages } from '../../shared/images/image.testing';
+import { resizedImageUrl } from '../../shared/images/image-url';
+import { LISTING_PHOTO_CREDITS } from '../catalog/shared/listing-photo-credits';
 import ReservationDetail from './reservation-detail/reservation-detail';
 import { ReservationForm } from './reservation-form/reservation-form';
 import ReservationList from './reservation-list/reservation-list';
@@ -218,6 +221,35 @@ describe('Reservations', () => {
       await harness.fixture.whenStable();
       flush(http.expectOne((r) => r.url === BASE), page([reservation(40)]));
     });
+
+    it('credits a reused photo above the card link, and nothing for an unknown photo', async () => {
+      const credit = LISTING_PHOTO_CREDITS[0];
+      await harness.navigateByUrl('/reservations');
+      flush(http.expectOne((r) => r.url === BASE), page([
+        reservation(40, { listing: targetSummary('ACTIVITY', 9, { name: 'Visite', imageUrl: credit.imageUrl }) }),
+        reservation(41, { listing: targetSummary('ACTIVITY', 10, { imageUrl: 'https://example.org/sans-licence.jpg' }) }),
+      ]));
+      await harness.fixture.whenStable();
+
+      const [first, second] = [...el().querySelectorAll('li')];
+      expect(first.querySelector('img')?.alt).toBe(credit.description);
+      expect(first.querySelector('img')?.getAttribute('src')).toBe(resizedImageUrl(credit.imageUrl, 500));
+      expect(el().querySelector('mt-photo-credit')).toBeNull();
+      loadImages([first.querySelector('img')!]);
+      await harness.fixture.whenStable();
+      const line = first.querySelector<HTMLElement>('mt-photo-credit')!;
+      expect(line.classList).toContain('z-10');
+      expect([...line.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([credit.sourceUrl, credit.licenseUrl]);
+      expect(line.textContent).toContain(credit.author);
+      expect(second.querySelector('img')?.alt).toBe('');
+      expect(second.querySelector('mt-photo-credit')).toBeNull();
+
+      failImage(second.querySelector('img')!);
+      await harness.fixture.whenStable();
+      expect(second.querySelector('img')).toBeNull();
+      expect(second.querySelector('mt-zellige-placeholder.bg-zellige')).toBeTruthy();
+      expect(first.querySelector('mt-photo-credit')?.textContent).toContain(credit.author);
+    });
   });
 
   describe('detail', () => {
@@ -295,6 +327,34 @@ describe('Reservations', () => {
       await harness.navigateByUrl('/reservations/abc');
       await harness.fixture.whenStable();
       expect(el().querySelector('h1')?.textContent).toContain('Réservation introuvable');
+    });
+
+    it('credits a reused photo next to the listing link, outside of it', async () => {
+      const credit = LISTING_PHOTO_CREDITS[1];
+      await harness.navigateByUrl('/reservations/40');
+      flush(http.expectOne(`${BASE}/40`), reservation(40, { listing: targetSummary('ACTIVITY', 9, { imageUrl: credit.imageUrl }) }));
+      await harness.fixture.whenStable();
+      expect(el().querySelector('mt-photo-credit')).toBeNull();
+      loadImages(el());
+      await harness.fixture.whenStable();
+
+      const line = el().querySelector<HTMLElement>('mt-photo-credit')!;
+      expect(line.closest('a')).toBeNull();
+      expect([...line.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([credit.sourceUrl, credit.licenseUrl]);
+      expect(el().querySelector('a[href="/catalog/activities/9"] img')?.getAttribute('alt')).toBe(credit.description);
+    });
+
+    it('replaces the listing photo by the zellige only after three failures, without credit', async () => {
+      const credit = LISTING_PHOTO_CREDITS[1];
+      await harness.navigateByUrl('/reservations/40');
+      flush(http.expectOne(`${BASE}/40`), reservation(40, { listing: targetSummary('ACTIVITY', 9, { imageUrl: credit.imageUrl }) }));
+      await harness.fixture.whenStable();
+
+      failImage(el().querySelector('a[href="/catalog/activities/9"] img')!);
+      await harness.fixture.whenStable();
+      expect(el().querySelector('a[href="/catalog/activities/9"] img')).toBeNull();
+      expect(el().querySelector('a[href="/catalog/activities/9"] .bg-zellige')).toBeTruthy();
+      expect(el().querySelector('mt-photo-credit')).toBeNull();
     });
   });
 });

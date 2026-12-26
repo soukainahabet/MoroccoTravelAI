@@ -10,7 +10,11 @@ import { errorMessage } from '../../../core/http/api-error';
 import { LOADING, LoadState, toLoadState } from '../../../core/http/load-state';
 import { Pagination } from '../../../shared/components/pagination/pagination';
 import { formatAmount } from '../../catalog/shared/catalog-format';
-import { displayableImageUrl } from '../../destinations/destination-card/destination-card';
+import { PhotoCreditLine } from '../../destinations/photo-credit/photo-credit';
+import { CARD_IMAGE_WIDTH } from '../../../shared/images/image-url';
+import { RetryImage } from '../../../shared/images/retry-image';
+import { ZelligePlaceholder } from '../../../shared/images/zellige-placeholder';
+import { PhotoDisplay } from '../../destinations/photo-credit/photo-display';
 import { FavoriteService } from '../data-access/favorite.service';
 
 export const PAGE_SIZE = 12;
@@ -18,7 +22,7 @@ export const PAGE_SIZE = 12;
 /** `/favorites`: the user's favourite destinations and listings, newest first, with removal. */
 @Component({
   selector: 'mt-favorite-list',
-  imports: [RouterLink, Pagination],
+  imports: [RouterLink, Pagination, PhotoCreditLine, RetryImage, ZelligePlaceholder],
   templateUrl: './favorite-list.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -48,7 +52,9 @@ export default class FavoriteList {
 
   protected readonly typeLabels = TARGET_TYPE_LABELS;
   protected readonly targetLink = targetLink;
-  protected readonly image = displayableImageUrl;
+  /** Photos (500 px, new attempts before the zellige); credit only once displayed. */
+  protected readonly photo = new PhotoDisplay(CARD_IMAGE_WIDTH);
+  /** Credit of a displayed reused photo (none for an unknown URL or the fallback). */
 
   constructor() {
     effect(() => {

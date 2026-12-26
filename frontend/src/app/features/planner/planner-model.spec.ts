@@ -1,7 +1,8 @@
 import { itinerary, step, target } from '../itineraries/itinerary.testing';
 import { readLegacyStep, readLegacyTrip, stepOf, tripFields, TripMeta, tripOf, visibleDescription, visibleNotes } from './planner-meta';
 import { legacyStep, legacyTrip } from './planner-meta.testing';
-import { chronologicalOrder, distanceKm, planDays, priceUnitLabel, stepCost, tripDates } from './planner-model';
+import { BudgetAmounts, BudgetBreakdown } from '../../core/api/itinerary';
+import { chronologicalOrder, distanceKm, planDays, priceUnitLabel, tripDates } from './planner-model';
 
 const META: TripMeta = { profile: 'FAMILY', travellers: 4, budget: 6000, destinationId: 7, preferences: ['NATURE', 'MUSEUM'] };
 
@@ -72,17 +73,60 @@ describe('planner metadata', () => {
 });
 
 describe('planner model', () => {
-  it('estimates costs from the published prices only', () => {
-    const priced = (type: 'ACTIVITY' | 'RESTAURANT' | 'EVENT' | 'ACCOMMODATION', price: number | null) =>
+  it('labels the unit of a published price', () => {
+    const priced = (type: 'ACTIVITY' | 'ACCOMMODATION', price: number | null) =>
       target(type, 1, { price, priceUnit: price === null ? null : type === 'ACCOMMODATION' ? 'PER_NIGHT' : 'PER_PERSON' });
-    expect(stepCost(priced('ACTIVITY', 150), 4)).toEqual({ cost: 600, unknown: false });
-    expect(stepCost(priced('RESTAURANT', 120), 2)).toEqual({ cost: 240, unknown: false });
-    expect(stepCost(priced('EVENT', 0), 3)).toEqual({ cost: 0, unknown: false });
-    expect(stepCost(priced('ACCOMMODATION', 900), 4)).toEqual({ cost: 900, unknown: false });
-    expect(stepCost(priced('ACTIVITY', null), 4)).toEqual({ cost: null, unknown: true });
-    expect(stepCost(target('DESTINATION', 1), 4)).toEqual({ cost: null, unknown: false });
     expect(priceUnitLabel(priced('ACCOMMODATION', 900))).toBe('par nuit');
+    expect(priceUnitLabel(priced('ACTIVITY', 150))).toBe('par personne (dès)');
     expect(priceUnitLabel(priced('ACTIVITY', null))).toBeNull();
+  });
+
+  it('takes the step costs and the day amounts from the server, without recomputing them', () => {
+    const amounts = (accommodation: number, food: number, transportAndVisits: number): BudgetAmounts => ({
+      accommodation,
+      food,
+      transportAndVisits,
+      total: accommodation + food + transportAndVisits,
+    });
+    const budgetBreakdown = {
+      daily: [
+        { dayNumber: 1, date: '2027-04-03', planned: amounts(1000, 750, 750), estimated: amounts(900, 400, 140), over: false },
+        { dayNumber: 2, date: '2027-04-04', planned: amounts(0, 750, 750), estimated: amounts(0, 900, 0), over: true },
+      ],
+      unscheduled: amounts(0, 120, 0),
+    } as unknown as BudgetBreakdown;
+    const trip = itinerary({
+      startDate: '2027-04-03',
+      endDate: '2027-04-04',
+      budgetBreakdown,
+      items: [
+        // The published price (70 per person) is not multiplied here: the server cost (140) is shown as is.
+        step(1, 0, { visitDate: '2027-04-03', target: target('ACTIVITY', 30, { price: 70, priceUnit: 'PER_PERSON' }), estimatedCost: 140, priceUnknown: false }),
+        step(2, 1, { visitDate: '2027-04-03', target: target('ACCOMMODATION', 33, { price: 900, priceUnit: 'PER_NIGHT' }), estimatedCost: 81.52, unitPrice: 81.52, nightsCounted: 1, priceUnknown: false }),
+        step(3, 2, { visitDate: '2027-04-04', target: target('ACTIVITY', 32), estimatedCost: null, priceUnknown: true }),
+        step(4, 3, { visitDate: null, estimatedCost: null, priceUnknown: false }),
+      ],
+    });
+
+    const days = planDays(trip);
+
+    // Server amounts (here in euros for the riad: 81,52 a night) are kept as they are, never converted.
+    expect(days[0].steps.map((st) => [st.cost, st.unitPrice, st.priceUnknown, st.nights])).toEqual([
+      [140, null, false, null],
+      [81.52, 81.52, false, 1],
+    ]);
+    expect(days.map((d) => [d.index, d.estimated?.total ?? null, d.planned?.total ?? null, d.over, d.unknownPrices])).toEqual([
+      [1, 1440, 2500, false, 0],
+      [2, 900, 1500, true, 1],
+      [0, 120, null, false, 0],
+    ]);
+  });
+
+  it('shows no amount when the server gives no budget (legacy response)', () => {
+    const days = planDays(itinerary({ startDate: '2027-04-03', endDate: '2027-04-03', items: [step(1, 0, { visitDate: '2027-04-03', target: target('RESTAURANT', 31, { price: 200, priceUnit: 'PER_PERSON' }) })] }));
+    expect(days[0].estimated).toBeNull();
+    expect(days[0].planned).toBeNull();
+    expect(days[0].steps[0].cost).toBeNull();
   });
 
   it('lists the trip days and measures distances', () => {
@@ -92,7 +136,7 @@ describe('planner model', () => {
     expect(Math.round(distanceKm({ latitude: 31.63, longitude: -8.0 }, { latitude: 31.51, longitude: -9.77 }))).toBe(168);
   });
 
-  it('groups the steps by day with day totals, unknown prices and distances', () => {
+  it('groups the steps by day with unknown prices and distances', () => {
     const trip = itinerary({
       startDate: '2027-04-03',
       endDate: '2027-04-04',
@@ -103,12 +147,12 @@ describe('planner model', () => {
         step(4, 3, { visitDate: null }),
       ],
     });
-    const days = planDays(trip, META);
+    const days = planDays({ ...trip, items: trip.items.map((it) => ({ ...it, priceUnknown: it.target.type !== 'DESTINATION' && it.target.price === null })) });
 
-    expect(days.map((d) => [d.index, d.date, d.steps.length, d.total, d.unknownPrices])).toEqual([
-      [1, '2027-04-03', 2, 1080, 0],
-      [2, '2027-04-04', 1, 0, 1],
-      [0, null, 1, 0, 0],
+    expect(days.map((d) => [d.index, d.date, d.steps.length, d.unknownPrices])).toEqual([
+      [1, '2027-04-03', 2, 0],
+      [2, '2027-04-04', 1, 1],
+      [0, null, 1, 0],
     ]);
     expect(days[0].steps[0].distanceKm).toBeNull();
     expect(days[0].steps[1].distanceKm).toBeCloseTo(1.43, 1);

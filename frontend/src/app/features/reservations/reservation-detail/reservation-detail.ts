@@ -6,8 +6,12 @@ import { RouterLink } from '@angular/router';
 import { Reservation, RESERVATION_STATUS_LABELS } from '../../../core/api/reservation';
 import { TARGET_TYPE_LABELS, targetLink } from '../../../core/api/target';
 import { errorMessage } from '../../../core/http/api-error';
-import { displayableImageUrl } from '../../destinations/destination-card/destination-card';
 import { formatLongDate } from '../../destinations/destination-detail/detail-format';
+import { PhotoCreditLine } from '../../destinations/photo-credit/photo-credit';
+import { CARD_IMAGE_WIDTH } from '../../../shared/images/image-url';
+import { RetryImage } from '../../../shared/images/retry-image';
+import { ZelligePlaceholder } from '../../../shared/images/zellige-placeholder';
+import { PhotoDisplay } from '../../destinations/photo-credit/photo-display';
 import { parseId } from '../../itineraries/itinerary-format';
 import { ReservationService } from '../data-access/reservation.service';
 import { canCancel, guestsLabel, RESERVATION_STATUS_TONES, reservationPeriod } from '../reservation-rules';
@@ -29,7 +33,7 @@ const STATUS_HELP: Readonly<Record<Reservation['status'], string>> = {
 /** `/reservations/:id`: one reservation request of the user, which they can cancel while the rules allow it. */
 @Component({
   selector: 'mt-reservation-detail',
-  imports: [RouterLink],
+  imports: [RouterLink, PhotoCreditLine, RetryImage, ZelligePlaceholder],
   templateUrl: './reservation-detail.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -62,7 +66,8 @@ export default class ReservationDetail {
   protected readonly guestsLabel = guestsLabel;
   protected readonly formatDate = formatLongDate;
   protected readonly targetLink = targetLink;
-  protected readonly image = displayableImageUrl;
+  /** Photo of the listing (500 px, new attempts before the zellige); credit only once displayed. */
+  protected readonly photo = new PhotoDisplay(CARD_IMAGE_WIDTH);
 
   constructor() {
     effect(() => {

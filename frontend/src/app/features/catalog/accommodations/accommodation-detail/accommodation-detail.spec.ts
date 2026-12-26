@@ -8,6 +8,9 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { environment } from '../../../../../environments/environment';
 import { Media } from '../../../../core/api/media';
 import { Review } from '../../../../core/api/review';
+import { failImage, loadImages } from '../../../../shared/images/image.testing';
+import { resizedImageUrl } from '../../../../shared/images/image-url';
+import { LISTING_PHOTO_CREDITS } from '../../shared/listing-photo-credits';
 import { accommodation, page } from '../accommodation.testing';
 import AccommodationDetail from './accommodation-detail';
 
@@ -169,7 +172,7 @@ describe('AccommodationDetail', () => {
     await openLoaded({
       [`${API}/listings/21/media`]: [media(2, { caption: 'La terrasse' }), media(1), media(3, { url: 'ftp://x/y.jpg' })],
       [`${API}/reviews/summary`]: { targetType: 'ACCOMMODATION', targetId: 21, averageRating: 4.75, reviewCount: 12 },
-      [`${API}/reviews`]: page([review(1)], 0, 12, 3),
+      [`${API}/reviews`]: page([{ ...review(1), sentiment: 'POSITIVE' }], 0, 12, 3),
     });
 
     const gallery = element().querySelector<HTMLElement>('section[aria-labelledby="accommodation-gallery-title"]')!;
@@ -182,6 +185,57 @@ describe('AccommodationDetail', () => {
     expect(text()).toContain('(12 avis)');
     expect(text()).toContain('Voyageur 1');
     expect(text()).toContain('1 avis les plus récents sur 12.');
+    expect(text()).toContain('Sentiment estimé par l’IA : Positif');
+  });
+
+  it('credits the reused photos of the hero and the gallery, and only those', async () => {
+    const [hero, photo] = LISTING_PHOTO_CREDITS;
+    await open('21');
+    expectGet(`${API}/accommodations/21`).flush({ ...RIAD, imageUrl: hero.imageUrl });
+    await stable();
+    flushSecondary({ [`${API}/listings/21/media`]: [media(1, { url: photo.imageUrl }), media(2)] });
+    await stable();
+
+    const heroSection = element().querySelector<HTMLElement>('section[aria-labelledby="accommodation-title"]')!;
+    expect(heroSection.querySelector('img')?.alt).toBe(hero.description);
+    expect(heroSection.querySelector('img')?.getAttribute('src')).toBe(resizedImageUrl(hero.imageUrl, 1280));
+    expect(element().querySelector('mt-photo-credit')).toBeNull(); // nothing displayed yet
+    loadImages(element());
+    await stable();
+    const heroLinks = [...heroSection.querySelectorAll('mt-photo-credit a')].map((a) => a.getAttribute('href'));
+    expect(heroLinks).toEqual([hero.sourceUrl, hero.licenseUrl]);
+
+    const items = [...element().querySelectorAll('section[aria-labelledby="accommodation-gallery-title"] li')];
+    expect(items.map((li) => li.querySelector('img')?.alt)).toEqual([photo.description, '']);
+    expect(items[0].querySelector('mt-photo-credit')?.textContent).toContain(photo.author);
+    expect(items[1].querySelector('mt-photo-credit')).toBeNull();
+  });
+
+  it('replaces the hero and a gallery photo by the zellige only after three failures, without credit', async () => {
+    const [hero, photo] = LISTING_PHOTO_CREDITS;
+    await open('21');
+    expectGet(`${API}/accommodations/21`).flush({ ...RIAD, imageUrl: hero.imageUrl });
+    await stable();
+    flushSecondary({ [`${API}/listings/21/media`]: [media(1, { url: photo.imageUrl }), media(2, { url: hero.imageUrl })] });
+    await stable();
+
+    const heroSection = element().querySelector<HTMLElement>('section[aria-labelledby="accommodation-title"]')!;
+    const items = () => [...element().querySelectorAll('section[aria-labelledby="accommodation-gallery-title"] li')];
+    expect(items()[1].querySelector('img')?.getAttribute('src')).toContain('/500px-');
+
+    failImage(heroSection.querySelector('img')!);
+    failImage(items()[0].querySelector('img')!);
+    loadImages([items()[1].querySelector('img')!]);
+    await stable();
+
+    expect(heroSection.querySelector('img')).toBeNull();
+    expect(heroSection.querySelector('mt-zellige-placeholder.bg-zellige')).toBeTruthy();
+    expect(heroSection.querySelector('mt-photo-credit')).toBeNull();
+    expect(items()[0].querySelector('img')).toBeNull();
+    expect(items()[0].querySelector('.bg-zellige')).toBeTruthy();
+    expect(items()[0].querySelector('mt-photo-credit')).toBeNull();
+    // Same photo as the hero, but a separate image: given up in the hero only
+    expect(items()[1].querySelector('mt-photo-credit')?.textContent).toContain(hero.author);
   });
 
   it('keeps the page when a secondary block fails', async () => {

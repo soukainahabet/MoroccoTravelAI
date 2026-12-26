@@ -87,16 +87,31 @@
             <input id="assistant-days" type="number" min="1" [max]="maxDays" formControlName="days" [attr.aria-invalid]="isInvalid('days')"
               class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700" />
             @if (isInvalid('days')) {
-              <p class="mt-1.5 text-sm text-terracotta-800">De 1 à {{ maxDays }} jours.</p>
+              <p class="mt-1.5 text-sm text-terracotta-800">La durée doit être comprise entre 1 et {{ maxDays }} jours.</p>
             }
           </div>
           <div>
-            <label for="assistant-budget" class="text-sm font-semibold">Budget total (MAD) <span class="font-normal text-ink-muted">(facultatif)</span></label>
-            <input id="assistant-budget" type="number" min="0" step="1" formControlName="budget" [attr.aria-invalid]="isInvalid('budget')"
+            <label for="assistant-budget" class="text-sm font-semibold">Budget total ({{ currency() }}) <span class="font-normal text-ink-muted">(facultatif)</span></label>
+            <input id="assistant-budget" type="number" min="0" step="1" [attr.max]="budgetMax" formControlName="budget" [attr.aria-invalid]="isInvalid('budget')"
               class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600 aria-[invalid=true]:border-terracotta-700" />
-            <p class="mt-1.5 text-sm text-ink-muted">{{ isInvalid('budget') ? 'Le budget doit être positif.' : 'Pour tout le groupe, hors transport.' }}</p>
+            <p class="mt-1.5 text-sm" [class.text-ink-muted]="!isInvalid('budget')" [class.text-terracotta-800]="isInvalid('budget')">{{ isInvalid('budget') ? 'Indiquez un montant entre 0 et ' + formatMoney(budgetMax, currency()) + '.' : 'Pour tout le groupe, transport compris.' }}</p>
+          </div>
+          <div>
+            <label for="assistant-currency" class="text-sm font-semibold">Devise</label>
+            <select id="assistant-currency" formControlName="currency" [attr.aria-describedby]="currency() !== 'MAD' ? 'assistant-currency-hint' : null"
+              class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600">
+              @for (c of currencyOptions; track c[0]) {
+                <option [value]="c[0]">{{ c[1] }}</option>
+              }
+            </select>
           </div>
         </div>
+        @if (currency() !== 'MAD') {
+          <p id="assistant-currency-hint" class="mt-2 text-sm text-ink-muted" data-testid="assistant-currency-hint">
+            Les prix du catalogue sont en dirhams : ils seront convertis en {{ currency() }} au taux du jour. Montants indicatifs.
+            <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" class="underline hover:text-terracotta-700">Rates By Exchange Rate API</a>
+          </p>
+        }
 
         <fieldset class="mt-6">
           <legend class="text-sm font-semibold">Qui voyage ?</legend>
@@ -127,6 +142,34 @@
             }
           </div>
         </fieldset>
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="assistant-theme" class="text-sm font-semibold">Thème du voyage <span class="font-normal text-ink-muted">(facultatif)</span></label>
+            <select id="assistant-theme" formControlName="theme" aria-describedby="assistant-criteria-hint"
+              class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600">
+              <option [ngValue]="null">Non précisé</option>
+              @for (t of themeOptions; track t[0]) {
+                <option [ngValue]="t[0]">{{ t[1] }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label for="assistant-standing" class="text-sm font-semibold">Standing de l’hébergement <span class="font-normal text-ink-muted">(facultatif)</span></label>
+            <select id="assistant-standing" formControlName="standing"
+              [attr.aria-describedby]="standing() === 'STANDARD' ? 'assistant-criteria-hint assistant-standing-hint' : 'assistant-criteria-hint'"
+              class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600">
+              <option [ngValue]="null">Non précisé</option>
+              @for (s of standingOptions; track s[0]) {
+                <option [ngValue]="s[0]">{{ s[1] }}</option>
+              }
+            </select>
+            @if (standing() === 'STANDARD') {
+              <p id="assistant-standing-hint" class="mt-1.5 text-sm text-ink-muted" data-testid="assistant-standing-hint">Aucun critère d’hébergement particulier.</p>
+            }
+          </div>
+        </div>
+        <p id="assistant-criteria-hint" class="mt-2 text-sm text-ink-muted">Ces critères orientent le choix des services sans en exclure d’autres.</p>
 
         <div class="mt-6">
           <label for="assistant-message" class="text-sm font-semibold">Vos souhaits <span class="font-normal text-ink-muted">(facultatif)</span></label>
@@ -175,20 +218,20 @@
           @if (p.rationale) {
             <p class="mt-2 text-ink-muted">{{ p.rationale }}</p>
           }
-          <dl class="mt-6 grid gap-4 sm:grid-cols-3">
-            <div class="rounded-control bg-sand-100 p-4">
+          <dl class="mt-6 grid gap-4 sm:grid-cols-3" [attr.aria-busy]="estimating()">
+            <div class="rounded-control bg-sand-100 p-4" data-testid="assistant-total">
               <dt class="text-sm text-ink-muted">Coût estimé ({{ p.travelerCount }} voyageur{{ p.travelerCount > 1 ? 's' : '' }})</dt>
-              <dd class="mt-1 text-2xl font-semibold">{{ formatAmount(total()) }}</dd>
+              <dd class="mt-1 text-2xl font-semibold" [class.opacity-60]="estimating()">{{ money(p.estimatedTotal, p) }}</dd>
               @if (!p.costComplete) {
                 <dd class="mt-1 text-xs text-ink-muted">Incomplet : certains prix ne sont pas publiés.</dd>
               }
             </div>
             <div class="rounded-control bg-sand-100 p-4">
               <dt class="text-sm text-ink-muted">Budget</dt>
-              <dd class="mt-1 text-2xl font-semibold">{{ p.budget === null ? 'Non précisé' : formatAmount(p.budget) }}</dd>
-              @if (p.budget !== null) {
-                <dd class="mt-1 text-sm font-medium" [class.text-terracotta-800]="overBudget()" [class.text-emerald-800]="!overBudget()">
-                  {{ overBudget() ? 'Dépassement du budget' : 'Dans le budget' }}
+              <dd class="mt-1 text-2xl font-semibold">{{ p.budget === null ? 'Non précisé' : money(p.budget, p) }}</dd>
+              @if (p.withinBudget !== null) {
+                <dd class="mt-1 text-sm font-medium" [class.text-terracotta-800]="!p.withinBudget" [class.text-emerald-800]="p.withinBudget">
+                  {{ p.withinBudget ? 'Dans le budget' : 'Dépassement du budget' }}
                 </dd>
               }
             </div>
@@ -197,9 +240,51 @@
               <dd class="mt-1 text-2xl font-semibold">{{ stepCount() }}</dd>
             </div>
           </dl>
-          @if (p.warnings.length) {
+          <p class="mt-3 text-sm text-ink-muted" role="status">{{ estimating() ? 'Mise à jour des montants…' : '' }}</p>
+          @if (estimateError(); as message) {
+            <p role="alert" class="mt-2 rounded-control border border-terracotta-200 bg-terracotta-50 px-4 py-3 text-sm font-medium text-terracotta-900">{{ message }}</p>
+          }
+          @if (p.budgetBreakdown; as b) {
+            <ul class="mt-4 grid gap-2 text-sm sm:grid-cols-3" aria-label="Répartition du budget" data-testid="assistant-envelopes">
+              @for (e of b.envelopes; track e.category) {
+                <li class="rounded-control border border-sand-200 px-3 py-2">
+                  <span class="font-semibold">{{ envelopeLabels[e.category] }}</span>
+                  <span class="text-ink-muted"> · {{ e.sharePercent }} %</span>
+                  <span class="block" [class.text-terracotta-800]="e.over">{{ money(e.estimated, p) }}@if (e.planned !== null) { <span class="text-ink-muted"> / {{ money(e.planned, p) }}</span>}</span>
+                </li>
+              }
+            </ul>
+          }
+          @if (p.exchangeRate && p.currency !== 'MAD') {
+            <p class="mt-3 text-xs text-ink-muted" data-testid="assistant-exchange">
+              Montants en {{ p.currency }}, convertis à titre indicatif depuis les prix en dirhams : 1 MAD = {{ formatRate(p.exchangeRate) }} {{ p.currency }}@if (p.exchangeRateDate) {, taux du {{ formatDay(p.exchangeRateDate) }}}@if (p.exchangeRateSource) { ({{ p.exchangeRateSource }})}. Le taux est actualisé au moment de l’enregistrement.
+              <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" class="underline hover:text-terracotta-700">Rates By Exchange Rate API</a>
+            </p>
+          }
+          @if (!p.complete && p.issues.length) {
+            <section class="mt-6 rounded-control border border-terracotta-200 bg-terracotta-50 px-4 py-3 text-sm text-terracotta-900" aria-labelledby="assistant-issues" data-testid="assistant-issues">
+              <h3 id="assistant-issues" class="font-semibold">Programme incomplet</h3>
+              <ul class="mt-1 list-disc space-y-1 pl-5">
+                @for (issue of p.issues; track $index) {
+                  <li>{{ issue.message }}</li>
+                }
+              </ul>
+              <p class="mt-2 text-terracotta-800">Vous pouvez l’enregistrer et le compléter dans le planificateur, ou relancer la génération.</p>
+            </section>
+          }
+          @if (advisories().length) {
+            <section class="mt-6 rounded-control border border-sand-200 bg-white px-4 py-3 text-sm text-ink-muted" aria-labelledby="assistant-advisories" data-testid="assistant-advisories">
+              <h3 id="assistant-advisories" class="flex items-center gap-1.5 font-semibold text-ink"><span aria-hidden="true">ⓘ</span>À savoir</h3>
+              <ul class="mt-1 list-disc space-y-1 pl-5">
+                @for (advisory of advisories(); track $index) {
+                  <li>{{ advisory.message }}</li>
+                }
+              </ul>
+            </section>
+          }
+          @if (allWarnings().length) {
             <ul class="mt-6 space-y-1 rounded-control border border-sand-300 bg-sand-50 px-4 py-3 text-sm text-ink-muted" aria-label="Avertissements">
-              @for (w of p.warnings; track $index) {
+              @for (w of allWarnings(); track $index) {
                 <li>⚠ {{ w }}</li>
               }
             </ul>
@@ -210,8 +295,8 @@
         @for (day of p.days; track day.dayNumber) {
           <section class="rounded-card bg-white p-6 shadow-card sm:p-8" [attr.aria-labelledby]="'assistant-day-' + day.dayNumber">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 [id]="'assistant-day-' + day.dayNumber" class="text-xl font-semibold">Jour {{ day.dayNumber }} · {{ formatDay(day.date) }}<span class="font-normal text-ink-muted"> — {{ day.title }}</span></h3>
-              <p class="text-sm text-ink-muted">{{ formatAmount(dayTotal(day)) }}</p>
+              <h3 [id]="'assistant-day-' + day.dayNumber" class="text-xl font-semibold">Jour {{ day.dayNumber }} · {{ formatDay(day.date) }}@if (day.title) {<span class="font-normal text-ink-muted"> — {{ day.title }}</span>}</h3>
+              <p class="text-sm text-ink-muted" [class.opacity-60]="estimating()">{{ money(day.estimatedCost, p) }}</p>
             </div>
             @if (day.steps.length === 0) {
               <p class="mt-4 text-sm text-ink-muted">Journée libre.</p>
@@ -222,13 +307,13 @@
                     <p class="w-16 shrink-0 font-semibold text-terracotta-700">{{ time(step.startTime) }}</p>
                     <div class="min-w-0 flex-1">
                       <p class="text-xs font-semibold tracking-wide text-ink-muted uppercase">
-                        {{ kindLabels[step.type] }}@if (step.mealType) { · {{ mealLabels[step.mealType] }}}@if (step.durationMinutes) { · {{ step.durationMinutes }} min}
+                        {{ kindLabels[step.type] }}@if (step.mealType) { · {{ mealLabels[step.mealType] }}}@if (step.durationMinutes) { · {{ step.durationMinutes }} min}@if (step.nightsCounted !== null) { · {{ step.nightsCounted }} nuit{{ step.nightsCounted > 1 ? 's' : '' }}}
                       </p>
                       <a [routerLink]="listingLink(step)" class="font-semibold hover:text-terracotta-700 hover:underline">{{ step.name }}</a>
                       @if (step.note) {
                         <p class="mt-1 text-sm text-ink-muted">{{ step.note }}</p>
                       }
-                      <p class="mt-1 text-sm">{{ step.estimatedCost === null ? 'Prix non communiqué' : formatAmount(step.estimatedCost) }}</p>
+                      <p class="mt-1 text-sm">{{ step.estimatedCost === null ? 'Prix non communiqué' : money(step.estimatedCost, p) }}</p>
                     </div>
                     <div class="flex gap-2">
                       <button type="button" class="btn btn-ghost min-h-11 px-3" [disabled]="first" (click)="moveStep(day.dayNumber, i, -1)" [attr.aria-label]="'Monter ' + step.name">↑</button>
@@ -247,11 +332,31 @@
           <label for="assistant-title" class="mt-4 block text-sm font-semibold">Titre de l’itinéraire</label>
           <input id="assistant-title" type="text" maxlength="150" [value]="title()" (input)="onTitleInput($event)"
             class="mt-1.5 min-h-11 w-full rounded-control border border-sand-300 bg-sand-50 px-4 text-base text-ink focus:border-terracotta-600" />
+          @if (rateChange()) {
+            <section class="mt-4 rounded-control border border-terracotta-200 bg-terracotta-50 px-4 py-3 text-sm text-terracotta-900" aria-labelledby="assistant-rate-change" data-testid="assistant-rate-change">
+              <h3 id="assistant-rate-change" class="font-semibold">Les montants ont changé depuis la proposition</h3>
+              <p class="mt-1">Le programme a été recalculé avec le taux et les prix actuels. Vérifiez les nouveaux montants avant d’enregistrer.</p>
+              <table class="mt-3 w-full text-left">
+                <thead>
+                  <tr><th scope="col" class="py-1 pr-3 font-semibold">Montant</th><th scope="col" class="py-1 pr-3 font-semibold">Avant</th><th scope="col" class="py-1 font-semibold">Maintenant</th></tr>
+                </thead>
+                <tbody>
+                  @for (row of changeRows(); track row.label) {
+                    <tr class="border-t border-terracotta-200"><th scope="row" class="py-1 pr-3 font-medium">{{ row.label }}</th><td class="py-1 pr-3">{{ row.before }}</td><td class="py-1">{{ row.after }}</td></tr>
+                  }
+                </tbody>
+              </table>
+              <div class="mt-3 flex flex-wrap gap-3">
+                <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="confirmRateChange()">Enregistrer avec les nouveaux montants</button>
+                <button type="button" class="btn btn-ghost" [disabled]="saving()" (click)="cancelRateChange()">Annuler</button>
+              </div>
+            </section>
+          }
           @if (saveError(); as message) {
             <p role="alert" class="mt-4 rounded-control border border-terracotta-200 bg-terracotta-50 px-4 py-3 text-sm font-medium text-terracotta-900">{{ message }}</p>
           }
           <div class="mt-6 flex flex-wrap gap-3">
-            <button type="button" class="btn btn-primary" [disabled]="saving() || stepCount() === 0" (click)="save()">
+            <button type="button" class="btn btn-primary" [disabled]="saving() || estimating() || rateChange() !== null || stepCount() === 0" (click)="save()">
               {{ saving() ? 'Enregistrement…' : 'Enregistrer dans mes itinéraires' }}
             </button>
             <button type="button" class="btn btn-ghost" [disabled]="saving()" (click)="restart()">Modifier ma demande</button>

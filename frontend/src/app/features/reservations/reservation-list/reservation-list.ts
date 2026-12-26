@@ -8,8 +8,12 @@ import { Reservation, RESERVATION_STATUS_LABELS, RESERVATION_STATUSES, Reservati
 import { TARGET_TYPE_LABELS, targetLink } from '../../../core/api/target';
 import { LOADING, LoadState, toLoadState } from '../../../core/http/load-state';
 import { Pagination } from '../../../shared/components/pagination/pagination';
-import { displayableImageUrl } from '../../destinations/destination-card/destination-card';
 import { formatLongDate } from '../../destinations/destination-detail/detail-format';
+import { PhotoCreditLine } from '../../destinations/photo-credit/photo-credit';
+import { CARD_IMAGE_WIDTH } from '../../../shared/images/image-url';
+import { RetryImage } from '../../../shared/images/retry-image';
+import { ZelligePlaceholder } from '../../../shared/images/zellige-placeholder';
+import { PhotoDisplay } from '../../destinations/photo-credit/photo-display';
 import { ReservationService } from '../data-access/reservation.service';
 import { guestsLabel, parseStatus, RESERVATION_STATUS_TONES, reservationPeriod } from '../reservation-rules';
 
@@ -26,7 +30,7 @@ const FILTER_LABELS: Readonly<Record<ReservationStatus, string>> = {
 /** `/reservations`: the user's reservation requests, newest first, filtered by `?status=` and paged by `?page=`. */
 @Component({
   selector: 'mt-reservation-list',
-  imports: [RouterLink, Pagination],
+  imports: [RouterLink, Pagination, PhotoCreditLine, RetryImage, ZelligePlaceholder],
   templateUrl: './reservation-list.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -68,7 +72,8 @@ export default class ReservationList {
   protected readonly guestsLabel = guestsLabel;
   protected readonly formatDate = formatLongDate;
   protected readonly targetLink = targetLink;
-  protected readonly image = displayableImageUrl;
+  /** Photo of the listing (500 px, new attempts before the zellige); credit only once displayed. */
+  protected readonly photo = new PhotoDisplay(CARD_IMAGE_WIDTH);
 
   constructor() {
     // Beyond the last page (edited URL, cancelled requests): go to the last page.

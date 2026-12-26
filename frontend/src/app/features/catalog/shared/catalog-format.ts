@@ -8,10 +8,22 @@ const CENTS = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximum
 
 /** "1 200 MAD", "99,50 MAD"; null when unknown. */
 export function formatAmount(value: number | null | undefined): string | null {
+  return formatMoney(value, 'MAD');
+}
+
+const RATE = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 8 });
+
+/** Exchange rate in French ("0,090582"), as published: up to 8 decimals. */
+export function formatRate(value: number): string {
+  return RATE.format(value);
+}
+
+/** "1 200 EUR", "81,52 EUR": an amount already in `currency` (never converted here); null when unknown. */
+export function formatMoney(value: number | null | undefined, currency: string): string | null {
   if (value === null || value === undefined) {
     return null;
   }
-  return `${(Number.isInteger(value) ? INTEGER : CENTS).format(value)} MAD`;
+  return `${(Number.isInteger(value) ? INTEGER : CENTS).format(value)} ${currency}`;
 }
 
 /** Today's calendar day in Morocco (`yyyy-MM-dd`), whatever the browser's time zone. */

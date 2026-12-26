@@ -1,30 +1,25 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { Destination } from '../../../core/api/destination';
 import { DESTINATION_CATEGORY_LABELS } from '../../../core/api/destination-category';
 import { destinationDetailLink } from '../destination-url';
+import { PhotoCreditLine } from '../photo-credit/photo-credit';
+import { PhotoDisplay } from '../photo-credit/photo-display';
+import { RetryImage } from '../../../shared/images/retry-image';
+import { CARD_IMAGE_WIDTH } from '../../../shared/images/image-url';
+import { ZelligePlaceholder } from '../../../shared/images/zellige-placeholder';
 
-/** Only absolute http(s) URLs are displayed; anything else gets the fallback visual. */
-export function displayableImageUrl(url: string | null): string | null {
-  if (!url?.trim()) {
-    return null;
-  }
-  try {
-    const parsed = new URL(url.trim());
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : null;
-  } catch {
-    return null;
-  }
-}
+// Kept here for the views that already import it from the destination card.
+export { displayableImageUrl } from '../../../shared/images/image-url';
 
 /**
- * Destination card: image (lazy, with fallback), category, name linking to the detail page,
+ * Destination card: image (lazy, 500 px, new attempts then fallback) and the credit of a known reused photo once displayed, category, name linking to the detail page,
  * city and region as filter buttons (exact values from the data, as the API expects), description.
  */
 @Component({
   selector: 'mt-destination-card',
-  imports: [RouterLink],
+  imports: [RouterLink, PhotoCreditLine, RetryImage, ZelligePlaceholder],
   templateUrl: './destination-card.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block h-full' },
@@ -34,17 +29,11 @@ export class DestinationCard {
   readonly cityFilter = output<string>();
   readonly regionFilter = output<string>();
 
-  /** URL that failed to load: the fallback replaces it (reset automatically if the URL changes). */
-  private readonly failedUrl = signal<string | null>(null);
-
-  protected readonly imageUrl = computed(() => {
-    const url = displayableImageUrl(this.destination().imageUrl);
-    return url !== null && url !== this.failedUrl() ? url : null;
-  });
+  protected readonly photo = new PhotoDisplay(CARD_IMAGE_WIDTH);
+  /** Stored URL of the photo, or null for the fallback (missing, invalid or given up after the new attempts). */
+  protected readonly imageUrl = computed(() => this.photo.url(this.destination().imageUrl));
+  /** Author, licence and source of the photo when it is a reused one, once it is displayed. */
+  protected readonly credit = computed(() => this.photo.credit(this.imageUrl()));
   protected readonly categoryLabel = computed(() => DESTINATION_CATEGORY_LABELS[this.destination().category]);
   protected readonly detailLink = computed(() => destinationDetailLink(this.destination().id));
-
-  protected onImageError(url: string): void {
-    this.failedUrl.set(url);
-  }
 }

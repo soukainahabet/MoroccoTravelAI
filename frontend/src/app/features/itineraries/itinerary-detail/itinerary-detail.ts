@@ -14,6 +14,10 @@ import { ItineraryService } from '../data-access/itinerary.service';
 import { itineraryDays, itineraryPeriod, parseId } from '../itinerary-format';
 import { stepOf, tripOf, visibleDescription, visibleNotes } from '../../planner/planner-meta';
 import { PickedTarget, TargetPicker } from '../target-picker/target-picker';
+import { PhotoCreditLine } from '../../destinations/photo-credit/photo-credit';
+import { CARD_IMAGE_WIDTH } from '../../../shared/images/image-url';
+import { RetryImage } from '../../../shared/images/retry-image';
+import { PhotoDisplay } from '../../destinations/photo-credit/photo-display';
 
 type PageState =
   | { status: 'loading' }
@@ -30,7 +34,7 @@ type StepEditor = { mode: 'add'; target: PickedTarget | null } | { mode: 'edit';
  */
 @Component({
   selector: 'mt-itinerary-detail',
-  imports: [ReactiveFormsModule, RouterLink, TargetPicker],
+  imports: [ReactiveFormsModule, RouterLink, TargetPicker, PhotoCreditLine, RetryImage],
   templateUrl: './itinerary-detail.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -63,6 +67,8 @@ export default class ItineraryDetail {
   protected readonly error = controlError;
   protected readonly description = visibleDescription;
   protected readonly notesOf = visibleNotes;
+  /** Step thumbnails (500 px, new attempts; hidden rather than replaced when given up); credit only once displayed. */
+  protected readonly photo = new PhotoDisplay(CARD_IMAGE_WIDTH);
   protected readonly isPlannerTrip = (itinerary: Itinerary) => tripOf(itinerary).meta !== null;
 
   constructor() {

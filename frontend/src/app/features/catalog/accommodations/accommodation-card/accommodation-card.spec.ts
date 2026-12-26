@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { Accommodation } from '../../../../core/api/listing';
+import { failImage, loadImages } from '../../../../shared/images/image.testing';
+import { LISTING_PHOTO_CREDITS } from '../../shared/listing-photo-credits';
 import { accommodation } from '../accommodation.testing';
 import { AccommodationCard } from './accommodation-card';
 
@@ -45,11 +47,35 @@ describe('AccommodationCard', () => {
     expect(element.querySelector('.image-fallback')).toBeTruthy();
   });
 
-  it('switches to the fallback when the image fails to load', async () => {
+  it('switches to the fallback only after three failures of the image', async () => {
     await render(accommodation(1, { imageUrl: 'https://images.example.org/riad.jpg' }));
     element.querySelector('img')!.dispatchEvent(new Event('error'));
     await fixture.whenStable();
+    expect(element.querySelector('img')).toBeTruthy();
+    expect(element.querySelector('.image-fallback')).toBeNull();
 
+    await render(accommodation(2, { imageUrl: 'https://images.example.org/dar.jpg' }));
+    failImage(element.querySelector('img')!);
+    await fixture.whenStable();
     expect(element.querySelector('img')).toBeNull();
+    expect(element.querySelector('.image-fallback')).toBeTruthy();
+  });
+
+  it('credits a reused photo above the stretched link, and nothing for an unknown one', async () => {
+    const credit = LISTING_PHOTO_CREDITS[0];
+    await render(accommodation(1, { imageUrl: credit.imageUrl }));
+    expect(element.querySelector('img')?.alt).toBe(credit.description);
+    expect(element.querySelector('mt-photo-credit')).toBeNull();
+    loadImages(element);
+    await fixture.whenStable();
+    const line = element.querySelector<HTMLElement>('mt-photo-credit')!;
+    expect(line.classList).toContain('z-10');
+    expect([...line.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([credit.sourceUrl, credit.licenseUrl]);
+
+    await render(accommodation(1, { imageUrl: 'https://images.example.org/riad.jpg' }));
+    loadImages(element);
+    await fixture.whenStable();
+    expect(element.querySelector('img')?.alt).toBe('');
+    expect(element.querySelector('mt-photo-credit')).toBeNull();
   });
 });

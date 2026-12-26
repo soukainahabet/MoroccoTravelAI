@@ -11,6 +11,9 @@ import ItineraryForm from './itinerary-form/itinerary-form';
 import { itineraryDays, itineraryPeriod, parseId } from './itinerary-format';
 import ItineraryList from './itinerary-list/itinerary-list';
 import { itinerary, step, target } from './itinerary.testing';
+import { failImage, loadImages } from '../../shared/images/image.testing';
+import { resizedImageUrl } from '../../shared/images/image-url';
+import { PHOTO_CREDITS } from '../destinations/photo-credits';
 import { legacyStep, legacyTrip } from '../planner/planner-meta.testing';
 
 const API = `${environment.apiBaseUrl}/itineraries`;
@@ -131,6 +134,29 @@ describe('Itineraries', () => {
       await stable();
       expect(el().querySelector('[role="alert"]')?.textContent).toContain('Des étapes sont datées hors des nouvelles dates');
     });
+
+    it('never sends the theme nor the standing, so the server keeps those chosen in the planner or the assistant', async () => {
+      await harness.navigateByUrl('/itineraries/3/edit');
+      flush(http.expectOne(`${API}/3`), itinerary({ theme: 'SAHARA_DESERT', standing: 'LUXURY_RIAD',
+        stops: [{ position: 0, destination: { id: 9, name: 'Fès', city: 'Fès', region: 'Fès-Meknès' } }] }));
+      await stable();
+      expect(el().querySelector('#planner-stop-choice, [data-testid="planner-stops"]')).toBeNull();
+      expect(el().querySelector('#itinerary-theme, #itinerary-standing, select[formcontrolname="theme"]')).toBeNull();
+
+      type('#itinerary-title', 'Désert et riads');
+      button('Enregistrer').click();
+      await stable();
+      const req = http.expectOne(`${API}/3`);
+      expect(req.request.method).toBe('PUT');
+      expect(req.request.body.title).toBe('Désert et riads');
+      expect(req.request.body).not.toHaveProperty('theme'); // absent = kept by the server (three-state)
+      expect(req.request.body).not.toHaveProperty('standing');
+      expect(req.request.body).not.toHaveProperty('stopDestinationIds'); // stops kept: only the planner form manages them
+      req.flush(itinerary({ theme: 'SAHARA_DESERT', standing: 'LUXURY_RIAD' }));
+      await stable();
+      http.match(() => true).forEach((r) => r.flush(itinerary({ theme: 'SAHARA_DESERT', standing: 'LUXURY_RIAD' }))); // detail page
+      await stable();
+    });
   });
 
   describe('detail', () => {
@@ -148,6 +174,38 @@ describe('Itineraries', () => {
       expect(steps[0].textContent).toContain('1 h 30');
       expect(steps[0].querySelector('a')?.getAttribute('href')).toBe('/destinations/101');
       expect(steps[0].querySelector<HTMLButtonElement>('button[aria-label^="Monter"]')?.disabled).toBe(true);
+    });
+
+    it('credits a reused destination photo next to its thumbnail, and no other photo', async () => {
+      const credit = PHOTO_CREDITS[2];
+      await open(itinerary({ items: [
+        step(1, 0, { target: target('DESTINATION', 433, { name: 'Casablanca', imageUrl: credit.imageUrl }) }),
+        step(2, 1, { target: target('DESTINATION', 434, { name: 'Fès', imageUrl: 'https://example.org/fes.jpg' }) }),
+      ] }));
+
+      const [first, second] = [...el().querySelectorAll('ol > li')];
+      expect(first.querySelector('img')?.getAttribute('src')).toBe(resizedImageUrl(credit.imageUrl, 500));
+      expect(first.querySelector('img')?.getAttribute('referrerpolicy')).toBe('no-referrer');
+      expect(first.querySelector('mt-photo-credit')).toBeNull();
+      loadImages([first.querySelector('img')!]);
+      await stable();
+      const line = first.querySelector<HTMLElement>('mt-photo-credit')!;
+      // Hidden with the thumbnail on small screens, visible with it from sm up
+      expect(line.classList).toContain('sm:block');
+      expect([...line.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([credit.sourceUrl, credit.licenseUrl]);
+      expect(line.textContent).toContain(credit.author);
+      expect(first.querySelector('h3 a')?.getAttribute('href')).toBe('/destinations/433');
+
+      expect(second.querySelector('img')?.getAttribute('src')).toBe('https://example.org/fes.jpg');
+      expect(second.querySelector('mt-photo-credit')).toBeNull();
+
+      // Given up after three failures: the thumbnail goes, the step stays; the other photo keeps its credit
+      failImage(second.querySelector('img')!);
+      await stable();
+      expect(second.querySelector('img')).toBeNull();
+      expect(second.querySelector('mt-photo-credit')).toBeNull();
+      expect(second.querySelector('h3')?.textContent).toContain('Fès');
+      expect(first.querySelector('mt-photo-credit')?.textContent).toContain(credit.author);
     });
 
     it('reorders, edits and removes steps', async () => {
@@ -174,6 +232,25 @@ describe('Itineraries', () => {
       removal.flush({ status: 422, message: 'Opération impossible' }, { status: 422, statusText: 'Unprocessable' });
       await stable();
       expect(el().querySelector('[role="alert"]')?.textContent).toContain('Opération impossible');
+    });
+
+    it('keeps searching the whole catalog for every type, without any city filter (P1.c.4.c.4.3.b)', async () => {
+      await open(itinerary());
+      button('Ajouter une étape').click();
+      await stable();
+      button('Activité').click();
+      await stable();
+      button('Rechercher').click();
+      const search = http.expectOne((r) => r.url === `${environment.apiBaseUrl}/activities`);
+      expect(search.request.params.toString()).toBe('page=0&size=8&sort=name,asc');
+      expect(search.request.params.has('destinationId')).toBe(false);
+      flush(search, page([{ id: 60, name: 'Kitesurf', destination: { id: 4, name: 'Essaouira', city: 'Essaouira', region: 'Marrakech-Safi' } }]));
+      await stable();
+      expect(el().querySelector('[data-testid="picker-city-changed"]')).toBeNull();
+      button('Choisir').click();
+      await stable();
+      expect(text()).toContain('Kitesurf');
+      expect(el().querySelector('#picker-term')).toBeNull(); // the chosen activity replaces the search
     });
 
     it('adds a listing found in the catalog', async () => {

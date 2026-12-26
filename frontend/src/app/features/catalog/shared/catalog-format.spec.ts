@@ -1,4 +1,4 @@
-import { eventTiming, formatAmount, formatPeriod, moroccoToday, weekSchedule } from './catalog-format';
+import { eventTiming, formatAmount, formatMoney, formatPeriod, moroccoToday, weekSchedule } from './catalog-format';
 
 const nbsp = (text: string | null) => text?.replace(/\s/g, ' ');
 
@@ -6,6 +6,10 @@ describe('catalog formatting', () => {
   it('formats amounts in MAD with cents only when needed', () => {
     expect(nbsp(formatAmount(1200))).toBe('1 200 MAD');
     expect(nbsp(formatAmount(99.5))).toBe('99,50 MAD');
+    // Amounts already in another currency (computed by the server): formatted only, never converted.
+    expect(nbsp(formatMoney(1000, 'EUR'))).toBe('1 000 EUR');
+    expect(nbsp(formatMoney(81.52, 'EUR'))).toBe('81,52 EUR');
+    expect(formatMoney(null, 'USD')).toBeNull();
     expect(formatAmount(null)).toBeNull();
   });
 

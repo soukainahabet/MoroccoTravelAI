@@ -61,3 +61,6 @@
 .mt-marker--event > span {
   background: var(--color-terracotta-500);
 }
+.mt-marker--activity > span {
+  background: var(--color-terracotta-800);
+}

@@ -177,6 +177,26 @@ describe('LocalWeather', () => {
     expect(button('Réessayer')).toBeUndefined();
   });
 
+  it.each([404, 401, 403])('explains a %i (endpoint not exposed by the running server) and allows a retry', async (status) => {
+    await click('Afficher la météo autour de moi');
+    weatherRequest().flush(
+      { status, message: status === 404 ? 'Ressource introuvable' : 'Authentification requise' },
+      { status, statusText: 'Error' },
+    );
+    await settle();
+    const alert = element.querySelector('[role="alert"]')?.textContent ?? '';
+    expect(alert).toContain(`La météo locale n’est pas disponible sur le serveur pour le moment (erreur ${status})`);
+    expect(alert).not.toContain('Ressource introuvable');
+    expect(button('Réessayer')).toBeTruthy();
+  });
+
+  it('shows the server message for an unexpected 500', async () => {
+    await click('Afficher la météo autour de moi');
+    weatherRequest().flush({ status: 500, message: 'Une erreur interne est survenue' }, { status: 500, statusText: 'Error' });
+    await settle();
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain('Une erreur interne est survenue');
+  });
+
   it('retries after a network error', async () => {
     await click('Afficher la météo autour de moi');
     weatherRequest().error(new ProgressEvent('error'));

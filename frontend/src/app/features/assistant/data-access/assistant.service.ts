@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
-import { AssistantPlan, AssistantPlanRequest, AssistantSaveRequest, AssistantStatus } from '../../../core/api/assistant';
+import { AssistantEstimateRequest, AssistantPlan, AssistantPlanRequest, AssistantSaveRequest, AssistantStatus } from '../../../core/api/assistant';
 import { Itinerary } from '../../../core/api/itinerary';
 
 /** AI travel assistant (`/api/assistant`, signed-in users). The provider key stays on the server. */
@@ -19,6 +19,11 @@ export class AssistantService {
   /** Plan checked by the server against the real catalog; 503 when the AI is not configured or unavailable. */
   plan(request: AssistantPlanRequest): Observable<AssistantPlan> {
     return this.http.post<AssistantPlan>(`${this.baseUrl}/plan`, request);
+  }
+
+  /** Re-checks an edited plan (budget, quality checks) without calling the AI; no quota. */
+  estimate(request: AssistantEstimateRequest): Observable<AssistantPlan> {
+    return this.http.post<AssistantPlan>(`${this.baseUrl}/estimate`, request);
   }
 
   /** Saves the (possibly edited) plan as an itinerary, atomically. */

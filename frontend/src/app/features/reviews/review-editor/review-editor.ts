@@ -12,6 +12,7 @@ import { LoginReason } from '../../../core/auth/return-url';
 import { errorMessage } from '../../../core/http/api-error';
 import { applyServerErrors, focusFirstInvalid } from '../../auth/ui/form-errors';
 import { formatLongDate } from '../../destinations/destination-detail/detail-format';
+import { SentimentBadge } from '../../../shared/components/sentiment-badge/sentiment-badge';
 import { ReviewService } from '../data-access/review.service';
 
 type EditorState =
@@ -36,7 +37,7 @@ export const RATING_LABELS: Readonly<Record<number, string>> = {
  */
 @Component({
   selector: 'mt-review-editor',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, SentimentBadge],
   templateUrl: './review-editor.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },

@@ -87,6 +87,9 @@
                 <svg aria-hidden="true" viewBox="0 0 20 20" class="size-5" [class.text-sand-300]="star > review.rating" fill="currentColor"><path [attr.d]="starPath" /></svg>
               }
             </p>
+            @if (review.sentiment) {
+              <mt-sentiment-badge class="mt-2 inline-block" [sentiment]="review.sentiment" />
+            }
             @if (review.comment) {
               <p class="mt-2 leading-relaxed whitespace-pre-line text-ink-muted">{{ review.comment }}</p>
             }

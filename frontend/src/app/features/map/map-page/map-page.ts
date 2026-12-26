@@ -9,6 +9,10 @@ import { RatingSummary } from '../../../core/api/review';
 import { LOADING, LoadState, toLoadState } from '../../../core/http/load-state';
 import { DestinationService } from '../../destinations/data-access/destination.service';
 import { formatRating } from '../../destinations/destination-detail/detail-format';
+import { PhotoCreditLine } from '../../destinations/photo-credit/photo-credit';
+import { CARD_IMAGE_WIDTH } from '../../../shared/images/image-url';
+import { RetryImage } from '../../../shared/images/retry-image';
+import { PhotoDisplay } from '../../destinations/photo-credit/photo-display';
 import { ReviewService } from '../../reviews/data-access/review.service';
 import { filterDestinations, hasCoordinates, presentCategories, toMapPoint } from '../map-data';
 import { MapView } from '../map-view/map-view';
@@ -23,7 +27,7 @@ const PAGE_SIZE = 100;
  */
 @Component({
   selector: 'mt-map-page',
-  imports: [RouterLink, MapView],
+  imports: [RouterLink, MapView, PhotoCreditLine, RetryImage],
   templateUrl: './map-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -62,6 +66,11 @@ export default class MapPage {
 
   protected readonly selectedId = signal<number | null>(null);
   protected readonly selected = computed(() => this.all().find((d) => d.id === this.selectedId()) ?? null);
+  /** Photo of the panel (500 px, new attempts; hidden rather than replaced when given up). */
+  protected readonly photo = new PhotoDisplay(CARD_IMAGE_WIDTH);
+  protected readonly selectedImage = computed(() => this.photo.url(this.selected()?.imageUrl));
+  /** Credit of the selected destination's photo when it is a reused one, once displayed. */
+  protected readonly selectedCredit = computed(() => this.photo.credit(this.selectedImage()));
   protected readonly selectedRating = toSignal(
     toObservable(this.selectedId).pipe(
       switchMap((id) => (id === null ? EMPTY : toLoadState(this.reviews.destinationSummary(id)))),

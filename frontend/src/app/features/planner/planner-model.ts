@@ -1,14 +1,18 @@
-import { Itinerary, ItineraryItem, TargetSummary } from '../../core/api/itinerary';
-import { stepOf, StepMeta, TripMeta } from './planner-meta';
+import { BudgetAmounts, Itinerary, ItineraryItem, TargetSummary } from '../../core/api/itinerary';
+import { stepOf, StepMeta } from './planner-meta';
 
 export interface PlannedStep {
   item: ItineraryItem;
   meta: StepMeta;
   notes: string;
-  /** Estimated cost for the group, null when the price is not published or the element is not priced. */
+  /** Cost for the group computed by the server, null when the price is not published or the element is not priced. */
   cost: number | null;
   /** True when the element normally has a price that the catalog does not give. */
   priceUnknown: boolean;
+  /** Accommodation: nights the server attributes to this step (rule "nights = days − 1"). */
+  nights: number | null;
+  /** Published price converted by the server into the budget currency (per night or per person). */
+  unitPrice: number | null;
   /** Straight-line distance from the previous located step of the day, in km. */
   distanceKm: number | null;
 }
@@ -18,20 +22,14 @@ export interface PlannedDay {
   index: number;
   date: string | null;
   steps: PlannedStep[];
-  /** Sum of the known costs. */
-  total: number;
+  /** Spending of the day estimated by the server ("À planifier" for day 0); null when not provided. */
+  estimated: BudgetAmounts | null;
+  /** Planned share of the budget for the day; null without budget (and for day 0). */
+  planned: BudgetAmounts | null;
+  /** Spending of the day above its planned share. */
+  over: boolean;
+  /** Steps of the day whose price is not published. */
   unknownPrices: number;
-}
-
-/**
- * Cost of a step for the group, from the price published in the catalog (`TargetSummary.price`): a price per
- * person is multiplied by the number of travellers, a price per night counts one night; a destination has no
- * price. `unknown` when a listing does not publish its price.
- */
-export function stepCost(target: TargetSummary, travellers: number): { cost: number | null; unknown: boolean } {
-  if (target.type === 'DESTINATION') return { cost: null, unknown: false };
-  if (target.price === null || target.price === undefined) return { cost: null, unknown: true };
-  return { cost: target.priceUnit === 'PER_NIGHT' ? target.price : target.price * travellers, unknown: false };
 }
 
 /** Short description of the unit of a published price. */
@@ -85,21 +83,50 @@ export function addDays(iso: string, days: number): string {
 }
 
 /**
- * Steps grouped by day of the trip, in the itinerary order, with costs and distances; steps without date go
- * to day 0 ("à planifier").
+ * Steps grouped by day of the trip, in the itinerary order, with distances; steps without date go to day 0
+ * ("à planifier"). Costs and day amounts come from the server (`budgetBreakdown`, `estimatedCost`): nothing is
+ * computed here.
  */
-export function planDays(itinerary: Itinerary, meta: TripMeta): PlannedDay[] {
+export function planDays(itinerary: Itinerary): PlannedDay[] {
   const dates = tripDates(itinerary.startDate, itinerary.endDate);
-  const days: PlannedDay[] = dates.map((date, i) => ({ index: i + 1, date, steps: [], total: 0, unknownPrices: 0 }));
-  const unplanned: PlannedDay = { index: 0, date: null, steps: [], total: 0, unknownPrices: 0 };
+  const budget = itinerary.budgetBreakdown ?? null;
+  const days: PlannedDay[] = dates.map((date, i) => {
+    const amounts = budget?.daily.find((d) => d.date === date) ?? null;
+    return {
+      index: i + 1,
+      date,
+      steps: [],
+      estimated: amounts?.estimated ?? null,
+      planned: amounts?.planned ?? null,
+      over: amounts?.over ?? false,
+      unknownPrices: 0,
+    };
+  });
+  const unplanned: PlannedDay = {
+    index: 0,
+    date: null,
+    steps: [],
+    estimated: budget?.unscheduled ?? null,
+    planned: null,
+    over: false,
+    unknownPrices: 0,
+  };
   const sorted = [...itinerary.items].sort((a, b) => a.position - b.position);
   for (const item of sorted) {
     const { meta: stepMeta, text } = stepOf(item);
-    const { cost, unknown } = stepCost(item.target, meta.travellers);
+    const priceUnknown = item.priceUnknown ?? false;
     const day = days.find((d) => d.date === item.visitDate) ?? unplanned;
-    day.steps.push({ item, meta: stepMeta, notes: text, cost, priceUnknown: unknown, distanceKm: null });
-    if (cost !== null) day.total += cost;
-    if (unknown) day.unknownPrices++;
+    day.steps.push({
+      item,
+      meta: stepMeta,
+      notes: text,
+      cost: item.estimatedCost ?? null,
+      priceUnknown,
+      nights: item.nightsCounted ?? null,
+      unitPrice: item.unitPrice ?? null,
+      distanceKm: null,
+    });
+    if (priceUnknown) day.unknownPrices++;
   }
   for (const day of [...days, unplanned]) {
     let previous: { latitude: number; longitude: number } | null = null;
@@ -116,7 +143,8 @@ export function planDays(itinerary: Itinerary, meta: TripMeta): PlannedDay[] {
 
 /**
  * New complete order: steps sorted by day, then by time within the day (steps without time keep their place
- * after the timed ones of their day), then by current position. Used after an add or a change of time.
+ * after the timed ones of their day), then by current position. Pure helper: since P1.c.4.c.2 the planner never
+ * applies it (the order of the steps is the user's only, changed by the ↑/↓ buttons).
  */
 export function chronologicalOrder(items: readonly ItineraryItem[]): number[] {
   return [...items]

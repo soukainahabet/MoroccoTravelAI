@@ -27,6 +27,9 @@
 
 @let s = state();
 <div class="mt-4" aria-live="polite">
+  @if (cityChanged()) {
+    <p class="text-sm font-medium text-ink" data-testid="picker-city-changed">La ville a changé : relancez la recherche.</p>
+  }
   @switch (s.status) {
     @case ('loading') {
       <p class="text-sm text-ink-muted" aria-busy="true">Recherche…</p>
@@ -48,7 +51,7 @@
                   <span class="block truncate text-sm text-ink-muted">{{ r.place }}</span>
                 }
               </span>
-              <button type="button" class="btn btn-ghost shrink-0 text-terracotta-700" (click)="picked.emit(r)">
+              <button type="button" class="btn btn-ghost shrink-0 text-terracotta-700" (click)="choose(r)">
                 Choisir<span class="sr-only"> {{ r.name }}</span>
               </button>
             </li>

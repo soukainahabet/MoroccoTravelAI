@@ -31,6 +31,7 @@ export const QUICK_ACCESS: readonly QuickAccess[] = [
   { label: 'Assistant IA', description: 'Un programme proposé à partir du catalogue', path: '/assistant', signInRequired: true },
   { label: 'Destinations', description: 'Villes, médinas, côtes et déserts', path: '/destinations', signInRequired: false },
   { label: 'Activités', description: 'Visites, excursions et ateliers', path: '/catalog/activities', signInRequired: false },
+  { label: 'Autour de moi', description: 'Les lieux proches, par distance', path: '/nearby', signInRequired: false },
   { label: 'Carte', description: 'Le Maroc en un coup d’œil', path: '/map', signInRequired: false },
 ];
 

@@ -27,6 +27,8 @@ export class ReservationForm {
   readonly listingId = input.required<number>();
   readonly listingType = input.required<ReservableType>();
   readonly listingName = input.required<string>();
+  /** Page to come back to after signing in; this page by default (e.g. the listing's detail page from a panel). */
+  readonly returnUrl = input<string | null>(null);
 
   protected readonly auth = inject(AuthService);
   private readonly reservations = inject(ReservationService);
@@ -64,9 +66,9 @@ export class ReservationForm {
     });
   }
 
-  /** Return URL of the sign-in link: this page. */
+  /** Return URL of the sign-in link: the given page, or this page. */
   protected loginParams(): { returnUrl: string; reason: LoginReason } {
-    return { returnUrl: this.router.url, reason: 'required' };
+    return { returnUrl: this.returnUrl() ?? this.router.url, reason: 'required' };
   }
 
   protected startError(): string | null {

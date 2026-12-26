@@ -63,10 +63,27 @@
           <ul aria-labelledby="reservations-count" class="mt-6 space-y-4">
             @for (r of p.content; track r.id) {
               <li class="group relative flex flex-col gap-4 rounded-card bg-white p-5 shadow-card transition hover:shadow-elevated sm:flex-row sm:items-center">
-                @if (image(r.listing.imageUrl); as url) {
-                  <img [src]="url" alt="" loading="lazy" referrerpolicy="no-referrer" width="160" height="112" class="h-28 w-full rounded-control object-cover sm:w-40" />
+                @if (photo.url(r.listing.imageUrl); as url) {
+                  <div class="w-full sm:w-40 sm:shrink-0">
+                    <img
+                      [mtRetryImage]="photo.src(url)"
+                      [mtRetryImageFallback]="url"
+                      [alt]="photo.alt(url)"
+                      loading="lazy"
+                      referrerpolicy="no-referrer"
+                      width="160"
+                      height="112"
+                      class="h-28 w-full rounded-control bg-cedar-800 object-cover"
+                      (imageLoaded)="photo.loaded(url)"
+                      (imageFailed)="photo.failed(url)"
+                    />
+                    @if (photo.credit(url); as c) {
+                      <!-- Above the stretched link of the card, so that the credit links stay clickable -->
+                      <mt-photo-credit [credit]="c" class="relative z-10 mt-1 block text-xs text-ink-muted" />
+                    }
+                  </div>
                 } @else {
-                  <div aria-hidden="true" class="bg-zellige hidden h-28 w-40 shrink-0 rounded-control sm:block"></div>
+                  <mt-zellige-placeholder class="hidden h-28 w-40 shrink-0 rounded-control bg-cedar-800 sm:block" />
                 }
                 <div class="min-w-0 flex-1">
                   <p class="text-sm font-medium text-terracotta-700">

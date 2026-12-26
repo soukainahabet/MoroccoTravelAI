@@ -57,12 +57,27 @@
           @for (f of p.content; track f.id) {
             <li class="flex flex-col overflow-hidden rounded-card bg-white shadow-card">
               <a [routerLink]="targetLink(f.target)" class="group block" [attr.aria-label]="typeLabels[f.target.type] + ' : ' + f.target.name">
-                @if (image(f.target.imageUrl); as url) {
-                  <img [src]="url" alt="" loading="lazy" referrerpolicy="no-referrer" width="480" height="270" class="aspect-video w-full object-cover" />
+                <!-- The link is named by its aria-label: the photo itself stays decorative -->
+                @if (photo.url(f.target.imageUrl); as url) {
+                  <img
+                    [mtRetryImage]="photo.src(url)"
+                    [mtRetryImageFallback]="url"
+                    alt=""
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                    width="480"
+                    height="270"
+                    class="aspect-video w-full bg-cedar-800 object-cover"
+                    (imageLoaded)="photo.loaded(url)"
+                    (imageFailed)="photo.failed(url)"
+                  />
                 } @else {
-                  <div aria-hidden="true" class="bg-zellige aspect-video w-full"></div>
+                  <mt-zellige-placeholder class="block aspect-video w-full bg-cedar-800" />
                 }
               </a>
+              @if (photo.credit(photo.url(f.target.imageUrl)); as c) {
+                <mt-photo-credit [credit]="c" class="px-5 pt-2 text-xs text-ink-muted" />
+              }
               <div class="flex flex-1 flex-col p-5">
                 <p class="text-sm font-medium text-terracotta-700">
                   {{ typeLabels[f.target.type] }}{{ f.target.city && f.target.type !== 'DESTINATION' ? ' · ' + f.target.city : '' }}

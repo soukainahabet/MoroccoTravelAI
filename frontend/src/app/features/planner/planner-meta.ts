@@ -1,4 +1,4 @@
-import { Itinerary, ItineraryItem, ItineraryRequest, ItinerarySummary, MealType, TargetType, TravelerProfile } from '../../core/api/itinerary';
+import { CurrencyCode, Itinerary, ItineraryItem, ItineraryRequest, ItinerarySummary, MealType, Standing, TargetType, TravelerProfile, TravelTheme as ApiTravelTheme } from '../../core/api/itinerary';
 import { ActivityCategory, ACTIVITY_CATEGORY_LABELS } from '../../core/api/listing';
 
 /**
@@ -21,6 +21,42 @@ export const PROFILE_LABELS: Readonly<Record<TravellerProfile, string>> = {
   COUPLE: 'En couple',
   FAMILY: 'En famille',
   FRIENDS: 'Entre amis',
+};
+
+/** Currencies offered for a trip; the catalog prices stay in MAD, the server converts them. */
+/**
+ * Preventive limit of a typed budget, in the selected currency (planner and assistant). The server decides: it
+ * checks its own cap after conversion to MAD.
+ */
+export const BUDGET_INPUT_MAX = 10_000_000;
+
+export const CURRENCY_LABELS: Readonly<Record<CurrencyCode, string>> = {
+  MAD: 'Dirham marocain (MAD)',
+  EUR: 'Euro (EUR)',
+  USD: 'Dollar américain (USD)',
+  GBP: 'Livre sterling (GBP)',
+  SAR: 'Riyal saoudien (SAR)',
+  AED: 'Dirham des Émirats (AED)',
+};
+
+/**
+ * Trip themes of the API (`TravelTheme` of `core/api/itinerary`, not the homepage themes), in the server's order.
+ * Same labels as the server's advisories (`AssistantAdvisories.label`): checked by a test.
+ */
+export const THEME_LABELS: Readonly<Record<ApiTravelTheme, string>> = {
+  COMPLETE_EXPERIENCE: 'Expérience complète',
+  HISTORY_HERITAGE: 'Histoire et patrimoine',
+  CULINARY_SAFARI: 'Safari culinaire',
+  CULTURE_CRAFT: 'Culture et artisanat',
+  NATURE_HIKING: 'Nature et randonnée',
+  SAHARA_DESERT: 'Sahara et désert',
+  LUXURY_SPA: 'Luxe et spa',
+};
+
+/** Accommodation standings of the API (`Standing`), in the server's order. */
+export const STANDING_LABELS: Readonly<Record<Standing, string>> = {
+  STANDARD: 'Standard',
+  LUXURY_RIAD: 'Riad de luxe',
 };
 
 /** Travellers implied by a profile; family and friends choose their number. */

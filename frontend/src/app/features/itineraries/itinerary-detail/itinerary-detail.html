@@ -155,8 +155,17 @@
             <li class="flex flex-col gap-4 rounded-card bg-white p-4 shadow-card sm:flex-row sm:items-center sm:p-5">
               <div class="flex min-w-0 flex-1 items-center gap-4">
                 <span aria-hidden="true" class="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-terracotta-700 font-semibold text-white">{{ i + 1 }}</span>
-                @if (item.target.imageUrl) {
-                  <img [src]="item.target.imageUrl" alt="" loading="lazy" class="hidden size-16 shrink-0 rounded-control object-cover sm:block" />
+                @if (photo.url(item.target.imageUrl); as url) {
+                  <img
+                    [mtRetryImage]="photo.src(url)"
+                    [mtRetryImageFallback]="url"
+                    alt=""
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                    class="hidden size-16 shrink-0 rounded-control bg-sand-200 object-cover sm:block"
+                    (imageLoaded)="photo.loaded(url)"
+                    (imageFailed)="photo.failed(url)"
+                  />
                 }
                 <div class="min-w-0">
                   <p class="text-xs font-semibold tracking-wide text-ink-muted uppercase">
@@ -180,6 +189,10 @@
                   </p>
                   @if (notesOf(item.notes)) {
                     <p class="mt-1 text-sm whitespace-pre-line">{{ notesOf(item.notes) }}</p>
+                  }
+                  @if (photo.credit(photo.url(item.target.imageUrl)); as c) {
+                    <!-- Same breakpoint as the thumbnail: the credit is shown whenever the photo is -->
+                    <mt-photo-credit [credit]="c" class="mt-1 hidden text-xs text-ink-muted sm:block" />
                   }
                 </div>
               </div>
